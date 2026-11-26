@@ -989,3 +989,13 @@ under reduced motion; the default CSS state is the finished page.
   six-way fuse board wired to a bulb in the quote card (the loop flips switches, then the wire draws),
   cable-tag cards, job-ticket form, hazard-edged band and footer; the room and map re-coloured. Work on
   this lives on `client-accounts` (what the live site runs), not `hu-man-rebrand`.
+
+## Home Portfolio as tabs (2026-11-26)
+The 3D laptop stage (`ProjectsStage.astro`, `scripts/projects-stage/`) is gone from the home page
+(Gurman: he didn't like projects dropping in). `components/home/ProjectTabs.astro` shows Essence Hair
+and The Calculator App as ARIA tabs (`scripts/project-tabs.ts`: click, arrows, Home/End; a 0.35 s
+crossfade, none under reduced motion). Each tab: blurb, summary and `tags` (new field in
+`src/data/projects.ts`, the About page's wording), "Visit the live site" (new tab), desktop and phone
+screenshots (`assets/work/`) and three captioned details (`assets/our-work/`, About's captions).
+Without JS both panels show and the tab row stays hidden. `three` is now unused in package.json; it
+was left there because the lockfile is pinned for CI's npm (remove it with that npm version).
