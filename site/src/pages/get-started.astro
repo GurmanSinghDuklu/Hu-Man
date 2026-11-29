@@ -54,7 +54,7 @@ const tierParam = new URL(Astro.request.url).searchParams.get('tier');
                   name="tier"
                   value={tier.id}
                   required
-                  checked={tierParam === tier.id}
+                  {...(tierParam === tier.id ? { checked: 'checked' } : {})}
                 />
                 <div class="tier-label">
                   <strong>{tier.name}</strong>
