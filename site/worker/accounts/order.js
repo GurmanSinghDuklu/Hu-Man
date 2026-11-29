@@ -37,12 +37,21 @@ export async function handleOrder(request, env) {
     const params = new URLSearchParams();
     params.append('line_items[0][price_data][currency]', 'gbp');
     params.append('line_items[0][price_data][unit_amount]', String(TIER_PRICES[tier]));
-    params.append('line_items[0][price_data][product_data][name]', tier.charAt(0).toUpperCase() + tier.slice(1));
+    params.append(
+      'line_items[0][price_data][product_data][name]',
+      tier.charAt(0).toUpperCase() + tier.slice(1),
+    );
     params.append('line_items[0][price_data][product_data][tax_code]', 'txcd_10200000');
     params.append('line_items[0][quantity]', '1');
     params.append('mode', 'payment');
-    params.append('success_url', `${env.SITE_URL || 'https://humansoftwareagency.com'}/thanks/?session={CHECKOUT_SESSION_ID}`);
-    params.append('cancel_url', `${env.SITE_URL || 'https://humansoftwareagency.com'}/get-started/`);
+    params.append(
+      'success_url',
+      `${env.SITE_URL || 'https://humansoftwareagency.com'}/thanks/?session={CHECKOUT_SESSION_ID}`,
+    );
+    params.append(
+      'cancel_url',
+      `${env.SITE_URL || 'https://humansoftwareagency.com'}/get-started/`,
+    );
     params.append('customer_email', email);
     params.append('metadata[type]', 'new_order');
     params.append('metadata[name]', name);

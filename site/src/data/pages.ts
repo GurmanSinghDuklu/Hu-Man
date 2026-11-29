@@ -107,7 +107,7 @@ export const pages: Record<PageKey, PageInfo> = {
     title: 'Get started | Hu/man',
     description: 'Choose a package and pay to get a quote from Hu/man. We respond within 48 hours.',
     label: 'Get started',
-    ogHeadline: 'Pick a package. We\'ll quote you in 48 hours.',
+    ogHeadline: "Pick a package. We'll quote you in 48 hours.",
     schemaType: 'WebPage',
   },
   portfolio: {
