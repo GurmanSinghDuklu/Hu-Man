@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { tiers } from '../data/pricing';
+import { serviceAreas } from '../data/services';
+
+const tierParam = new URL(Astro.request.url).searchParams.get('tier');
+---
+
+<BaseLayout page="get-started" title="Get started">
+  <main>
+    <section class="hero">
+      <div class="sheet">
+        <h1>Get started</h1>
+        <p>Tell us about your business and choose a package. We'll take payment and get you a quote within 48 hours.</p>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <form id="order-form">
+        <fieldset>
+          <legend>Your details</legend>
+          <label>
+            Name
+            <input type="text" name="name" required />
+          </label>
+          <label>
+            Email
+            <input type="email" name="email" required />
+          </label>
+          <label>
+            Website (optional)
+            <input type="url" name="website" />
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>What do you need?</legend>
+          <label>
+            Service area
+            <select name="service" required>
+              <option value="">Choose...</option>
+              {serviceAreas.map(s => <option value={s.id}>{s.title}</option>)}
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Package</legend>
+          <div class="tier-options">
+            {tiers.slice(0, 4).map(tier => (
+              <label key={tier.id} class={`tier-option ${tierParam === tier.id ? 'checked' : ''}`}>
+                <input
+                  type="radio"
+                  name="tier"
+                  value={tier.id}
+                  required
+                  defaultChecked={tierParam === tier.id}
+                />
+                <div class="tier-label">
+                  <strong>{tier.name}</strong>
+                  <span>{tier.price}</span>
+                </div>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary">Pay and proceed</button>
+      </form>
+      <p class="form-note">
+        Problems? Contact humansoftwareagency@gmail.com or <a href="mailto:humansoftwareagency@gmail.com">email us</a>
+      </p>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('order-form');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+
+      try {
+        const res = await fetch('/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const json = await res.json();
+        if (json.error) {
+          alert(json.error);
+        } else if (json.url) {
+          window.location.href = json.url;
+        }
+      } catch (err) {
+        alert('Error creating checkout. Please try again.');
+      }
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    padding: 4rem 1rem;
+    text-align: center;
+  }
+  .sheet {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .form-section {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  fieldset {
+    border: none;
+    margin-bottom: 2rem;
+    padding: 0;
+  }
+  legend {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+  input, select {
+    padding: 0.5rem;
+    margin-top: 0.3rem;
+    border: 1px solid var(--color-line);
+    font-size: 1rem;
+  }
+  .tier-options {
+    display: grid;
+    gap: 1rem;
+  }
+  .tier-option {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border: 2px solid var(--color-line);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tier-option:has(input:checked) {
+    border-color: var(--btn);
+    background: var(--btn-bg, rgba(0,0,0,0.02));
+  }
+  .tier-option input {
+    margin: 0 1rem 0 0;
+    width: auto;
+  }
+  .tier-label {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .btn {
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .form-note {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 0.9rem;
+  }
+  .form-note a {
+    color: var(--btn);
+    text-decoration: none;
+  }
+  .form-note a:hover {
+    text-decoration: underline;
+  }
+</style>

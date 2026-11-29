@@ -12,6 +12,7 @@ export type PageKey =
   | 'index'
   | 'services'
   | 'pricing'
+  | 'get-started'
   | 'business-websites'
   | 'portfolio'
   | 'about'
@@ -97,6 +98,15 @@ export const pages: Record<PageKey, PageInfo> = {
     description: `Website prices from ${fromPrice} to ${priceOf('growth')} in ${tierCount} fixed tiers, plus custom apps and portals. Pay once, own it, and move up a tier by paying the difference.`,
     label: 'Pricing',
     ogHeadline: `Start at ${fromPrice}. Grow from there.`,
+    schemaType: 'WebPage',
+  },
+  'get-started': {
+    key: 'get-started',
+    path: '/get-started/',
+    title: 'Get started | Hu/man',
+    description: 'Choose a package and pay to get a quote from Hu/man. We respond within 48 hours.',
+    label: 'Get started',
+    ogHeadline: 'Pick a package. We\'ll quote you in 48 hours.',
     schemaType: 'WebPage',
   },
   portfolio: {

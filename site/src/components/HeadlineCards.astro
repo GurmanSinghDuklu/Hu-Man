@@ -24,9 +24,15 @@ import { withBase } from '../config/paths';
         ))}
       </ul>
       <p class="hcard__time">{c.timeline}</p>
-      <a class="pill-btn hcard__btn" href={withBase(contactPath({ tier: c.name }))}>
-        Choose<span class="visually-hidden"> {c.name}</span>
-      </a>
+      {c.id !== 'custom' ? (
+        <a class="pill-btn hcard__btn" href={withBase(`/get-started/?tier=${c.id}`)}>
+          Get started<span class="visually-hidden"> with {c.name}</span>
+        </a>
+      ) : (
+        <a class="pill-btn hcard__btn" href={withBase(contactPath({ tier: c.name }))}>
+          Contact us<span class="visually-hidden"> about {c.name}</span>
+        </a>
+      )}
     </li>
   ))}
 </ul>
