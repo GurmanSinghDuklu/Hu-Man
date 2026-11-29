@@ -33,10 +33,11 @@ export async function handleOrder(request, env) {
   }
 
   try {
+    const auth = btoa(`${env.STRIPE_SECRET_KEY}:`);
     const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`,
+        Authorization: `Basic ${auth}`,
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: new URLSearchParams({
