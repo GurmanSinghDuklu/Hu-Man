@@ -964,9 +964,14 @@ Mandeep's direction. The request form left /portfolio for its own page, **/portf
    Microsoft personal tenant or `xms_edov`), otherwise our 6-digit code first. Linking to a
    never-confirmed account drops its password. The panel opens the provider in a small window and
    `/auth/done/` reports back on a BroadcastChannel (the site's COOP header cuts `window.opener`).
-   Buttons show only when both of a provider's secrets are set (docs/10-launch.md); none are set yet.
+   Both buttons always show (two-column sign-in card, 2026-11-24); one whose two secrets aren't set
+   says "being switched on soon" when clicked. Live on 2026-11-26: Google's set, Microsoft's not.
 4. Concepts: Bradford/Wakefield became Birmingham, Leicester and Nottingham (Ashby stays in Leeds with
    Huddersfield and York; Spice Route is now in Nottingham, so it's off the Leeds city page).
+5. **The header asks `/api/auth/session`** (200 either way, user or null), not `/api/account/me`
+   (401 when signed out logged a console error on every page). `scripts/serve.mjs` answers it with
+   user null so motion-check, axe and Lighthouse see what a signed-out visitor sees.
+
 ## Before and after: "Live wire" look (2026-11-25)
 The after window's sample electrician was restyled from navy/yellow-sun shapes (read as generic, AI-made)
 to "Live wire" (Gurman's pick of three directions): cable black `--lw-black`, hi-vis `--lw-hivis`
@@ -990,12 +995,24 @@ under reduced motion; the default CSS state is the finished page.
   cable-tag cards, job-ticket form, hazard-edged band and footer; the room and map re-coloured. Work on
   this lives on `client-accounts` (what the live site runs), not `hu-man-rebrand`.
 
-## Home Portfolio as tabs (2026-11-26)
-The 3D laptop stage (`ProjectsStage.astro`, `scripts/projects-stage/`) is gone from the home page
-(Gurman: he didn't like projects dropping in). `components/home/ProjectTabs.astro` shows Essence Hair
-and The Calculator App as ARIA tabs (`scripts/project-tabs.ts`: click, arrows, Home/End; a 0.35 s
-crossfade, none under reduced motion). Each tab: blurb, summary and `tags` (new field in
-`src/data/projects.ts`, the About page's wording), "Visit the live site" (new tab), desktop and phone
-screenshots (`assets/work/`) and three captioned details (`assets/our-work/`, About's captions).
-Without JS both panels show and the tab row stays hidden. `three` is now unused in package.json; it
-was left there because the lockfile is pinned for CI's npm (remove it with that npm version).
+## Brand Studio (2026-11-24, branch `brand-studio`)
+`/brand/` (page key `brand`; spec `docs/superpowers/specs/2026-11-24-brand-studio.md`): hero with a sliding poster wall (`InnerHero` has a new `media` slot), the 44-direction gallery (Ink band), two Concept case studies (Pura, Latte) behind a tab switcher, the Brand Board, "What you get" (14 deliverables), how it works, FAQ (`brandFaq`), TalkBanner. Brand identity has no prices yet: none appear. Copy is a draft awaiting Gurman's sign-off. Things worth knowing:
+1. **Data**: `src/data/brandStudio.ts` (fonts, 44 gallery items, 159 palettes, mockup bases, and `caseStudies`), `src/data/brandPage.ts` (deliverables, steps, mood words, logo types, font groups), `src/config/brandStudio.ts` (Access endpoints, limits). **One `CaseStudy.astro` renders both studies**: add a third by adding a `caseStudies` entry and a folder `src/assets/brand-studio/<id>/` (`<id>-logo.svg`, `<id>-<photo>.jpg`); contrast figures are computed at build time. Pura and Latte are tagged "Concept" once each; the 44 directions are original Concept work, never real brands.
+2. **The board is in memory only** (`src/scripts/brand-studio/store.ts`): no localStorage, sessionStorage or cookies (motion-check fails on any). A refresh empties it, and the page says so. Upload thumbnails use object URLs, so the CSP now allows `blob:` in `img-src` and `media-src` (`astro.config.mjs`).
+3. **JS is split**: `index.ts` loads the gallery and case-study switcher at once; `board.ts` (colour generator, library, uploads, mockups, sending) is a dynamic import that starts when `#board` nears the screen, is linked, or a "start" link is pressed. Fonts (25 display + Figtree and DM Sans in `public/brand-studio/fonts`, OFL) are never in a stylesheet: `fonts.ts` loads each with the FontFace API as `bs-<id>`, and case-study panels load theirs when near the screen. JS-built markup is styled from the global `src/styles/brand-studio.css` (scoped Astro styles don't reach it).
+4. **The native `hidden` attribute loses to `display` rules** (it hid nothing on `.pill-btn`): `.bs-board [hidden]` is forced to `display: none`. Same bug as the chat demo's typing indicator.
+5. **Mockups**: 'fill' areas get a Primary rectangle with the name in Light plus a multiplied clipped copy of the photo; 'print' areas get the name in Primary with `mix-blend-mode: multiply`. The name is fitted by measuring it once at 100px and sizing in container units (`cqw`) of the print area, one or two lines. Roles stay unique: choosing a role swaps it with its holder.
+6. **Sending** (`account.ts`): validate, then `window.open` the Access sign-in popup synchronously from the click (a later open is blocked). COOP is same-origin, so `window.opener` is lost across the Access redirect: the popup page `public/studio/signed-in/` posts on `BroadcastChannel('hu-man-studio')` and closes, and `/studio/api/me` is polled as a fallback. Then multipart POST to `/studio/api/brand-board`. If the endpoints 404 or fail (they aren't built yet), a fallback panel offers the board as .json and the booking link: never lose their work. **Gurman still has to**: put an Access application on `/studio/*` in Cloudflare, build `/studio/api/me` and `/studio/api/brand-board`, and confirm `accessBase`. `public/studio/` is standalone (noindex, no inline script); `seo-check` checks it separately and skips it as a page.
+7. **Draft lines added**: the `CF_Authorization` strictly necessary cookie (set only when someone signs in to send) is on `/cookies/` and `/privacy/`, flagged "Draft, awaiting review". The site still sets no cookies when you browse.
+8. **seo-check** now accepts a bare `alt` (minified empty alt). Decorative images on this page have empty alt on purpose.
+9. **Contrast**: a palette that fails AA for small text (Pura's Terracotta) puts its small text in a solid chip instead of on the swatch; Lighthouse's phone run counts 17px bold as normal text. The live preview name falls back to Dark when Primary on Light is under 4.5:1.
+Lighthouse /brand/ 94-96 / 100 / 100 / 100, axe 0 violations (also across all seven board steps, the Latte tab and the viewer at 1440 and 390), motion-check clear.
+
+## Deploy from one branch only (2026-11-28)
+On 2026-11-26 the main branch (`hu-man-rebrand`, with the Brand studio) was deployed live while the
+client accounts work lived only on `client-accounts`: sign-in, /account/, /admin/, /portfolio/start/
+and every form send (`/api/*` was missing from run_worker_first) went offline for two days.
+`client-accounts` now has the main branch merged in (Brand studio and /print included). Before any
+`npm run deploy`, check the branch has everything live: `git log origin/hu-man-rebrand..HEAD` and
+`git log HEAD..origin/hu-man-rebrand` should both be what you expect, and after deploying,
+`curl -s https://humansoftwareagency.com/api/auth/session` must answer `{"ok":true,...}`.
