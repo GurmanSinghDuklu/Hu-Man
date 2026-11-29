@@ -6,7 +6,7 @@ import { serviceAreas } from '../data/services';
 const tierParam = new URL(Astro.request.url).searchParams.get('tier');
 ---
 
-<BaseLayout page="get-started" title="Get started">
+<BaseLayout page="get-started">
   <main>
     <section class="hero">
       <div class="sheet">
@@ -48,13 +48,13 @@ const tierParam = new URL(Astro.request.url).searchParams.get('tier');
           <legend>Package</legend>
           <div class="tier-options">
             {tiers.slice(0, 4).map(tier => (
-              <label key={tier.id} class={`tier-option ${tierParam === tier.id ? 'checked' : ''}`}>
+              <label class={`tier-option ${tierParam === tier.id ? 'checked' : ''}`}>
                 <input
                   type="radio"
                   name="tier"
                   value={tier.id}
                   required
-                  defaultChecked={tierParam === tier.id}
+                  checked={tierParam === tier.id}
                 />
                 <div class="tier-label">
                   <strong>{tier.name}</strong>
@@ -75,7 +75,7 @@ const tierParam = new URL(Astro.request.url).searchParams.get('tier');
 </BaseLayout>
 
 <script>
-  const form = document.getElementById('order-form');
+  const form = document.getElementById('order-form') as HTMLFormElement;
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
