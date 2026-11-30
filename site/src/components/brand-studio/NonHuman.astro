@@ -8,6 +8,14 @@ import BookingLink from '../BookingLink.astro';
 import chaiPortrait from '../../assets/brand-studio/nonhuman/chai-is-tea-portrait.jpg';
 import chaiStreet from '../../assets/brand-studio/nonhuman/chai-is-tea-street.jpg';
 import tee from '../../assets/brand-studio/nonhuman/human-not-found-tee.jpg';
+import posterLeeds from '../../assets/brand-studio/nonhuman/poster-01-leeds.jpg';
+import posterHuman from '../../assets/brand-studio/nonhuman/poster-02-human.jpg';
+import posterH from '../../assets/brand-studio/nonhuman/poster-03-h.jpg';
+import posterStillhuman from '../../assets/brand-studio/nonhuman/poster-04-still-human.jpg';
+import posterChase from '../../assets/brand-studio/nonhuman/poster-05-chase.jpg';
+import posterFuture from '../../assets/brand-studio/nonhuman/poster-06-future.jpg';
+import posterPa from '../../assets/brand-studio/nonhuman/poster-07-pa.jpg';
+import posterLens from '../../assets/brand-studio/nonhuman/poster-08-lens.jpg';
 
 const pieces = [
   {
@@ -25,6 +33,46 @@ const pieces = [
     alt: 'The back of an oversized black streetwear tee with a dense manga, CAPTCHA, 404 and barcode graphic.',
     caption: 'Human not found · streetwear concept',
   },
+  {
+    src: posterLeeds,
+    alt: 'NON/HUMAN poster: the word LEEDS in tall navy letters woven through the Leeds Corn Exchange.',
+    caption: '01 · LEEDS',
+  },
+  {
+    src: posterHuman,
+    alt: 'NON/HUMAN poster: the word HUMAN spaced out in white letters over a moody portrait of an AI avatar in red light, with the line Human is a performing art form.',
+    caption: '02 · HUMAN',
+  },
+  {
+    src: posterH,
+    alt: 'NON/HUMAN poster: a giant white letter H on hot pink, with an AI avatar in a lilac tracksuit sitting in a wooden chair.',
+    caption: '03 · H',
+  },
+  {
+    src: posterStillhuman,
+    alt: 'NON/HUMAN poster: the words STILL HUMAN in heavy black letters behind an AI avatar in a patchwork lilac suit, trailed by a neon light streak.',
+    caption: '04 · STILL HUMAN',
+  },
+  {
+    src: posterChase,
+    alt: 'NON/HUMAN poster: the words CHASE YOUR DREAMS in white, pink and purple letters behind an AI avatar sprinting on a running track.',
+    caption: '05 · CHASE YOUR DREAMS',
+  },
+  {
+    src: posterFuture,
+    alt: 'NON/HUMAN poster: the words THE FUTURE IS OURS TO MAKE in bold letters around an AI avatar in a pink beanie and white tee.',
+    caption: '06 · THE FUTURE IS OURS TO MAKE',
+  },
+  {
+    src: posterPa,
+    alt: "NON/HUMAN poster: the line I'M THE PA. I ANSWER ALL THE CALLS. with an AI avatar surrounded by hands holding purple telephone handsets on pink.",
+    caption: "07 · I'M THE PA",
+  },
+  {
+    src: posterLens,
+    alt: 'NON/HUMAN poster: the word LENS in tall white letters behind an AI avatar with red hair, split by vertical glass streaks in purple and pink.',
+    caption: '08 · LENS',
+  },
 ];
 ---
 
@@ -37,9 +85,9 @@ const pieces = [
       NON/HUMAN. For when clean isn't the brief.
     </h2>
     <p class="bs-nh__text">
-      Street posters, Indian kitsch, grain, ultraviolet and streetwear. Same humans, a louder brief.
-      If your brand needs edge more than polish, this is where we play. New work lands here over the
-      coming weeks.
+      Street posters, Indian kitsch, grain, ultraviolet and streetwear. Same humans (and some AI
+      avatars), a louder brief. If your brand needs edge more than polish, this is where we play.
+      New work lands here over the coming weeks.
     </p>
     <ul class="bs-nh__grid">
       {pieces.map((p, i) => (

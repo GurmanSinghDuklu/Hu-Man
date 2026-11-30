@@ -2513,7 +2513,7 @@
   margin: 2.5rem 0 0;
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
 }
 .bs-nh__grid figure {
   margin: 0;

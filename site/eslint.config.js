@@ -23,6 +23,7 @@ export default tseslint.config(
       'reports/**',
       'public/concepts/**',
       'public/print/**',
+      'public/cv/**',
     ],
   },
 );
