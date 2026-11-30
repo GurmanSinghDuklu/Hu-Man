@@ -33,7 +33,11 @@ export function plainEmail({
 
 /** Sends to the studio inbox. Never throws: the caller's work is already saved. */
 export async function tellStudio(env, subject, text) {
-  if (!env.SEND_EMAIL || !env.EmailMessage) return false;
+  if (!env.SEND_EMAIL || !env.EmailMessage) {
+    console.log(`[studio email not sent: no SEND_EMAIL] ${subject}`);
+    return false;
+  }
+  console.log(`[studio email] ${subject}`);
   try {
     const raw = plainEmail({ from: env.FROM_ADDRESS, to: env.TO_ADDRESS, subject, text });
     await env.SEND_EMAIL.send(new env.EmailMessage(env.FROM_ADDRESS, env.TO_ADDRESS, raw));

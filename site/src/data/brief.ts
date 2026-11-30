@@ -9,7 +9,7 @@
  * option lists tiers, on a project whose tier isn't one of them, shows "We'll talk about this on a
  * call". No prices appear in the brief.
  */
-export type ProjectType = 'business' | 'portfolio' | 'custom';
+export type ProjectType = 'business' | 'portfolio' | 'custom' | 'brand';
 
 export type FieldKind =
   'text' | 'textarea' | 'url' | 'date' | 'choice' | 'checks' | 'files' | 'repeat' | 'consent';
@@ -48,11 +48,14 @@ export const projectTypeLabels: Record<ProjectType, string> = {
   business: 'Business website',
   portfolio: 'Portfolio or CV website',
   custom: 'Custom software or app',
+  brand: 'Brand identity',
 };
 
 const BUSINESS: ProjectType[] = ['business'];
 const PORTFOLIO: ProjectType[] = ['portfolio'];
 const CUSTOM: ProjectType[] = ['custom'];
+const BRAND: ProjectType[] = ['brand'];
+const NOT_BRAND: ProjectType[] = ['business', 'portfolio', 'custom'];
 const SITES: ProjectType[] = ['business', 'portfolio'];
 
 const FROM_START = ['Start', 'Launch', 'Growth'];
@@ -71,14 +74,20 @@ export const briefSteps: BriefStep[] = [
     id: 'about',
     title: 'About you',
     fields: [
-      { id: 'businessName', label: 'Business name', kind: 'text', required: true, types: BUSINESS },
+      {
+        id: 'businessName',
+        label: 'Business name',
+        kind: 'text',
+        required: true,
+        types: ['business', 'brand'],
+      },
       {
         id: 'whatYouDo',
         label: 'What you do, in one line',
         kind: 'text',
         hint: 'For example: electrician covering Leeds and Bradford.',
         required: true,
-        types: BUSINESS,
+        types: ['business', 'brand'],
       },
       {
         id: 'where',
@@ -87,7 +96,12 @@ export const briefSteps: BriefStep[] = [
         hint: 'Towns or areas you cover.',
         types: BUSINESS,
       },
-      { id: 'customers', label: 'Who your customers are', kind: 'textarea', types: BUSINESS },
+      {
+        id: 'customers',
+        label: 'Who your customers are',
+        kind: 'textarea',
+        types: ['business', 'brand'],
+      },
       {
         id: 'displayName',
         label: 'Your name as it should appear',
@@ -124,6 +138,34 @@ export const briefSteps: BriefStep[] = [
           { value: 'sell', label: 'Sell online' },
           { value: 'found', label: 'Be found on Google and AI tools' },
           { value: 'trust', label: 'Look professional and trustworthy' },
+        ],
+      },
+      {
+        id: 'brandGoals',
+        label: 'What do you need?',
+        kind: 'checks',
+        hint: 'Tick everything that matters. Prices are agreed after your free consultation.',
+        types: BRAND,
+        options: [
+          { value: 'logo', label: 'A logo and logomark' },
+          { value: 'colour', label: 'Colour palette' },
+          { value: 'type', label: 'Typefaces' },
+          { value: 'guidelines', label: 'Brand guidelines' },
+          { value: 'social', label: 'Social media templates' },
+          { value: 'stationery', label: 'Cards and stationery' },
+          { value: 'signage', label: 'Signage or packaging' },
+          { value: 'merch', label: 'Merchandise' },
+        ],
+      },
+      {
+        id: 'brandStage',
+        label: 'Where are you starting from?',
+        kind: 'choice',
+        types: BRAND,
+        options: [
+          { value: 'new', label: 'A new brand: nothing exists yet' },
+          { value: 'refresh', label: 'A refresh of what I have' },
+          { value: 'unsure', label: 'Not sure yet' },
         ],
       },
       {
@@ -227,6 +269,14 @@ export const briefSteps: BriefStep[] = [
     title: 'Look and feel',
     fields: [
       {
+        id: 'direction',
+        label: 'The direction you chose',
+        kind: 'text',
+        hint: 'Leave it empty if you’d like us to suggest one.',
+        max: 60,
+        types: BRAND,
+      },
+      {
         id: 'concept',
         label: 'The design you chose',
         kind: 'text',
@@ -326,13 +376,20 @@ export const briefSteps: BriefStep[] = [
       'We never ask for passwords here. If we need access to anything, we set it up safely with you on a call.',
     fields: [
       { id: 'currentSite', label: 'Your current website', kind: 'url' },
-      { id: 'domain', label: 'Do you own a domain name?', kind: 'choice', options: YES_NO },
+      {
+        id: 'domain',
+        label: 'Do you own a domain name?',
+        kind: 'choice',
+        options: YES_NO,
+        types: NOT_BRAND,
+      },
       {
         id: 'domainWhere',
         label: 'If you do, who is it with?',
         kind: 'text',
         hint: 'For example: GoDaddy, 123-reg, Cloudflare.',
         max: 100,
+        types: NOT_BRAND,
       },
       {
         id: 'businessProfile',

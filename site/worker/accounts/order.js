@@ -1,4 +1,7 @@
 /**
+ * NOT WIRED IN (2026-11-30): the old public "pay at order time" Stripe checkout. The checkout is now
+ * order-now-pay-later (orders.js); kept for reference until the later pay step is settled.
+ *
  * New customer checkout: POST /api/order
  * Form: { name, email, tier, service, website }
  * Creates Stripe Checkout session for the tier's full price.

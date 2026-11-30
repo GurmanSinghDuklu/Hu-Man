@@ -47,7 +47,8 @@ export function ukTime(ms) {
   const get = (type) => parts.find((x) => x.type === type)?.value ?? '';
   return `${get('hour')}:${get('minute')} on ${get('weekday')} ${get('day')} ${get('month')}`;
 }
-const conceptName = (value) => portfolioConcepts.find((c) => c.name === value)?.name ?? null;
+const conceptName = (value) =>
+  portfolioConcepts.find((c) => c.name === value || c.slug === value)?.name ?? null;
 
 async function ownRequest(env, user, id) {
   const project = await projectFor(env, user, id);
@@ -110,6 +111,9 @@ export async function getRequest(url, env, user) {
     projectId: project.id,
     route: project.route,
     concept: project.concept,
+    tier: project.tier,
+    orderRef: project.order_ref ?? null,
+    order: project.order_options ? JSON.parse(project.order_options) : null,
     state: row?.state ?? 'draft',
     editableUntil: editableUntil(row),
     answers: row ? JSON.parse(row.answers) : {},
@@ -124,6 +128,9 @@ function summary(user, project, answers, files, origin, updated = false) {
   const lines = [
     `${user.name} (${user.email}) has ${updated ? 'changed their' : 'sent a'} portfolio request.`,
     `Route: ${ROUTES[project.route] ?? project.route}${project.concept ? ` · Design: ${project.concept}` : ''}`,
+    project.order_ref
+      ? `Order ${project.order_ref}${project.tier ? ` · ${project.tier.replace(/^Portfolio: /, '')}` : ''}`
+      : '',
     '',
   ];
   for (const field of requestFields) {
@@ -183,7 +190,7 @@ export async function sendRequest(request, url, env, user, now = Date.now()) {
 
   await tellStudio(
     env,
-    `[Portfolio request] ${project.concept ? `${project.concept}: ` : ''}${user.name}`,
+    `[Portfolio request] ${project.order_ref ? `${project.order_ref} · ` : ''}${project.concept ? `${project.concept}: ` : ''}${user.name}`,
     summary(user, project, answers, files, url.origin),
   );
   const until = now + EDIT_WINDOW_MS;
@@ -191,8 +198,10 @@ export async function sendRequest(request, url, env, user, now = Date.now()) {
     to: user.email,
     subject: 'We’ve got your portfolio request',
     text: [
-      `Thanks${answers.firstName ? `, ${answers.firstName}` : ''}. We've got your portfolio request${project.concept ? `, starting from the ${project.concept} design` : ''}.`,
-      'A real person will read it and reply by email within 48 hours.',
+      `Thanks${answers.firstName ? `, ${answers.firstName}` : ''}. We've got your portfolio request${project.concept ? `, starting from the ${project.concept} design` : ''}.${project.order_ref ? ` Your order reference is ${project.order_ref}. No payment has been taken.` : ''}`,
+      project.order_ref
+        ? 'We review it within 1 working day and get in touch. You see a preview before you pay anything.'
+        : 'A real person will read it and reply by email within 48 hours.',
       `Want to add something? You can add or change details from your dashboard until ${ukTime(until)} (3 hours after sending): ${url.origin}/account/`,
       'After that, just reply to this email.',
     ].join('\n\n'),

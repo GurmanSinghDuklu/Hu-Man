@@ -12,7 +12,8 @@ const PROJECT_FIELDS = `projects.id, projects.user_id, projects.name, projects.t
   projects.deposit_pence, projects.deposit_paid_at, projects.preview_version, projects.preview_at,
   projects.paid_pence, projects.paid_at, projects.payment_ref, projects.live_url, projects.live_at,
   projects.kind, projects.route, projects.site_slug, projects.custom_domain,
-  projects.custom_domain_status, projects.cancel_waiver_at`;
+  projects.custom_domain_status, projects.cancel_waiver_at, projects.order_ref, projects.order_options,
+  projects.ordered_at`;
 
 export function stageOf(p) {
   if (p.live_at) return 'live';
@@ -21,6 +22,17 @@ export function stageOf(p) {
   if (p.deposit_paid_at) return 'building';
   return 'brief';
 }
+
+const safeJson = (text) => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+/** The brief questions a project gets: a brand identity order has its own ('brand'). */
+export const briefTypeOf = (p) => (p.kind === 'brand' ? 'brand' : p.type);
 
 /** Money and preview facts for a project row (shared by the client and admin views). */
 export function moneyOf(p) {
@@ -41,6 +53,9 @@ export function moneyOf(p) {
     liveAt: p.live_at ?? null,
     kind: p.kind ?? 'brief',
     route: p.route ?? null,
+    orderRef: p.order_ref ?? null,
+    orderedAt: p.ordered_at ?? null,
+    order: p.order_options ? safeJson(p.order_options) : null,
     customDomain: p.custom_domain ?? null,
     customDomainStatus: p.custom_domain_status ?? null,
   };
@@ -58,7 +73,7 @@ export async function projectsOf(env, userId) {
   return results.map((p) => ({
     id: p.id,
     name: p.name,
-    type: p.type,
+    type: briefTypeOf(p),
     tier: p.tier,
     concept: p.concept,
     status: p.status,

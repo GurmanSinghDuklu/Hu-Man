@@ -77,7 +77,7 @@ Example designs (Gurman, 17 Nov 2026): the concepts on /portfolio are starting p
 exclusive: more than one person may pick the same one, and the design stays ours (terms section 7).
 A design of the client's own comes with Portfolio Pro, or is quoted. Said on /portfolio under the tiers.
 
-Add-ons: CV rewrite to match the site £54; keep-it-live hosting and two content updates a year
+Add-ons: CV rewrite to match the site £30; keep-it-live hosting and two content updates a year
 £64/year. (The £25 extra case study add-on was removed: case studies are unlimited from Portfolio up.)
 48-hour Express on Profile: +£110 (for interview deadlines). Never promise jobs,
 interviews or "ATS-proof". Before ads run at /portfolio, 2 to 3 real portfolio examples are needed, with

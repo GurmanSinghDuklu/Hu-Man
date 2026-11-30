@@ -4,7 +4,7 @@
  * admins may read. Sending locks the brief and emails the studio inbox a plain-text summary.
  */
 import { json, fail, notFound, readJson } from './http.js';
-import { projectFor } from './account.js';
+import { projectFor, briefTypeOf } from './account.js';
 import { validateBrief, stepsFor, answerText, projectTypeLabels } from '../../src/data/brief.ts';
 import { tellStudio } from './mail.js';
 
@@ -38,9 +38,10 @@ export async function getBrief(url, env, user) {
     project: {
       id: project.id,
       name: project.name,
-      type: project.type,
+      type: briefTypeOf(project),
       tier: project.tier,
       concept: project.concept,
+      orderRef: project.order_ref ?? null,
     },
     state: row?.state ?? 'draft',
     answers: row ? JSON.parse(row.answers) : {},
@@ -67,7 +68,7 @@ export async function putBrief(request, url, env, user, now = Date.now()) {
     return fail(409, 'This brief has been sent. Ask us if you need to change it.');
   const body = await readJson(request);
   if (!body) return fail(413, 'That’s too much text to save in one go.');
-  const { answers, errors } = validateBrief(project.type, body.answers);
+  const { answers, errors } = validateBrief(briefTypeOf(project), body.answers);
   await save(env, project.id, answers, now);
   return json({ ok: true, savedAt: now, errors });
 }
@@ -76,10 +77,10 @@ export async function putBrief(request, url, env, user, now = Date.now()) {
 function summary(project, user, answers, files, origin) {
   const lines = [
     `${user.name} (${user.email}) has sent the brief for ${project.name}.`,
-    `Type: ${projectTypeLabels[project.type]}${project.tier ? ` · Tier: ${project.tier}` : ''}`,
+    `Type: ${projectTypeLabels[briefTypeOf(project)]}${project.tier ? ` · Tier: ${project.tier}` : ''}${project.order_ref ? ` · Order ${project.order_ref}` : ''}`,
     '',
   ];
-  for (const step of stepsFor(project.type)) {
+  for (const step of stepsFor(briefTypeOf(project))) {
     const answered = step.fields
       .map((field) => {
         if (field.kind === 'files') {
@@ -105,7 +106,7 @@ export async function sendBrief(request, url, env, user, now = Date.now()) {
   if (row?.state === 'sent') return fail(409, 'This brief has already been sent.');
   const body = await readJson(request);
   if (!body) return fail(413, 'That’s too much text to send in one go.');
-  const { answers, errors } = validateBrief(project.type, body.answers, { sending: true });
+  const { answers, errors } = validateBrief(briefTypeOf(project), body.answers, { sending: true });
   await save(env, project.id, answers, now);
   if (Object.keys(errors).length) {
     return fail(400, 'A few things need filling in before you send.', { errors });
@@ -122,7 +123,7 @@ export async function sendBrief(request, url, env, user, now = Date.now()) {
     .all();
   await tellStudio(
     env,
-    `[Client brief] ${project.name} from ${user.name}`,
+    `[${project.kind === 'brand' ? 'Brand brief' : 'Client brief'}] ${project.name} from ${user.name}`,
     summary(project, user, answers, files, url.origin),
   );
   return json({ ok: true, sentAt: now });

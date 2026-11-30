@@ -253,7 +253,7 @@ export const portfolioTiers: PortfolioTier[] = [
 ];
 
 /** The CV rewrite add-on (docs/02), also offered in the ATS section on /portfolio/. */
-export const cvRewrite = { name: 'CV rewrite to match the site', price: '£54' };
+export const cvRewrite = { name: 'CV rewrite to match the site', price: '£30' };
 
 /** Keep-it-live hosting (docs/02 portfolio add-ons), also quoted in the /portfolio/ FAQ. */
 export const keepLive = {

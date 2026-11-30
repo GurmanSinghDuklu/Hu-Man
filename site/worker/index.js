@@ -13,7 +13,6 @@ import { handleAccounts, gateAdminPages } from './accounts/index.js';
 import { servePreview } from './accounts/preview.js';
 import { handlePreviewUpload } from './accounts/upload.js';
 import { handleStripeWebhook } from './accounts/payments.js';
-import { handleOrder } from './accounts/order.js';
 import { cleanUp } from './accounts/cleanup.js';
 import { servePublished } from './accounts/instant.js';
 
@@ -42,7 +41,6 @@ export default {
     } else {
       response =
         (await handleStripeWebhook(request, { ...env, EmailMessage })) ??
-        (await handleOrder(request, env)) ??
         (await handlePreviewUpload(request, env)) ??
         (await handleAccounts(request, { ...env, EmailMessage })) ??
         (await servePreview(request, env)) ??
