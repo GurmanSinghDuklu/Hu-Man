@@ -363,6 +363,14 @@ These need your logins:
   `site/worker/index.js` (the form endpoint sets its own), then submit at https://hstspreload.org.
   Hard to undo, so only once HTTPS is certain on every subdomain.
 
+## Sales flow (select, checkout, account, details) go-live list
+1. `npx wrangler d1 migrations apply hm_accounts --remote` (adds `0006_orders.sql`).
+2. Secrets: `RESEND_API_KEY` and `RESEND_FROM` (sign-in codes and customer emails), `GOOGLE_*` and
+   `MICROSOFT_*` OAuth (those buttons). Studio emails ("[New order]", "[New brand request]") need the
+   `SEND_EMAIL` binding with Email Routing. `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are only for the
+   later pay step. Without any of them the flow still works and never 500s.
+3. After `npm run build`, `worker/pages.json` and `run_worker_first` must match (`/get-started/` is not in it).
+
 ## Next content (needs Gurman's copy approval)
 The strongest remaining SEO and GEO gains are content, not code. From `docs/04-seo-plan.md`:
 1. A case-study page per project (what was built, why, what changed), starting with Essence.

@@ -1016,3 +1016,20 @@ and every form send (`/api/*` was missing from run_worker_first) went offline fo
 `npm run deploy`, check the branch has everything live: `git log origin/hu-man-rebrand..HEAD` and
 `git log HEAD..origin/hu-man-rebrand` should both be what you expect, and after deploying,
 `curl -s https://humansoftwareagency.com/api/auth/session` must answer `{"ok":true,...}`.
+
+## Sales flow: select, checkout, account, details (2026-11-30, branch `sales-flow`, not deployed)
+Order now, pay later: nothing is charged at checkout. Select (wall tile, concept page or the Sofia walkthrough)
+→ `/get-started/` (tier, add-ons, total "to pay later") → account (email code, Google, Microsoft; skipped if
+signed in) → details (the request form or, for brand, the brand brief) → confirmation with an order reference
+(HM-XXXXXX). The order is a `projects` row (migration `0006_orders.sql`) and the studio gets "[New order]" or
+"[New brand request]". Stripe pay-after-preview is untouched and is the later pay step.
+- Shared pricing and validation: `site/src/data/order.ts` (page and Worker both import it). Prices only come
+  from `pricing.ts`. CV rewrite add-on is £30. Brand has no price: "agreed after your free consultation".
+- Worker: `worker/accounts/orders.js` (`POST /api/account/order`). The old `/api/order` is unwired but kept.
+- Every portfolio concept has a `tier` in `portfolioConcepts.ts` (Profile / Portfolio / Portfolio Pro), shown as
+  a colour badge on its wall tile, the select CTAs and the checkout, in the `--tier-*` colours (tokens.css),
+  which the three tier cards on /portfolio reuse. `public/concepts/select.js` carries a copy of the
+  slug→tier table; `seo-check` fails the build if it drifts. A lower tier than the design's gets a gentle note.
+- `public/concepts/select.js/.css` (three CTAs on every concept page and the CV page, none under `?preview`),
+  `public/cv/_engine/preview.js` (the live Sofia tile). `/cv/*` may now be framed by our own pages only.
+- `/get-started/` is noindex and not in `run_worker_first`.
