@@ -1,0 +1,372 @@
+{
+  "person": {
+    "name": "Sofia Marchetti",
+    "title": "Store Manager, Luxury Beauty Retail",
+    "location": "London",
+    "oneLiner": "Ten years on the shop floor, four flagship doors, one rule: every guest leaves feeling seen.",
+    "portrait": "portrait.webp",
+    "portraitAlt": "Placeholder portrait of Sofia Marchetti"
+  },
+  "ui": {
+    "scrollCue": "Scroll to walk in",
+    "loaderLabel": "Entering the atrium",
+    "directoryTitle": "Mall directory",
+    "directoryButton": "Mall directory",
+    "hubTitle": "Choose a door",
+    "hubHint": "Select a storefront, or scroll on to walk the whole mall.",
+    "backToMall": "Back to the mall",
+    "footerNote": "Sample portfolio. Sofia Marchetti is fictional; brand names are used for illustration only."
+  },
+  "hubHold": "hub",
+  "focus": [
+    0.5,
+    0.45
+  ],
+  "chapters": [
+    {
+      "id": "sephora",
+      "brand": "Sephora",
+      "role": "Beauty Advisor to Team Lead",
+      "years": "2015–2018",
+      "location": "London, Westfield",
+      "summary": "Where it started: three years on the busiest beauty floor in the UK, moving from advisor to leading the team around me.",
+      "highlights": [
+        "Led a 9-person team on the busiest UK floor",
+        "Launched in-store masterclasses that became a regional template",
+        "Top-3 UK store for loyalty sign-ups"
+      ],
+      "kpis": [
+        {
+          "value": 9,
+          "label": "Team members"
+        },
+        {
+          "value": 31,
+          "suffix": "%",
+          "label": "Loyalty growth"
+        },
+        {
+          "value": 4.8,
+          "decimals": 1,
+          "suffix": "★",
+          "label": "Guest rating"
+        }
+      ],
+      "skills": [
+        "Clienteling",
+        "Visual merchandising",
+        "Team coaching"
+      ],
+      "projects": [
+        {
+          "name": "Masterclass series",
+          "note": "Monthly skills sessions, later rolled out across the region"
+        },
+        {
+          "name": "Loyalty sign-up sprint",
+          "note": "Floor-led campaign that took the store into the UK top three"
+        }
+      ],
+      "hotspot": {
+        "x": 9,
+        "y": 34,
+        "w": 20,
+        "h": 27
+      }
+    },
+    {
+      "id": "jo-malone",
+      "brand": "Jo Malone London",
+      "role": "Assistant Store Manager",
+      "years": "2018–2020",
+      "location": "Covent Garden",
+      "summary": "A smaller, quieter door where the craft is conversation: helping people find a scent that sounds like them.",
+      "highlights": [
+        "Ran fragrance-layering consultations",
+        "Rebuilt the rota to cover peak trade",
+        "Trained 14 new starters"
+      ],
+      "kpis": [
+        {
+          "value": 22,
+          "prefix": "+",
+          "suffix": "%",
+          "label": "Average transaction value"
+        },
+        {
+          "value": 14,
+          "label": "Starters trained"
+        },
+        {
+          "value": 98,
+          "suffix": "%",
+          "label": "Mystery-shop score"
+        }
+      ],
+      "skills": [
+        "Consultative selling",
+        "Rota planning",
+        "Onboarding"
+      ],
+      "projects": [
+        {
+          "name": "Layering consultations",
+          "note": "A 20-minute guided appointment that lifted basket size"
+        },
+        {
+          "name": "Peak-trade rota",
+          "note": "Demand-led shifts for Christmas and gifting weeks"
+        }
+      ],
+      "hotspot": {
+        "x": 31,
+        "y": 34,
+        "w": 19,
+        "h": 27
+      }
+    },
+    {
+      "id": "charlotte-tilbury",
+      "brand": "Charlotte Tilbury",
+      "role": "Store Manager",
+      "years": "2020–2023",
+      "location": "Regent Street area",
+      "summary": "First store of my own, opened into the hardest trading years retail has had, and rebuilt around appointments.",
+      "highlights": [
+        "Reopened the store after lockdown with an appointment-led model",
+        "Built a 1:1 virtual consultation service",
+        "Grew a 16-person team"
+      ],
+      "kpis": [
+        {
+          "value": 16,
+          "label": "Team members"
+        },
+        {
+          "value": 38,
+          "prefix": "+",
+          "suffix": "%",
+          "label": "Sales, year on year"
+        },
+        {
+          "value": 120,
+          "label": "Virtual consultations a week"
+        }
+      ],
+      "skills": [
+        "P&L ownership",
+        "Virtual clienteling",
+        "Hiring and coaching"
+      ],
+      "projects": [
+        {
+          "name": "Appointment-led reopening",
+          "note": "Booked sessions, calmer floor, higher conversion"
+        },
+        {
+          "name": "Virtual consultation desk",
+          "note": "One-to-one video sessions, staffed from the shop floor"
+        }
+      ],
+      "hotspot": {
+        "x": 51,
+        "y": 34,
+        "w": 19,
+        "h": 27
+      }
+    },
+    {
+      "id": "selfridges",
+      "brand": "Selfridges",
+      "role": "Beauty Hall Department Manager",
+      "years": "2023–present",
+      "location": "Oxford Street",
+      "summary": "The big room: one beauty hall, dozens of brands, and a single standard of welcome across all of them.",
+      "highlights": [
+        "Manages 40+ brand concessions across the beauty hall",
+        "Led the 2024 holiday launch",
+        "Introduced a shared-floor KPI dashboard"
+      ],
+      "kpis": [
+        {
+          "value": 40,
+          "suffix": "+",
+          "label": "Brand concessions"
+        },
+        {
+          "value": 70,
+          "label": "People across brands"
+        },
+        {
+          "text": "Record",
+          "label": "Holiday season, 2024"
+        }
+      ],
+      "skills": [
+        "Concession management",
+        "Launch planning",
+        "Cross-brand leadership"
+      ],
+      "projects": [
+        {
+          "name": "2024 holiday launch",
+          "note": "Hall-wide plan across every concession"
+        },
+        {
+          "name": "Shared-floor dashboard",
+          "note": "One set of KPIs that every brand team can see"
+        }
+      ],
+      "hotspot": {
+        "x": 71,
+        "y": 34,
+        "w": 20,
+        "h": 27
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "intro": true,
+      "scroll": 1.1
+    },
+    {
+      "clip": "01-atrium-to-hub",
+      "from": 0,
+      "to": 0.8,
+      "scroll": 1.3,
+      "chapter": null
+    },
+    {
+      "clip": "01-atrium-to-hub",
+      "from": 0.8,
+      "to": 0.9,
+      "scroll": 0.12,
+      "chapter": null
+    },
+    {
+      "clip": "01-atrium-to-hub",
+      "from": 0.9,
+      "to": 1,
+      "scroll": 0.25,
+      "chapter": null
+    },
+    {
+      "hold": "hub",
+      "scroll": 1.2,
+      "chapter": null
+    },
+    {
+      "clip": "02-sephora",
+      "scroll": 2.6,
+      "chapter": "sephora"
+    },
+    {
+      "hold": "sephora-inside",
+      "scroll": 3,
+      "chapter": "sephora"
+    },
+    {
+      "clip": "02-sephora",
+      "reverse": true,
+      "scroll": 1.2,
+      "chapter": "sephora"
+    },
+    {
+      "hold": "hub",
+      "scroll": 0.4,
+      "chapter": null
+    },
+    {
+      "clip": "03-jo-malone",
+      "scroll": 2.6,
+      "chapter": "jo-malone"
+    },
+    {
+      "hold": "jo-malone-inside",
+      "scroll": 3,
+      "chapter": "jo-malone"
+    },
+    {
+      "clip": "03-jo-malone",
+      "reverse": true,
+      "scroll": 1.2,
+      "chapter": "jo-malone"
+    },
+    {
+      "hold": "hub",
+      "scroll": 0.4,
+      "chapter": null
+    },
+    {
+      "clip": "04-charlotte-tilbury",
+      "scroll": 2.6,
+      "chapter": "charlotte-tilbury"
+    },
+    {
+      "hold": "charlotte-tilbury-inside",
+      "scroll": 3,
+      "chapter": "charlotte-tilbury"
+    },
+    {
+      "clip": "04-charlotte-tilbury",
+      "reverse": true,
+      "scroll": 1.2,
+      "chapter": "charlotte-tilbury"
+    },
+    {
+      "hold": "hub",
+      "scroll": 0.4,
+      "chapter": null
+    },
+    {
+      "clip": "05-selfridges",
+      "scroll": 2.6,
+      "chapter": "selfridges"
+    },
+    {
+      "hold": "selfridges-inside",
+      "scroll": 3,
+      "chapter": "selfridges"
+    },
+    {
+      "outro": true
+    }
+  ],
+  "skills": [
+    "P&L ownership",
+    "Team leadership & coaching",
+    "Clienteling",
+    "VM & launches",
+    "Stock & loss prevention",
+    "Rota & labour planning",
+    "CRM & loyalty",
+    "Training design"
+  ],
+  "education": [
+    {
+      "name": "BA (Hons) Fashion Business",
+      "place": "London College of Fashion",
+      "year": "2015"
+    }
+  ],
+  "certs": [
+    "Mental Health First Aider",
+    "IOSH Managing Safely"
+  ],
+  "contact": {
+    "email": "hello@sofia-marchetti.example",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/in/sofia-marchetti-sample"
+      }
+    ]
+  },
+  "cta": {
+    "heading": "Want a walkthrough CV like this?",
+    "body": "HU/MAN builds scroll-driven portfolio sites for people who deserve more than a PDF.",
+    "label": "See HU/MAN portfolios",
+    "href": "https://humansoftwareagency.com/portfolio/"
+  }
+}

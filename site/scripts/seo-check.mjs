@@ -39,8 +39,10 @@ const conceptFiles = files.filter((f) => isConcept(f) && f.endsWith('.html'));
 const isStudio = (f) => f.startsWith('studio/');
 // Proof of Human (public/print/): a standalone campaign toy with its own inline script; noindex.
 const isPrint = (f) => f.startsWith('print/');
+// Walkthrough CVs (public/cv/<client>/): standalone but INDEXABLE pages (own checks below).
+const isCv = (f) => f.startsWith('cv/');
 const htmlFiles = files.filter(
-  (f) => f.endsWith('.html') && !isConcept(f) && !isStudio(f) && !isPrint(f),
+  (f) => f.endsWith('.html') && !isConcept(f) && !isStudio(f) && !isPrint(f) && !isCv(f),
 );
 const html = Object.fromEntries(
   await Promise.all(htmlFiles.map(async (f) => [f, await readFile(`${dist}${f}`, 'utf8')])),
@@ -303,6 +305,56 @@ for (const f of files.filter((x) => isPrint(x) && x.endsWith('.html'))) {
   if (!/<meta name="robots" content="noindex,follow">/.test(doc)) fail(f, 'not noindex,follow');
   if (!/<link rel="canonical" href="[^"]+\/print\/">/.test(doc)) fail(f, 'no canonical');
   if (!fileSet.has('print/og.png')) fail(f, 'print/og.png is missing');
+}
+
+// Walkthrough CVs: indexable (not noindex), canonical, no inline script or style (the CSP forbids
+// both), the text prerendered into the HTML, and every file the page and its manifest name present.
+for (const f of files.filter((x) => isCv(x) && x.endsWith('/index.html'))) {
+  const doc = await readFile(`${dist}${f}`, 'utf8');
+  const dirName = f.replace(/index\.html$/, '');
+  if (!/<html lang="en-GB"/.test(doc)) fail(f, 'html lang is not en-GB');
+  if (!/<meta name="robots" content="index,follow">/.test(doc)) fail(f, 'not index,follow');
+  if (!new RegExp(`<link rel="canonical" href="${origin}/${dirName}">`).test(doc))
+    fail(f, `canonical is not ${origin}/${dirName}`);
+  if (!/<title>[^<]{5,}<\/title>/.test(doc)) fail(f, 'no title');
+  if (!/<meta name="description" content="[^"]{70,160}">/.test(doc))
+    fail(f, 'description is not 70-160 chars');
+  if (!/<meta property="og:image" content="[^"]+">/.test(doc)) fail(f, 'no og:image');
+  if (!/<h1[ >]/.test(doc)) fail(f, 'no h1');
+  if (/<script(?![^>]*\bsrc=)[^>]*>/.test(doc)) fail(f, 'has an inline script');
+  if (/<style|\sstyle="/.test(doc)) fail(f, 'has inline style');
+  if (/googleapis|gstatic|cdnjs|jsdelivr|unpkg/.test(doc)) fail(f, 'uses a CDN');
+  if (!doc.includes('data-scene')) fail(f, 'content is not prerendered (run prerender.mjs)');
+  const need = [
+    ...[...doc.matchAll(/(?:src|href)="(\.\.\/_engine\/[^"]+)"/g)].map(
+      (m) => `cv/${m[1].slice(3)}`,
+    ),
+    'cv/_engine/vendor/gsap.min.js',
+    'cv/_engine/vendor/ScrollTrigger.min.js',
+    'cv/_engine/vendor/ScrollToPlugin.min.js',
+    'cv/_engine/vendor/lenis.min.js',
+    `${dirName}cv.json`,
+    `${dirName}frames/manifest.json`,
+  ];
+  for (const n of need) if (!fileSet.has(n)) fail(f, `missing ${n}`);
+  if (fileSet.has(`${dirName}frames/manifest.json`)) {
+    const manifest = JSON.parse(await readFile(`${dist}${dirName}frames/manifest.json`, 'utf8'));
+    let desktop = 0;
+    for (const c of manifest.clips) {
+      desktop += c.frames;
+      for (const k of ['desktop', 'mobile']) {
+        for (const n of [1, c.frames])
+          if (!fileSet.has(`${dirName}${c[k]}${String(n).padStart(4, '0')}.webp`))
+            fail(f, `missing frame ${c.id} ${k} ${n}`);
+      }
+    }
+    if (desktop > 700) fail(f, `${desktop} desktop frames is over the 700 budget`);
+    const cvJson = JSON.parse(await readFile(`${dist}${dirName}cv.json`, 'utf8'));
+    const ids = new Set(manifest.clips.map((c) => c.id));
+    for (const s of cvJson.scenes)
+      if (s.clip && !s.optional && !ids.has(s.clip))
+        fail(f, `scene clip ${s.clip} not in manifest`);
+  }
 }
 
 // Sitemap: exactly the indexable pages.
