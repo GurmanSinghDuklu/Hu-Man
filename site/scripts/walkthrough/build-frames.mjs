@@ -10,6 +10,9 @@
  * also records the source `width`/`height` (the engine cover-fits any aspect ratio).
  *
  * Options: --fps 12  --desktop-width 1280  --mobile-width 720  --quality 72  --only <clip-id>
+ *   --stills <dir>   --still-width 2560  swap each clip's first and last frame for the full-size still
+ *                    <dir>/<id>.first.png / <id>.last.png (when present), so the places where the camera
+ *                    stops are as sharp as the original artwork instead of the video's own resolution.
  *
  * Output: <frames-dir>/<id>/d/0001.webp ... (desktop), <frames-dir>/<id>/m/0001.webp ... (mobile)
  * and <frames-dir>/manifest.json: {clips:[{id, frames, fps, desktop, mobile}]}. The manifest paths
@@ -21,7 +24,15 @@ import { basename, join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const positional = [];
-const opts = { fps: 12, 'desktop-width': 1280, 'mobile-width': 720, quality: 72, only: '' };
+const opts = {
+  fps: 12,
+  'desktop-width': 1280,
+  'mobile-width': 720,
+  quality: 72,
+  only: '',
+  stills: '',
+  'still-width': 2560,
+};
 for (let i = 0; i < args.length; i++) {
   if (args[i].startsWith('--')) {
     const key = args[i].slice(2);
@@ -93,6 +104,27 @@ for (const file of files) {
       { stdio: 'inherit' },
     );
     frames = readdirSync(out).filter((f) => f.endsWith('.webp')).length;
+    if (opts.stills) {
+      const stillWidth =
+        sub === 'd' ? opts['still-width'] : Math.min(opts['still-width'], width * 2);
+      for (const [tag, n] of [
+        ['first', 1],
+        ['last', frames],
+      ]) {
+        const still = join(resolve(opts.stills), `${id}.${tag}.png`);
+        if (!existsSync(still)) continue;
+        execFileSync(
+          'ffmpeg',
+          [
+            ...['-hide_banner', '-loglevel', 'error', '-y', '-i', still],
+            ...['-vf', `scale='min(${stillWidth},iw)':-2:flags=lanczos`],
+            ...['-c:v', 'libwebp', '-quality', '82', '-compression_level', '5'],
+            ...['-frames:v', '1', '-update', '1', join(out, `${String(n).padStart(4, '0')}.webp`)],
+          ],
+          { stdio: 'inherit' },
+        );
+      }
+    }
   }
   console.log(`${id}: ${frames} frames`);
   clips.push({
