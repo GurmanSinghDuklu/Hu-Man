@@ -12,7 +12,7 @@
 import { json, fail, notFound, sameOrigin, getSession, notFoundPage } from './http.js';
 import { setupInfo, setup, login, logout, signup, verify, resendCode, forgot } from './auth.js';
 import { me, deleteMe } from './account.js';
-import { saveRequest, getRequest, sendRequest, updateRequest } from './requests.js';
+import { saveRequest, getRequest, sendRequest, updateRequest, deleteRequest } from './requests.js';
 import { readCv } from './cvread.js';
 import { placeOrder } from './orders.js';
 import { providers, start as oauthStart, callback as oauthCallback } from './oauth.js';
@@ -95,6 +95,7 @@ export async function handleAccounts(request, env) {
   }
   if (path === '/api/account/request' && method === 'POST') return saveRequest(request, env, user);
   if (path === '/api/account/request' && method === 'GET') return getRequest(url, env, user);
+  if (path === '/api/account/request' && method === 'DELETE') return deleteRequest(url, env, user);
   if (path === '/api/account/cv/read' && method === 'POST') return readCv(request, env, user);
   if (path === '/api/account/request/send' && method === 'POST') {
     return sendRequest(request, url, env, user);

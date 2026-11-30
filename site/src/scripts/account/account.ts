@@ -494,7 +494,11 @@ async function start() {
   for (const project of me.projects) {
     if (project.kind === 'request') {
       list.append(requestCard(project));
-      if (project.route === 'instant' || project.previewPath) list.append(previewCard(project));
+      if (project.route === 'instant' || project.previewPath) {
+        const preview = previewCard(project);
+        preview.dataset.projectId = project.id;
+        list.append(preview);
+      }
       continue;
     }
     const briefHref = sitePath(`/account/brief/?p=${encodeURIComponent(project.id)}`);
@@ -576,9 +580,11 @@ function requestCard(project: Project) {
     project.order?.onePence !== undefined ? `${money(project.order.onePence)} to pay later` : '',
   ].filter(Boolean);
   const edit = sitePath(`/portfolio/start/?p=${encodeURIComponent(project.id)}`);
-  return el(
+  // Deletable until money has changed hands (worker/accounts/requests.js, deleteRequest).
+  const deletable = !project.paidAt && !project.depositPaidAt && !project.liveAt;
+  const card = el(
     'article',
-    { class: 'acct-card' },
+    { class: 'acct-card', 'data-project-id': project.id },
     el('h2', { text: project.name }),
     el('p', { class: 'acct-small', text: facts.join(' · ') }),
     el('p', {
@@ -596,18 +602,58 @@ function requestCard(project: Project) {
           }`
         : 'You started this but haven’t sent it yet.',
     }),
-    open
+    open || deletable
       ? el(
           'div',
           { class: 'acct-actions' },
-          el('a', {
-            class: sent ? 'btn btn--outline' : 'pill-btn',
-            href: edit,
-            text: sent ? 'Add or change details' : 'Finish your request',
-          }),
+          open
+            ? el('a', {
+                class: sent ? 'btn btn--outline' : 'pill-btn',
+                href: edit,
+                text: sent ? 'Add or change details' : 'Finish your request',
+              })
+            : null,
+          deletable ? deleteRequestButton(project) : null,
         )
       : null,
   );
+  return card;
+}
+
+/** Delete this request: its answers, CV, pictures and order go, after a confirm. */
+function deleteRequestButton(project: Project) {
+  const button = el('button', {
+    type: 'button',
+    class: 'acct-danger',
+    text: 'Delete this request',
+  });
+  button.addEventListener('click', async () => {
+    const sure = window.confirm(
+      `Delete ${project.orderRef ? `request ${project.orderRef}` : 'this request'}? Your answers, CV and pictures for it are removed and we stop work on it. Your account stays open. This can’t be undone.`,
+    );
+    if (!sure) return;
+    button.disabled = true;
+    const { status, data } = await api<{ error?: string }>(
+      `/api/account/request?p=${encodeURIComponent(project.id)}`,
+      { method: 'DELETE' },
+    );
+    if (status !== 200) {
+      button.disabled = false;
+      setStatus(data?.error ?? UNAVAILABLE, 'warn');
+      return;
+    }
+    const list = button.closest<HTMLElement>('[data-account-projects]');
+    list
+      ?.querySelectorAll<HTMLElement>('[data-project-id]')
+      .forEach((node) => node.dataset.projectId === project.id && node.remove());
+    if (list && !list.children.length) {
+      list.append(
+        el('p', { class: 'acct-small', text: 'There’s no project on your account yet.' }),
+      );
+    }
+    setStatus('Your request has been deleted.', 'ok');
+  });
+  return button;
 }
 
 /** Delete my account: everything about them goes, after a confirm. */

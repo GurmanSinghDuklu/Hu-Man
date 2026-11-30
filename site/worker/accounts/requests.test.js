@@ -201,3 +201,47 @@ test('Delete my account removes everything and logs them out; admins can’t', a
   assert.equal((await call(env, 'GET', '/api/account/me', { cookie: client })).status, 401);
   assert.equal((await call(env, 'DELETE', '/api/account/me', { cookie: admin })).status, 403);
 });
+
+test('A client can delete their own request (not someone else’s, not once paid)', async () => {
+  const { env, client } = await setUp();
+  const other = await loggedIn(env, 'someone.else@example.co.uk');
+  const { projectId } = await (
+    await call(env, 'POST', '/api/account/request', {
+      cookie: client,
+      body: { concept: 'Noor Haddad', answers: ANSWERS },
+    })
+  ).json();
+  await call(env, 'POST', `/api/account/files?p=${projectId}&field=cv`, {
+    cookie: client,
+    body: PDF,
+    headers: { 'X-File-Name': 'cv.pdf' },
+  });
+  await call(env, 'POST', `/api/account/request/send?p=${projectId}`, {
+    cookie: client,
+    body: { answers: { ...ANSWERS, consent: true } },
+  });
+  await env.FILES.put(`preview/${projectId}/v1/index.html`, new TextEncoder().encode('<p>hi</p>'));
+
+  const path = `/api/account/request?p=${projectId}`;
+  assert.equal((await call(env, 'DELETE', path, { cookie: other })).status, 404);
+  assert.equal((await call(env, 'DELETE', path, { cookie: client, origin: null })).status, 403);
+
+  const before = env.sent.length;
+  const res = await call(env, 'DELETE', path, { cookie: client });
+  assert.equal(res.status, 200);
+  assert.equal(env.FILES.store.size, 0, 'CV and preview gone');
+  const rows = await env.DB.prepare('SELECT COUNT(*) AS n FROM projects WHERE id = ?')
+    .bind(projectId)
+    .first('n');
+  assert.equal(rows, 0);
+  assert.equal(env.sent.length, before + 1, 'studio told a sent request was deleted');
+  assert.equal((await call(env, 'GET', '/api/account/me', { cookie: client })).status, 200);
+  assert.equal((await call(env, 'DELETE', path, { cookie: client })).status, 404);
+
+  const { projectId: paidId } = await (
+    await call(env, 'POST', '/api/account/request', { cookie: client, body: { answers: ANSWERS } })
+  ).json();
+  await env.DB.prepare('UPDATE projects SET paid_at = 1 WHERE id = ?').bind(paidId).run();
+  const paid = await call(env, 'DELETE', `/api/account/request?p=${paidId}`, { cookie: client });
+  assert.equal(paid.status, 409);
+});

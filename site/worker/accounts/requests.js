@@ -6,6 +6,7 @@
  *   POST /api/account/request/send?p=     { answers } → checked, in /admin/, emails sent
  *   POST /api/account/request/update?p=   { answers } → changes within 3 hours of sending
  *   GET  /api/account/request?p=          the answers, and until when they can be changed
+ *   DELETE /api/account/request?p=        the client deletes it (before any payment)
  * A person replies within 48 hours; nothing is built automatically (the team can build a preview
  * from the chosen design in /admin/: instant.js, buildFromDesign).
  */
@@ -20,6 +21,7 @@ import { portfolioConcepts } from '../../src/data/portfolioConcepts.ts';
 import { saveEnquiry } from './enquiries.js';
 import { tellStudio } from './mail.js';
 import { sendToPerson } from './send.js';
+import { keysUnder } from './upload.js';
 
 const ROUTES = {
   details: 'Fill in details now',
@@ -238,4 +240,46 @@ export async function updateRequest(request, url, env, user, now = Date.now()) {
     summary(user, { ...project, concept }, answers, files, url.origin, true),
   );
   return json({ ok: true, projectId: project.id, editableUntil: until });
+}
+
+/**
+ * DELETE /api/account/request?p= : a client deletes one of their own portfolio requests: its
+ * answers, CV and pictures, any preview and the order. Only before any money has changed hands
+ * (deposit, payment or a live site); after that it answers 409 and they reply to our email. If it
+ * had been sent, the studio is told so nobody keeps working on it.
+ */
+export async function deleteRequest(url, env, user) {
+  const project = await projectFor(env, user, url.searchParams.get('p'));
+  if (!project || project.kind !== 'request' || project.user_id !== user.id) return notFound();
+  if (project.paid_at || project.deposit_paid_at || project.live_at) {
+    return fail(
+      409,
+      'This request has a payment against it, so it can’t be deleted here. Reply to our email and we’ll sort it out with you.',
+    );
+  }
+  const brief = await briefOf(env, project.id);
+  const { results: stored } = await env.DB.prepare('SELECT r2_key FROM files WHERE project_id = ?')
+    .bind(project.id)
+    .all();
+  for (const { r2_key: key } of stored) await env.FILES.delete(key);
+  const previews = await keysUnder(env, `preview/${project.id}/`);
+  for (let i = 0; i < previews.length; i += 1000) {
+    await env.FILES.delete(previews.slice(i, i + 1000));
+  }
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM files WHERE project_id = ?').bind(project.id),
+    env.DB.prepare('DELETE FROM briefs WHERE project_id = ?').bind(project.id),
+    env.DB.prepare('DELETE FROM projects WHERE id = ?').bind(project.id),
+  ]);
+  if (brief?.state === 'sent') {
+    await tellStudio(
+      env,
+      `[Portfolio request deleted] ${project.order_ref ? `${project.order_ref} · ` : ''}${project.concept ? `${project.concept}: ` : ''}${user.name}`,
+      [
+        `${user.name} (${user.email}) deleted their portfolio request${project.order_ref ? ` ${project.order_ref}` : ''} from their account.`,
+        'Its answers, CV, pictures and any preview have been removed. Stop any work on it; their account stays open.',
+      ].join('\n\n'),
+    );
+  }
+  return json({ ok: true });
 }

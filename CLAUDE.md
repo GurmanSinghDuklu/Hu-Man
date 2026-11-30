@@ -1033,3 +1033,7 @@ signed in) → details (the request form or, for brand, the brand brief) → con
 - `public/concepts/select.js/.css` (three CTAs on every concept page and the CV page, none under `?preview`),
   `public/cv/_engine/preview.js` (the live Sofia tile). `/cv/*` may now be framed by our own pages only.
 - `/get-started/` is noindex and not in `run_worker_first`.
+- **Clients can delete a portfolio request** from /account/ ("Delete this request", 2026-11-30, Mandeep):
+  `DELETE /api/account/request?p=` (`deleteRequest` in requests.js) removes its answers, files, preview and
+  order; own requests only, refused (409) once a deposit or payment is recorded or it's live. A sent one
+  emails the studio "[Portfolio request deleted]". The account stays open.
