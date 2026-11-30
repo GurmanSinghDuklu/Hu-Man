@@ -9,6 +9,8 @@ import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { CaseStudy } from '../../data/brandStudio';
 import { verdict } from '../../scripts/brand-studio/colour';
+import { checkoutPath } from '../../data/order';
+import { withBase } from '../../config/paths';
 
 interface Props {
   study: CaseStudy;
@@ -113,6 +115,17 @@ const head = `${s.id}-title`;
           </div>
         ))}
       </dl>
+      <p class="cs-choose">
+        <a
+          class="cs-choose__btn"
+          href={withBase(checkoutPath({ service: 'brand', direction: s.id }))}
+        >
+          Choose this direction<span class="visually-hidden">: {s.name}</span>
+        </a>
+        <span class="cs-choose__note">
+          No payment today. Price agreed after a free consultation.
+        </span>
+      </p>
     </div>
   </div>
 

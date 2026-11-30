@@ -100,6 +100,9 @@ function showDirection(slug: string) {
   sample.style.fontFamily = cssFamily(g.font);
   $('#bs-v-typename')!.textContent = font ? `${font.family} · ${font.kind}` : '';
   void loadFont(g.font);
+  const choose = $<HTMLAnchorElement>('#bs-v-choose');
+  const tileChoose = $<HTMLAnchorElement>(`.bs-tile[data-slug="${slug}"] [data-choose]`);
+  if (choose && tileChoose) choose.href = tileChoose.href;
   paintViewerSave();
   order = tiles.filter((t) => !t.hidden).map((t) => t.dataset.slug ?? '');
 }

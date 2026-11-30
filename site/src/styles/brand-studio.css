@@ -502,7 +502,49 @@
   margin: 0;
 }
 
+.cs-choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin: 0.4rem 0 0;
+}
+
+.cs-choose__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.7rem 1.3rem;
+  border: 2px solid var(--cs-dark);
+  border-radius: 999px;
+  background: var(--cs-dark);
+  color: var(--cs-light);
+  font: 500 0.78rem/1.1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.cs-choose__btn:hover {
+  background: var(--cs-primary);
+  border-color: var(--cs-primary);
+}
+
+.cs-choose__btn:focus-visible {
+  outline: 3px solid var(--cs-dark);
+  outline-offset: 3px;
+}
+
+.cs-choose__note {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
 @media (min-width: 64rem) {
+  .cs-choose {
+    grid-column: 1;
+  }
+
   .cs-cover__card {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     column-gap: calc(var(--u) * 0.6);
@@ -2536,4 +2578,20 @@
 }
 .bs-nh__cta {
   margin-top: 2rem;
+}
+
+/* "Choose this direction" on a gallery tile and in the viewer. */
+.bs-tbtn--choose {
+  color: #39ff14;
+  text-decoration-thickness: 2px;
+}
+
+a.bs-tbtn {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bs-viewer__choose {
+  text-align: center;
+  text-decoration: none;
 }
