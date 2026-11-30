@@ -7,6 +7,11 @@
  * `device` picks how the live tile shows it: 'desktop' renders the page at 1440x900, 'phone' at
  * 390x844 inside a phone frame. Posters come from `npm run concept-posters` (src/assets/portfolio-concepts/).
  */
+
+import { portfolioTiers } from './pricing.ts';
+/** The tiers a design can be built on, from src/data/pricing.ts (names and prices live there). */
+export const tierOf = (id: string | undefined) => portfolioTiers.find((t) => t.id === id);
+
 export interface PortfolioConcept {
   slug: string;
   name: string;
@@ -42,6 +47,21 @@ export interface PortfolioConcept {
    * tier (src/data/pricing.ts portfolioTiers) that "Pay now and publish" charges. Team's call.
    */
   instantTier?: 'Profile' | 'Portfolio';
+  /**
+   * Where the design opens, for a page that doesn't live at /concepts/<slug>/ (the walkthrough CV is
+   * at /cv/<slug>/). Defaults to /concepts/<slug>/.
+   */
+  href?: string;
+  /** The page the live tile mounts (with ?preview). Defaults to `href`, then /concepts/<slug>/. */
+  previewSrc?: string;
+  /** The label above the name on the tile, in place of "Concept · <field>". */
+  kind?: string;
+  /**
+   * The pricing tier (src/data/pricing.ts portfolioTiers id) the checkout starts on, and, with
+   * `tierLocked`, the only one it offers (a walkthrough CV is built as Portfolio Pro).
+   */
+  tier?: 'profile' | 'portfolio' | 'portfolio-pro';
+  tierLocked?: boolean;
 }
 
 export const portfolioConceptsIntro = {
@@ -51,9 +71,9 @@ export const portfolioConceptsIntro = {
   /** Shown on every card. */
   note: 'Concept',
   linkText: 'View the design',
-  /** The cream button beside it: opens the contact form with this concept already chosen.
-   *  null hides it (the business wall). */
-  chooseText: 'Choose this design' as string | null,
+  /** The cream button beside it: opens the checkout (/get-started/) with this design already
+   *  selected. null hides it (the business wall). */
+  chooseText: 'Select this portfolio' as string | null,
   staticNote: 'Showing still previews. Open any design to see it move.',
   /** The last tile on the wall: a call to start your own. */
   next: {
@@ -66,7 +86,24 @@ export const portfolioConceptsIntro = {
 
 export const portfolioConcepts: PortfolioConcept[] = [
   {
+    slug: 'sofia-marchetti',
+    name: 'Sofia Marchetti',
+    role: 'Luxury beauty store manager, London',
+    field: 'Retail',
+    kind: 'Walkthrough CV · Retail',
+    shows:
+      'Walk through a luxury mall and into four flagship beauty stores as you scroll: her career, one door at a time.',
+    alt: 'The Sofia Marchetti walkthrough CV: a luxury mall atrium with four storefronts to choose from.',
+    domain: 'sofia-marchetti.example',
+    device: 'desktop',
+    href: '/cv/sofia-marchetti/',
+    previewSrc: '/cv/sofia-marchetti/?preview',
+    tier: 'portfolio-pro',
+    tierLocked: true,
+  },
+  {
     slug: 'imran',
+    tier: 'portfolio-pro',
     name: 'Imran Shah',
     role: 'Customer service team leader, Leicester',
     field: 'Operations',
@@ -78,6 +115,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'lucia',
+    tier: 'profile',
     name: 'Lucía Ferro',
     role: 'Sales account manager, Manchester',
     field: 'Sales',
@@ -89,6 +127,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'ivy',
+    tier: 'profile',
     name: 'Ivy Laurent',
     role: 'Payroll administrator, Brighton',
     field: 'Finance',
@@ -100,6 +139,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'nadia',
+    tier: 'portfolio-pro',
     name: 'Nadia Kerr',
     role: 'Data analyst, Leeds',
     field: 'Tech',
@@ -111,6 +151,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'aiko',
+    tier: 'portfolio',
     name: 'Aiko Tan',
     role: 'Facilities manager, Bristol',
     field: 'Operations',
@@ -122,6 +163,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'clara',
+    tier: 'profile',
     name: 'Clara Voss',
     role: 'Store manager, York',
     field: 'Retail',
@@ -133,6 +175,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'priya',
+    tier: 'portfolio',
     name: 'Priya Nair',
     role: 'Operations manager, Leeds',
     field: 'Operations',
@@ -144,6 +187,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'noor',
+    tier: 'portfolio',
     instantTier: 'Profile',
     name: 'Noor Haddad',
     role: 'Product and UX designer, Leeds',
@@ -155,6 +199,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'chloe',
+    tier: 'portfolio-pro',
     name: 'Chloe Park',
     role: 'Marketing executive, Manchester',
     field: 'Marketing',
@@ -166,6 +211,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'dan',
+    tier: 'profile',
     name: 'Dan Okafor',
     role: 'Construction site manager, Birmingham',
     field: 'Trades',
@@ -176,6 +222,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'sofia',
+    tier: 'portfolio-pro',
     name: 'Sofia Marín',
     role: 'Travel consultant, Manchester',
     field: 'Hospitality',
@@ -187,6 +234,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'ellie',
+    tier: 'portfolio-pro',
     name: 'Ellie Brooks',
     role: 'Dog walker and pet sitter, Harrogate',
     field: 'Pets',
@@ -197,6 +245,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'maya',
+    tier: 'portfolio-pro',
     name: 'Maya Okonkwo',
     role: 'Short-form video creator, London',
     field: 'Creative',
@@ -207,6 +256,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'ryan',
+    tier: 'profile',
     name: 'Ryan Holt',
     role: 'Vehicle technician, Nottingham',
     field: 'Trades',
@@ -217,6 +267,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'marcus',
+    tier: 'profile',
     name: 'Marcus Reid',
     role: 'Mechanical design engineer, Rotherham',
     field: 'Engineering',
@@ -228,6 +279,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'grace',
+    tier: 'profile',
     name: 'Grace Whitfield',
     role: 'Nurse educator, Sheffield',
     field: 'Care',
@@ -238,6 +290,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'hannah',
+    tier: 'portfolio-pro',
     name: 'Hannah Cole',
     role: 'Bookkeeper, York',
     field: 'Finance',
@@ -248,6 +301,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'leah',
+    tier: 'profile',
     instantTier: 'Profile',
     name: 'Leah Morgan',
     role: 'Project manager, Bristol',
@@ -259,6 +313,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'theo',
+    tier: 'portfolio',
     instantTier: 'Profile',
     name: 'Theo Lindqvist',
     role: 'Backend and platform engineer, Manchester',
@@ -270,6 +325,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'kai',
+    tier: 'portfolio',
     name: 'Kai Thompson',
     role: 'Restaurant general manager, Liverpool',
     field: 'Hospitality',
@@ -281,6 +337,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'tom',
+    tier: 'profile',
     name: 'Tom Ashworth',
     role: 'UX design student, Leeds',
     field: 'Graduate',
@@ -291,6 +348,7 @@ export const portfolioConcepts: PortfolioConcept[] = [
   },
   {
     slug: 'amira',
+    tier: 'profile',
     name: 'Amira Hussain',
     role: 'Biomedical science graduate, Nottingham',
     field: 'Graduate',

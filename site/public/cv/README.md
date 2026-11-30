@@ -85,3 +85,9 @@ wide hotspots are replaced by the directory list.
 - Loading: the first clip loads fully behind a progress loader; the rest streams ahead of the scroll position (6 requests in flight at first, then 4). Frames are kept as images (the browser holds the decoded copies), not as bitmaps.
 - Desktop gets the `d/` frames, widths up to 820px get `m/`.
 - Placeholder contact details use a `.example` address because the SEO check rejects `example.com`.
+
+## Select this portfolio and the live tile
+Add `<script src="../../concepts/select.js" defer></script>` (three Select buttons, none under `?preview`) and
+`<script src="../_engine/preview.js" defer></script>` (the auto-scrolling `?preview` for the /portfolio tile) to
+each new walkthrough CV, and add its slug and tier to `src/data/portfolioConcepts.ts` and the table in
+`public/concepts/select.js`. `/cv/*` is framed by our own pages only (`frame-ancestors 'self'`).

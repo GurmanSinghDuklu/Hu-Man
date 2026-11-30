@@ -19,6 +19,8 @@ type Tile = {
   ratio: number;
   frame: HTMLIFrameElement | null;
   dropTimer: number;
+  /** Heavy pages (the walkthrough CV) say when their first frame is up: wait for that, not 'load'. */
+  waitsForReady: boolean;
 };
 
 export function initConceptWall() {
@@ -48,6 +50,7 @@ export function initConceptWall() {
     ratio: 0,
     frame: null,
     dropTimer: 0,
+    waitsForReady: el.hasAttribute('data-ready'),
   }));
 
   const fit = (t: Tile) => {
@@ -70,14 +73,23 @@ export function initConceptWall() {
     f.setAttribute('aria-hidden', 'true');
     f.setAttribute('inert', '');
     f.setAttribute('referrerpolicy', 'same-origin');
+    const show = () => t.frame === f && t.el.classList.add('is-live');
     f.addEventListener('load', () => {
       // Give the concept a beat to paint its first frame before fading it over the poster.
-      setTimeout(() => t.frame === f && t.el.classList.add('is-live'), 350);
+      // (A page that sends 'hm-ready' shows itself then instead, or after 20 s at the latest.)
+      setTimeout(show, t.waitsForReady ? 20000 : 350);
     });
     t.frame = f;
     t.mount.append(f);
     fit(t);
   };
+
+  // 'hm-ready' from a heavy preview (public/cv/_engine/preview.js): its first frames are drawn.
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.data?.type !== 'hm-ready') return;
+    const t = tiles.find((x) => x.frame?.contentWindow === e.source);
+    if (t) setTimeout(() => t.frame && t.el.classList.add('is-live'), 150);
+  });
 
   const unmount = (t: Tile) => {
     if (!t.frame || t.dropTimer) return;

@@ -6,6 +6,7 @@ import InnerHero from '../components/InnerHero.astro';
 import TalkBanner from '../components/TalkBanner.astro';
 import { portfolioTiers, portfolioAddOns, portfolioExpress } from '../data/pricing';
 import { contactPath } from '../config/links';
+import { checkoutPath } from '../data/order';
 import { withBase } from '../config/paths';
 import ScrollCue from '../components/ScrollCue.astro';
 import ConceptWall from '../components/ConceptWall.astro';
@@ -15,7 +16,7 @@ import { portfolioFaq } from '../data/faq';
 import Shape from '../components/play/Shape.astro';
 import WordLine from '../components/play/WordLine.astro';
 
-const choose = (name: string) => withBase(contactPath({ tier: `Portfolio: ${name}` }));
+const choose = (id: string) => withBase(checkoutPath({ service: 'portfolio', tier: id }));
 ---
 
 <BaseLayout page="portfolio">
@@ -88,7 +89,7 @@ const choose = (name: string) => withBase(contactPath({ tier: `Portfolio: ${name
               ))}
             </ul>
             <p class="ptier__time">{t.timeline}</p>
-            <a class="pill-btn ptier__btn" href={choose(t.name)}>
+            <a class="pill-btn ptier__btn" href={choose(t.id)}>
               Choose<span class="visually-hidden"> {t.name}</span>
             </a>
           </li>
@@ -261,20 +262,23 @@ const choose = (name: string) => withBase(contactPath({ tier: `Portfolio: ${name
     background: var(--paper);
   }
 
+  /* Same three colours as the tier badges on the wall above, so a design's badge matches its card. */
   .ptier--profile {
-    background: var(--paper-2);
+    background: var(--tier-profile);
+    color: var(--tier-profile-ink);
     border-top-right-radius: calc(var(--u) * 0.9);
   }
 
   .ptier--portfolio {
-    background: var(--peach);
+    background: var(--tier-portfolio);
+    color: var(--tier-portfolio-ink);
     border-top-left-radius: calc(var(--u) * 0.9);
     border-top-right-radius: calc(var(--u) * 0.9);
   }
 
   .ptier--portfolio-pro {
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--tier-portfolio-pro);
+    color: var(--tier-portfolio-pro-ink);
     border-top-right-radius: calc(var(--u) * 0.9);
   }
 
@@ -329,8 +333,20 @@ const choose = (name: string) => withBase(contactPath({ tier: `Portfolio: ${name
     align-self: flex-start;
   }
 
-  .ptier--portfolio-pro .ptier__btn {
+  /* On the indigo card the indigo button would vanish: it flips to paper. */
+  .ptier--portfolio .ptier__btn {
     border-color: var(--paper);
+    background:
+      linear-gradient(var(--tier-portfolio), var(--tier-portfolio)) no-repeat left / 0% 100%,
+      var(--paper);
+    color: var(--tier-portfolio);
+  }
+
+  .ptier--portfolio .ptier__btn:hover {
+    background-size:
+      100% 100%,
+      auto;
+    color: var(--paper);
   }
 
   .pconcepts {

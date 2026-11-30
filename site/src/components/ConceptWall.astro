@@ -12,10 +12,12 @@ import type { ImageMetadata } from 'astro';
 import {
   portfolioConcepts,
   portfolioConceptsIntro,
+  tierOf,
   type PortfolioConcept,
 } from '../data/portfolioConcepts';
 import { withBase } from '../config/paths';
 import BookingLink from './BookingLink.astro';
+import { checkoutPath } from '../data/order';
 
 const posters = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/portfolio-concepts/*.{jpg,webp,png}',
@@ -32,6 +34,9 @@ interface Props {
 const { concepts = portfolioConcepts, intro = portfolioConceptsIntro } = Astro.props;
 
 const COLS = 3;
+// The colour key shows only on a wall that sells tiers (the portfolio wall), never on the business wall.
+const showTiers = Boolean(intro.chooseText) && concepts.some((c) => c.tier);
+const keyTiers = ['profile', 'portfolio', 'portfolio-pro'].map((id) => tierOf(id)!);
 const columns = Array.from({ length: COLS }, (_, c) =>
   concepts.map((concept, index) => ({ concept, index })).filter(({ index }) => index % COLS === c),
 );
@@ -39,6 +44,19 @@ const size = { desktop: { w: 1440, h: 900 }, phone: { w: 390, h: 844 } };
 ---
 
 <div class="cwall" data-cwall>
+  {showTiers && (
+    <div class="cwall__key" role="group" aria-label="Tier colour key">
+      <p class="cwall__key-title">Each design sits on one tier</p>
+      <ul class="cwall__key-list">
+        {keyTiers.map((t) => (
+          <li class={`tbadge tbadge--${t.id}`}>
+            <span class="tbadge__name">{t.name}</span>
+            <span class="tbadge__price">{t.price}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
   <p class="cwall__static" data-cwall-static hidden>
     {intro.staticNote}
   </p>
@@ -47,14 +65,19 @@ const size = { desktop: { w: 1440, h: 900 }, phone: { w: 390, h: 844 } };
       <div class="cwall__col" data-cwall-col={c}>
         {col.map(({ concept, index }) => {
           const poster = posterFor(concept.slug);
-          const href = withBase(`/concepts/${concept.slug}/`);
+          const href = withBase(concept.href ?? `/concepts/${concept.slug}/`);
+          const previewHref = withBase(
+            concept.previewSrc ?? `${concept.href ?? `/concepts/${concept.slug}/`}?preview`,
+          );
+          const selectHref = withBase(checkoutPath({ concept: concept.slug }));
           const { w, h } = size[concept.device];
           return (
             <article
               class:list={['ctile', `ctile--${concept.device}`]}
               style={`order:${index}`}
               data-ctile
-              data-src={`${href}?preview`}
+              data-src={previewHref}
+              data-ready={concept.previewSrc ? '' : undefined}
               data-w={w}
               data-h={h}
               aria-labelledby={`ctile-${concept.slug}`}
@@ -102,28 +125,35 @@ const size = { desktop: { w: 1440, h: 900 }, phone: { w: 390, h: 844 } };
               </div>
               <div class="ctile__body">
                 <p class="ctile__note">
-                  {intro.note} · {concept.field}
+                  {intro.note} · {concept.kind ?? concept.field}
                 </p>
+                {showTiers && tierOf(concept.tier) && (
+                  <p class={`tbadge tbadge--${concept.tier}`}>
+                    <span class="visually-hidden">Tier: </span>
+                    <span class="tbadge__name">{tierOf(concept.tier)!.name}</span>
+                    <span class="tbadge__price">{tierOf(concept.tier)!.price}</span>
+                  </p>
+                )}
                 <h3 class="ctile__name" id={`ctile-${concept.slug}`}>
                   {concept.name}
                 </h3>
                 <p class="ctile__role">{concept.role}</p>
                 <p class="ctile__shows">{concept.shows}</p>
                 <div class="ctile__actions">
-                  <a class="ctile__link" href={href}>
-                    {intro.linkText}
-                    <span class="visually-hidden"> for {concept.name}</span>
-                  </a>
                   {intro.chooseText && (
                     <a
                       class="ctile__link ctile__link--choose"
-                      href={`${withBase('/portfolio/start/')}?concept=${encodeURIComponent(concept.name)}`}
+                      href={selectHref}
                       data-choose-concept={concept.name}
                     >
                       {intro.chooseText}
                       <span class="visually-hidden"> ({concept.name})</span>
                     </a>
                   )}
+                  <a class="ctile__link" href={href}>
+                    {intro.linkText}
+                    <span class="visually-hidden"> for {concept.name}</span>
+                  </a>
                 </div>
               </div>
             </article>
@@ -152,6 +182,65 @@ const size = { desktop: { w: 1440, h: 900 }, phone: { w: 390, h: 844 } };
     --tile-gap: max(16px, calc(var(--u) * 0.32));
     position: relative;
     margin-top: clamp(2rem, calc(var(--u) * 0.6), 3.5rem);
+  }
+
+  .cwall__key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.25rem;
+    margin-bottom: clamp(1.5rem, calc(var(--u) * 0.4), 2.5rem);
+  }
+
+  .cwall__key-title {
+    font: 400 0.75rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-on-ink);
+  }
+
+  .cwall__key-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The tier badge: a filled pill in the tier's colour with its name and price, so it still reads
+     without the colour. Shared by the key and every tile. */
+  .tbadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid rgb(241 242 236 / 0.4);
+    border-radius: 999px;
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .tbadge__price {
+    font-weight: 400;
+    opacity: 0.85;
+  }
+
+  .tbadge--profile {
+    background: var(--tier-profile);
+    color: var(--tier-profile-ink);
+  }
+
+  .tbadge--portfolio {
+    background: var(--tier-portfolio);
+    color: var(--tier-portfolio-ink);
+  }
+
+  .tbadge--portfolio-pro {
+    background: var(--tier-portfolio-pro);
+    color: var(--tier-portfolio-pro-ink);
   }
 
   .cwall__static {

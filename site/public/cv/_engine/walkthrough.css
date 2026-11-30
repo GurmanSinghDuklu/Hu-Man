@@ -748,3 +748,17 @@ html.wt-active .wt-outro .wt-cta {
     animation: none;
   }
 }
+
+/* ?preview (a live tile on /portfolio, _engine/preview.js): just the walk, no chrome or scrollbars. */
+html.is-preview {
+  scroll-behavior: auto !important;
+  scrollbar-width: none;
+}
+html.is-preview::-webkit-scrollbar {
+  display: none;
+}
+html.is-preview .wt-dir,
+html.is-preview .wt-foot,
+html.is-preview .wt-credit {
+  display: none !important;
+}

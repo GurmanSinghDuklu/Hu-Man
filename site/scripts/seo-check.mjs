@@ -22,6 +22,7 @@ const NOINDEX_FILES = new Set([
   '404.html',
   'thanks/index.html',
   'portfolio/start/index.html',
+  'get-started/index.html',
   'auth/done/index.html',
   // The client area (worker/accounts/).
   'login/index.html',
@@ -277,18 +278,36 @@ if (/X-Robots-Tag/i.test(headersFile) && !noindexBuild)
 
 // Concept portfolios: noindex, self-hosted (no third-party host) and absent from the sitemap.
 // Every concept in the data file has a page, and every page is in the data file.
-const conceptSlugs = [
-  ...(
-    await readFile(new URL('../src/data/portfolioConcepts.ts', import.meta.url), 'utf8')
-  ).matchAll(/slug: '([^']+)'/g),
-].map((m) => m[1]);
+const conceptSource = await readFile(
+  new URL('../src/data/portfolioConcepts.ts', import.meta.url),
+  'utf8',
+);
+const conceptSlugs = [...conceptSource.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
+// A design with its own `href` (the walkthrough CV at /cv/<slug>/) has no concepts/<slug>/ page;
+// the page it names must exist in the build instead.
+const customHref = new Map(
+  [...conceptSource.matchAll(/slug: '([^']+)'[^}]*?\n\s+href: '([^']+)'/g)].map((m) => [
+    m[1],
+    m[2],
+  ]),
+);
 if (new Set(conceptSlugs).size !== conceptSlugs.length)
   fail('concepts', 'a slug is listed twice in portfolioConcepts.ts (borrow the entry instead)');
-for (const slug of conceptSlugs)
+for (const slug of conceptSlugs) {
+  const href = customHref.get(slug);
+  if (href) {
+    if (!fileSet.has(`${href.replace(/^\//, '')}index.html`))
+      fail('concepts', `${slug}: no page at ${href}`);
+    continue;
+  }
   if (!conceptFiles.includes(`concepts/${slug}/index.html`))
     fail('concepts', `no page for ${slug}`);
-if (conceptFiles.length !== conceptSlugs.length)
-  fail('concepts', `${conceptFiles.length} concept pages, ${conceptSlugs.length} in the data file`);
+}
+if (conceptFiles.length !== conceptSlugs.length - customHref.size)
+  fail(
+    'concepts',
+    `${conceptFiles.length} concept pages, ${conceptSlugs.length - customHref.size} in the data file`,
+  );
 for (const f of conceptFiles) {
   const doc = await readFile(`${dist}${f}`, 'utf8');
   if (!/<meta name="robots" content="noindex,nofollow">/.test(doc)) fail(f, 'not noindex,nofollow');
@@ -298,6 +317,8 @@ for (const f of conceptFiles) {
   if (!/href="\.\.\/\.\.\/(?:portfolio|business-websites)\/"/.test(doc))
     fail(f, 'no link back to the portfolio or business websites page');
   if (!/<script src="\.\.\/preview\.js" defer><\/script>/.test(doc)) fail(f, 'no preview script');
+  if (!/<script src="\.\.\/select\.js" defer><\/script>/.test(doc))
+    fail(f, 'no "Select this portfolio" script (select.js)');
   for (const [, ref] of doc.matchAll(/(?:src|url)\(?=?["']?(\.\.\/(?:fonts|vendor)\/[^"')\s]+)/g)) {
     if (!fileSet.has(`concepts/${ref.slice(3)}`)) fail(f, `missing asset ${ref}`);
   }
@@ -337,6 +358,10 @@ for (const f of files.filter((x) => isCv(x) && x.endsWith('/index.html'))) {
   if (/<style|\sstyle="/.test(doc)) fail(f, 'has inline style');
   if (/googleapis|gstatic|cdnjs|jsdelivr|unpkg/.test(doc)) fail(f, 'uses a CDN');
   if (!doc.includes('data-scene')) fail(f, 'content is not prerendered (run prerender.mjs)');
+  if (!/<script src="\.\.\/\.\.\/concepts\/select\.js" defer><\/script>/.test(doc))
+    fail(f, 'no "Select this portfolio" script (select.js)');
+  if (!/<script src="\.\.\/_engine\/preview\.js" defer><\/script>/.test(doc))
+    fail(f, 'no preview script (_engine/preview.js)');
   const need = [
     ...[...doc.matchAll(/(?:src|href)="(\.\.\/_engine\/[^"]+)"/g)].map(
       (m) => `cv/${m[1].slice(3)}`,
@@ -345,6 +370,9 @@ for (const f of files.filter((x) => isCv(x) && x.endsWith('/index.html'))) {
     'cv/_engine/vendor/ScrollTrigger.min.js',
     'cv/_engine/vendor/ScrollToPlugin.min.js',
     'cv/_engine/vendor/lenis.min.js',
+    'cv/_engine/preview.js',
+    'concepts/select.js',
+    'concepts/select.css',
     `${dirName}cv.json`,
     `${dirName}frames/manifest.json`,
   ];
@@ -450,6 +478,30 @@ for (const name of ['llms.txt', 'llms-full.txt']) {
 for (const f of files.filter((f) => /\.(html|txt|xml|json|webmanifest)$/.test(f))) {
   if ((await readFile(`${dist}${f}`, 'utf8')).includes('example.com'))
     fail(f, 'contains example.com');
+}
+
+// The tier table inside public/concepts/select.js must match src/data (it can't import them).
+{
+  const src = await readFile(
+    fileURLToPath(new URL('../src/data/portfolioConcepts.ts', import.meta.url)),
+    'utf8',
+  );
+  const tiersSrc = await readFile(
+    fileURLToPath(new URL('../src/data/pricing.ts', import.meta.url)),
+    'utf8',
+  );
+  const js = await readFile(`${dist}concepts/select.js`, 'utf8');
+  const start = src.indexOf('export const portfolioConcepts:');
+  const block = src.slice(start, src.indexOf('export const', start + 10));
+  const want = [...block.matchAll(/slug: '([^']+)',\n(?:(?!\n {4}slug:)[\s\S])*?tier: '([^']+)'/g)];
+  for (const [, slug, tier] of want)
+    if (!new RegExp(`'${slug}': '${tier}'`).test(js))
+      fail('concepts/select.js', `tier for ${slug} is not ${tier}`);
+  for (const [, name, price] of tiersSrc.matchAll(
+    /name: '(Profile|Portfolio Pro|Portfolio)',\n\s+price: '(£[\d,]+)'/g,
+  ))
+    if (!js.includes(`name: '${name}', price: '${price}'`))
+      fail('concepts/select.js', `${name} price is not ${price}`);
 }
 
 if (errors.length) {

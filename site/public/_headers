@@ -27,10 +27,13 @@
 
 # Walkthrough CVs (public/cv/): standalone, indexable pages. The engine and its libraries are
 # self-hosted, so scripts and styles need no 'unsafe-inline'. connect-src 'self' lets the engine
-# read cv.json and the frame manifest; no outside hosts, no forms, never framed.
+# read cv.json and the frame manifest; no outside hosts, no forms. Framed by our own pages only (the
+# live tile on /portfolio opens it with ?preview), like /concepts/*.
 /cv/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'
+  ! X-Frame-Options
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'none'; object-src 'none'
 /cv/_engine/vendor/*
   Cache-Control: public, max-age=604800
 /cv/_engine/fonts/*

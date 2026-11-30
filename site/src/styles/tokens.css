@@ -33,6 +33,15 @@
   --crimson: #d2133c;
   --orchid: #db92db;
   --orange: #ce3d10;
+  /* Portfolio tiers (/portfolio wall, tier cards, checkout). Each pairs a fill with the text colour
+     that reads on it (contrast: teal/ink 6.1, indigo/paper 6.9, orchid/ink 8.5). Colour is never the
+     only signal: the tier's name and price always sit beside it. */
+  --tier-profile: #4a9bb0;
+  --tier-profile-ink: #0b0d0a;
+  --tier-portfolio: #4e28df;
+  --tier-portfolio-ink: #f1f2ec;
+  --tier-portfolio-pro: #db92db;
+  --tier-portfolio-pro-ink: #0b0d0a;
 
   /* ---------- gradients (as drawn in the designs) ---------- */
   --grad-lilac:
