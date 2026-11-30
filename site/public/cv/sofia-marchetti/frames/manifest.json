@@ -1,0 +1,49 @@
+{
+  "clips": [
+    {
+      "id": "01-atrium-to-hub",
+      "frames": 61,
+      "fps": 12,
+      "width": 720,
+      "height": 720,
+      "desktop": "frames/01-atrium-to-hub/d/",
+      "mobile": "frames/01-atrium-to-hub/m/"
+    },
+    {
+      "id": "02-sephora",
+      "frames": 61,
+      "fps": 12,
+      "width": 960,
+      "height": 960,
+      "desktop": "frames/02-sephora/d/",
+      "mobile": "frames/02-sephora/m/"
+    },
+    {
+      "id": "03-jo-malone",
+      "frames": 61,
+      "fps": 12,
+      "width": 720,
+      "height": 720,
+      "desktop": "frames/03-jo-malone/d/",
+      "mobile": "frames/03-jo-malone/m/"
+    },
+    {
+      "id": "04-charlotte-tilbury",
+      "frames": 61,
+      "fps": 12,
+      "width": 720,
+      "height": 720,
+      "desktop": "frames/04-charlotte-tilbury/d/",
+      "mobile": "frames/04-charlotte-tilbury/m/"
+    },
+    {
+      "id": "05-selfridges",
+      "frames": 61,
+      "fps": 12,
+      "width": 720,
+      "height": 720,
+      "desktop": "frames/05-selfridges/d/",
+      "mobile": "frames/05-selfridges/m/"
+    }
+  ]
+}
