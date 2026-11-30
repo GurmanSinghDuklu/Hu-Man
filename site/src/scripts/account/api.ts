@@ -64,7 +64,7 @@ export interface Me {
   projects: {
     id: string;
     name: string;
-    type: 'business' | 'portfolio' | 'custom';
+    type: 'business' | 'portfolio' | 'custom' | 'brand';
     tier: string | null;
     concept: string | null;
     status: string;
@@ -83,8 +83,20 @@ export interface Me {
     previewBase: string;
     liveUrl: string | null;
     liveAt: number | null;
-    kind: 'brief' | 'request';
+    kind: 'brief' | 'request' | 'brand';
     route: 'instant' | 'custom' | null;
+    orderRef: string | null;
+    orderedAt: number | null;
+    order: {
+      service: 'portfolio' | 'brand';
+      conceptName?: string | null;
+      tierName?: string;
+      addons?: { id: string; label: string }[];
+      express?: boolean;
+      onePence?: number;
+      yearPence?: number;
+      directionName?: string;
+    } | null;
     customDomain: string | null;
     customDomainStatus: string | null;
   }[];

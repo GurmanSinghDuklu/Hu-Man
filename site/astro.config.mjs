@@ -76,7 +76,8 @@ export default defineConfig({
       filter: (page) =>
         !/\/(404|thanks)\/?$/.test(page) &&
         !/\/(login|account|admin|auth)\//.test(page) &&
-        !/\/portfolio\/start\/?$/.test(page),
+        !/\/portfolio\/start\/?$/.test(page) &&
+        !/\/get-started\/?$/.test(page),
       serialize(item) {
         const lastmod = lastModified(pageFile(pageKeyFor(item.url)));
         return lastmod ? { ...item, lastmod } : item;

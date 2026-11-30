@@ -47,7 +47,6 @@ run_worker_first = [
   "/contact/",
   "/cookies/",
   "/free-ai-check/",
-  "/get-started/",
   "/how-we-build/",
   "/portfolio/",
   "/pricing/",

@@ -274,9 +274,11 @@ function renderProject(project: Detail['projects'][number]) {
     el('p', {
       class: 'acct-small',
       text: [
+        project.orderRef && `Order ${project.orderRef}`,
         projectTypeLabels[project.type],
         project.tier && `Tier: ${project.tier.replace(/^Portfolio: /, '')}`,
-        project.concept && `Design: ${project.concept}`,
+        project.concept &&
+          `${project.type === 'brand' ? 'Direction' : 'Design'}: ${project.concept}`,
       ]
         .filter(Boolean)
         .join(' · '),
@@ -287,6 +289,39 @@ function renderProject(project: Detail['projects'][number]) {
       text: briefStateLabel[project.briefState],
     }),
   );
+  if (project.order) {
+    // The checkout's selection (worker/accounts/orders.js): what they chose, and nothing paid yet.
+    const o = project.order;
+    const rows =
+      project.type === 'brand'
+        ? [
+            ['Direction', o.directionName ?? project.concept ?? ''],
+            ['Price', 'Agreed after the free consultation'],
+          ]
+        : [
+            ['Design', project.concept ?? 'None chosen yet'],
+            ['Tier', o.tierName ?? ''],
+            ['Add-ons', o.addons?.map((a) => a.label).join(', ') ?? ''],
+            ['Express', o.express ? 'Yes' : ''],
+            ['To pay later', o.onePence !== undefined ? money(o.onePence) : ''],
+            ['Yearly', o.yearPence ? `${money(o.yearPence)} a year` : ''],
+          ];
+    card.append(
+      el(
+        'dl',
+        { class: 'acct-dl' },
+        el(
+          'div',
+          {},
+          el('dt', { text: 'Order' }),
+          el('dd', { text: `${project.orderRef} · ${formatDate(project.orderedAt)}` }),
+        ),
+        ...rows
+          .filter(([, v]) => v)
+          .map(([k, v]) => el('div', {}, el('dt', { text: k }), el('dd', { text: v }))),
+      ),
+    );
+  }
   if (project.briefState === 'sent') {
     card.append(
       el('p', {

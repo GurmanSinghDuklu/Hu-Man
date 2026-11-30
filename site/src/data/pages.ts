@@ -104,11 +104,13 @@ export const pages: Record<PageKey, PageInfo> = {
   'get-started': {
     key: 'get-started',
     path: '/get-started/',
-    title: 'Get started | Hu/man',
-    description: 'Choose a package and pay to get a quote from Hu/man. We respond within 48 hours.',
-    label: 'Get started',
-    ogHeadline: "Pick a package. We'll quote you in 48 hours.",
+    title: 'Select your portfolio or brand | Hu/man',
+    description:
+      'Select a portfolio design or a brand direction, create a free account and add your details. No payment today: we review it and get in touch within 1 working day.',
+    label: 'Order',
+    ogHeadline: 'Select it. No payment today.',
     schemaType: 'WebPage',
+    noindex: true,
   },
   portfolio: {
     key: 'portfolio',

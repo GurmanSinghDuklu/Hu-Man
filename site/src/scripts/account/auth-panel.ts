@@ -53,7 +53,9 @@ export const OAUTH_ERRORS: Record<string, string> = {
 function nextPath(role: string): string {
   const next = new URLSearchParams(location.search).get('next') ?? '';
   if (
-    /^\/(?:[\w-]+\/)?(?:account|admin|contact|portfolio\/start)\/[\w\-/?=&%.]*$/.test(next) &&
+    /^\/(?:[\w-]+\/)?(?:account|admin|contact|portfolio\/start|get-started)\/[\w\-/?=&%.]*$/.test(
+      next,
+    ) &&
     !next.includes('//')
   ) {
     return next;
@@ -96,7 +98,9 @@ export function setupAuth(root: HTMLElement) {
       root.close();
       resolve(true);
     } else {
-      location.replace(nextPath(role));
+      // A page that carries on by itself (the checkout) cancels this event and takes over.
+      const event = new CustomEvent('auth-done', { cancelable: true, detail: { role } });
+      if (root.dispatchEvent(event)) location.replace(nextPath(role));
     }
   };
 

@@ -453,6 +453,10 @@ form?.addEventListener('submit', async (event) => {
       `/api/account/request/send?p=${encodeURIComponent(projectId)}`,
       { method: 'POST', body: { answers: readAnswers() } },
     );
+    if (code === 200 && orderRef) {
+      location.href = sitePath(`/get-started/?done=${encodeURIComponent(projectId)}`);
+      return;
+    }
     if (code === 200) {
       status('');
       showSent('details', data.editableUntil);
@@ -541,6 +545,30 @@ document.addEventListener('click', (event) => {
   status(`${link.dataset.chooseConcept}’s design is chosen. Fill in your details below.`);
 });
 
+// ---------- an order from the checkout (/get-started/) ----------
+
+/** Order mode: the project came from the checkout. No chat route; sending ends on its confirmation. */
+let orderRef = '';
+function enterOrderMode(ref: string, what: string) {
+  orderRef = ref;
+  form!.querySelector<HTMLElement>('.rq__routes')!.hidden = true;
+  const detailsRoute = form!.querySelector<HTMLInputElement>(
+    'input[name="route"][value="details"]',
+  );
+  if (detailsRoute) detailsRoute.checked = true;
+  document.querySelector<HTMLElement>('[data-rq-order-ref]')!.textContent = ref;
+  document.querySelector<HTMLElement>('[data-rq-order-what]')!.textContent = what
+    ? ` · ${what}`
+    : '';
+  document.querySelector<HTMLElement>('[data-rq-order]')!.hidden = false;
+  document.querySelector<HTMLElement>('[data-rq-label]')!.textContent = 'Step 3 · Your details';
+  document.querySelector<HTMLElement>('[data-rq-title]')!.textContent = 'Add your details.';
+  document.querySelector<HTMLElement>('[data-rq-lede]')!.textContent =
+    'Upload your CV and we can read it to fill this in, or type it yourself. Then we review it within 1 working day and get in touch. You see a preview before you pay anything.';
+  document.querySelector<HTMLElement>('[data-rq-other]')!.hidden = true;
+  showRoute();
+}
+
 // ---------- start ----------
 
 async function start() {
@@ -585,11 +613,20 @@ async function start() {
   if (loggedIn && projectId) {
     const saved = await api<{
       concept: string | null;
+      orderRef: string | null;
+      order: { tierName?: string } | null;
       state: string;
       editableUntil: number | null;
       answers: RequestAnswers;
     }>(`/api/account/request?p=${encodeURIComponent(projectId)}`);
     if (saved.status === 200) {
+      if (saved.data.orderRef) {
+        const o = saved.data.order;
+        enterOrderMode(
+          saved.data.orderRef,
+          [saved.data.concept, o?.tierName].filter(Boolean).join(' · '),
+        );
+      }
       fill(saved.data.answers);
       if (saved.data.concept) conceptSelect.value = saved.data.concept;
       if (saved.data.state === 'sent') {

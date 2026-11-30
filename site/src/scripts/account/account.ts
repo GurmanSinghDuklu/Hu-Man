@@ -510,9 +510,13 @@ async function start() {
                 : 'Carry on with your brief',
           });
     const facts = [
+      project.orderRef ? `Order ${project.orderRef}` : '',
       projectTypeLabels[project.type],
       project.tier ? `Tier: ${project.tier.replace(/^Portfolio: /, '')}` : '',
-      project.concept ? `Design: ${project.concept}` : '',
+      project.concept
+        ? `${project.type === 'brand' ? 'Direction' : 'Design'}: ${project.concept}`
+        : '',
+      project.type === 'brand' ? 'Price agreed after your free consultation' : '',
     ].filter(Boolean);
     list.append(
       el(
@@ -565,8 +569,11 @@ function requestCard(project: Project) {
   const until = sent && sentAt ? sentAt + EDIT_WINDOW_MS : 0;
   const open = !sent || until > Date.now();
   const facts = [
+    project.orderRef ? `Order ${project.orderRef}` : '',
     project.route ? ROUTE_LABEL[project.route as keyof typeof ROUTE_LABEL] : '',
     project.concept ? `Design: ${project.concept}` : '',
+    project.tier ? `Tier: ${project.tier.replace(/^Portfolio: /, '')}` : '',
+    project.order?.onePence !== undefined ? `${money(project.order.onePence)} to pay later` : '',
   ].filter(Boolean);
   const edit = sitePath(`/portfolio/start/?p=${encodeURIComponent(project.id)}`);
   return el(

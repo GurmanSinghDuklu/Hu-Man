@@ -1,194 +1,625 @@
 ---
+/**
+ * /get-started/: the checkout for CV portfolios and brand identity. Order now, pay later: nothing is
+ * charged here. Four steps: 1 your selection (design, tier, add-ons, or a brand direction), 2 your
+ * account (the same sign-up and log-in as /login/), 3 your details (the portfolio request form on
+ * /portfolio/start/, or the brand brief in /account/brief/), 4 done (order reference, next steps).
+ * The page is a static shell: scripts/checkout.ts reads the address (?concept=<slug>&tier=<id>…,
+ * ?service=brand&direction=<id|own>, ?done=<project>) and does the rest. Noindex.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { tiers } from '../data/pricing';
-import { serviceAreas } from '../data/services';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import AccountShell from '../components/account/AccountShell.astro';
+import AuthPanel from '../components/account/AuthPanel.astro';
+import { portfolioConcepts } from '../data/portfolioConcepts';
+import { portfolioTiers } from '../data/pricing';
+import {
+  portfolioAddOnOptions,
+  expressOption,
+  EXPRESS_TIER,
+  brandDirections,
+  OWN_DIRECTION,
+  penceOf,
+  money,
+} from '../data/order';
+import { bookingUrl, bookingLabel } from '../config/links';
+import { withBase } from '../config/paths';
 
-const tierParam = new URL(Astro.request.url).searchParams.get('tier');
+const posters = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/portfolio-concepts/*.{jpg,webp,png}',
+  { eager: true },
+);
+const posterFor = (slug: string) =>
+  Object.entries(posters).find(([path]) => path.split('/').pop()?.split('.')[0] === slug)?.[1]
+    .default;
+const concepts = await Promise.all(
+  portfolioConcepts.map(async (c) => {
+    const poster = posterFor(c.slug);
+    const thumb = poster
+      ? await getImage({ src: poster, width: 560, format: 'webp', quality: 72 })
+      : null;
+    return { ...c, thumb: thumb?.src ?? '' };
+  }),
+);
+const booking = /^https?:\/\//.test(bookingUrl) ? bookingUrl : withBase(bookingUrl);
+const steps = ['Your selection', 'Your account', 'Your details', 'Done'];
 ---
 
 <BaseLayout page="get-started">
-  <main>
-    <section class="hero">
-      <div class="sheet">
-        <h1>Get started</h1>
-        <p>
-          Tell us about your business and choose a package. We'll take payment and get you a quote
-          within 48 hours.
-        </p>
+  <SiteHeader slot="header" />
+
+  <AccountShell label="Order · No payment today" title="Select it. Make it yours." wide>
+    <p class="acct__lede" data-co-lede>
+      Choose, create a free account and add your details. We review it and get in touch. You see a
+      preview, and only pay after that.
+    </p>
+
+    <ol class="co-steps" aria-label="Steps" data-co-steps>
+      {steps.map((label, i) => (
+        <li data-co-step={i + 1} aria-current={i === 0 ? 'step' : undefined}>
+          <span class="co-steps__n" aria-hidden="true">
+            {i + 1}
+          </span>
+          <span class="co-steps__t">{label}</span>
+        </li>
+      ))}
+    </ol>
+
+    <!-- 1. Selection -->
+    <section class="co" data-co="select" hidden aria-labelledby="co-select-title">
+      <h2 class="co__h" id="co-select-title" tabindex="-1">
+        Your selection
+      </h2>
+
+      <div class="co-grid">
+        <div class="co-card co-pick" data-co-pick>
+          <div class="co-pick__art" data-co-art></div>
+          <div class="co-pick__body">
+            <p class="co-label" data-co-kind></p>
+            <h3 class="co-pick__name" data-co-name></h3>
+            <p class="acct-small" data-co-role></p>
+            <p class="co-badge" data-co-badge hidden></p>
+            <p class="co-pick__links">
+              <a class="acct-link" data-co-view target="_blank" rel="noopener noreferrer">
+                View it<span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+              <a class="acct-link" data-co-change>
+                Change
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <div class="co-options">
+          <div data-co-portfolio hidden>
+            <fieldset class="co-fieldset">
+              <legend>Tier</legend>
+              <div class="co-tiers">
+                {portfolioTiers.map((t) => (
+                  <label class="co-tier" data-tier={t.id}>
+                    <input type="radio" name="tier" value={t.id} />
+                    <span class="co-tier__top">
+                      <strong>{t.name}</strong>
+                      <span class="co-tier__price">{t.price}</span>
+                    </span>
+                    <span class="co-tier__sum">
+                      {t.summary} · {t.timeline}
+                    </span>
+                    {t.tag && <span class="co-tier__tag">{t.tag}</span>}
+                  </label>
+                ))}
+              </div>
+              <p class="acct-small co-warn" data-co-tierwarn role="status" hidden></p>
+              <p class="acct-small" data-co-locked hidden>
+                This design is built on Portfolio Pro, so that tier is chosen for you.
+              </p>
+            </fieldset>
+
+            <fieldset class="co-fieldset">
+              <legend>
+                Add-ons <span class="co-opt">(optional)</span>
+              </legend>
+              {portfolioAddOnOptions.map((a) => (
+                <label class="acct-choice">
+                  <input type="checkbox" name="addon" value={a.id} />
+                  <span>
+                    {a.label}{' '}
+                    <strong>
+                      {money(a.pence)}
+                      {a.yearly ? '/year' : ''}
+                    </strong>
+                  </span>
+                </label>
+              ))}
+              <label class="acct-choice" data-co-express hidden>
+                <input type="checkbox" name="express" value="1" />
+                <span>
+                  {expressOption.label} <strong>+{money(expressOption.pence)}</strong>
+                  <span class="acct-choice__note">{expressOption.text}</span>
+                </span>
+              </label>
+            </fieldset>
+
+            <div class="co-total" data-co-total>
+              <p class="co-label">To pay later</p>
+              <p class="co-total__sum" data-co-sum></p>
+              <p class="co-total__year" data-co-year hidden></p>
+              <p class="acct-small">
+                <strong>Nothing to pay today.</strong> We review your order first, you see a
+                preview, and you pay from your account afterwards. Domain cost is extra.
+              </p>
+            </div>
+          </div>
+
+          <div data-co-brand hidden>
+            <div class="acct-field">
+              <label for="co-direction">Brand direction</label>
+              <select id="co-direction" name="direction" data-co-direction>
+                <option value={OWN_DIRECTION}>Start your own: not sure yet</option>
+                <optgroup label="Case studies">
+                  {brandDirections
+                    .filter((d) => d.group === 'Case study')
+                    .map((d) => (
+                      <option value={d.id}>{d.name}</option>
+                    ))}
+                </optgroup>
+                <optgroup label="Gallery">
+                  {brandDirections
+                    .filter((d) => d.group === 'Gallery')
+                    .map((d) => (
+                      <option value={d.id}>{d.name}</option>
+                    ))}
+                </optgroup>
+              </select>
+            </div>
+            <div class="co-total">
+              <p class="co-label">Price</p>
+              <p class="co-total__sum">Agreed after your free consultation</p>
+              <p class="acct-small">
+                <strong>Nothing to pay today.</strong> A person looks at your brief and talks it
+                through with you first.
+              </p>
+            </div>
+          </div>
+
+          <div class="acct-actions">
+            <button type="button" class="pill-btn" data-co-continue>
+              Continue: no payment today
+            </button>
+            <a class="acct-link" href={booking} data-co-call>
+              Rather talk to a human first? {bookingLabel}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <ol class="co-next" aria-label="What happens next" data-co-next></ol>
+    </section>
+
+    <!-- 2. Account -->
+    <section class="co" data-co="account" hidden aria-labelledby="co-account-title">
+      <h2 class="co__h" id="co-account-title" tabindex="-1">
+        Your account
+      </h2>
+      <p class="acct-small" data-co-summary></p>
+      <AuthPanel mode="inline" start="signup" />
+      <p class="acct-small">
+        <button type="button" class="acct-link co-linkbtn" data-co-back>
+          ← Back to my selection
+        </button>
+      </p>
+    </section>
+
+    <!-- placing / problems -->
+    <section class="co" data-co="placing" hidden aria-live="polite">
+      <h2 class="co__h" tabindex="-1">
+        Placing your order…
+      </h2>
+      <p class="acct-small">One moment. Nothing is charged.</p>
+    </section>
+
+    <!-- 4. Done -->
+    <section class="co" data-co="done" hidden aria-labelledby="co-done-title">
+      <h2 class="co__h" id="co-done-title" tabindex="-1" data-co-done-title>
+        You’re all set
+      </h2>
+      <div class="co-card co-ref">
+        <p class="co-label">Your order reference</p>
+        <p class="co-ref__code" data-co-ref></p>
+        <p class="acct-small" data-co-done-summary></p>
+      </div>
+      <ol class="co-next co-next--done" aria-label="What happens next" data-co-done-next></ol>
+      <div class="acct-actions" data-co-done-actions>
+        <a class="pill-btn" href={withBase('/account/')}>
+          Go to my account
+        </a>
+        <a class="btn btn--outline" href={booking} data-co-done-call>
+          {bookingLabel}
+        </a>
       </div>
     </section>
 
-    <section class="form-section">
-      <form id="order-form">
-        <fieldset>
-          <legend>Your details</legend>
-          <label>
-            Name
-            <input type="text" name="name" required />
-          </label>
-          <label>
-            Email
-            <input type="email" name="email" required />
-          </label>
-          <label>
-            Website (optional)
-            <input type="url" name="website" />
-          </label>
-        </fieldset>
+    <template data-co-concepts>
+      {concepts.map((c) => (
+        <div
+          data-slug={c.slug}
+          data-name={c.name}
+          data-role={c.role}
+          data-kind={c.kind ?? `${c.field}`}
+          data-tier={c.tier ?? ''}
+          data-locked={c.tierLocked ? '1' : ''}
+          data-view={withBase(c.href ?? `/concepts/${c.slug}/`)}
+          data-thumb={c.thumb}
+          data-alt={c.alt}
+        />
+      ))}
+    </template>
+    <div hidden data-co-prices>
+      {portfolioTiers.map((t) => (
+        <span data-tier={t.id} data-pence={penceOf(t.price)} data-name={t.name} />
+      ))}
+      {portfolioAddOnOptions.map((a) => (
+        <span
+          data-addon={a.id}
+          data-pence={a.pence}
+          data-yearly={a.yearly ? '1' : ''}
+          data-label={a.label}
+        />
+      ))}
+      <span
+        data-express-pence={expressOption.pence}
+        data-express-tier={EXPRESS_TIER}
+        data-express-label={expressOption.label}
+      />
+    </div>
+  </AccountShell>
 
-        <fieldset>
-          <legend>What do you need?</legend>
-          <label>
-            Service area
-            <select name="service" required>
-              <option value="">Choose...</option>
-              {serviceAreas.map((s) => (
-                <option value={s.id}>{s.title}</option>
-              ))}
-            </select>
-          </label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Package</legend>
-          <div class="tier-options">
-            {tiers.slice(0, 4).map((tier) => (
-              <label class={`tier-option ${tierParam === tier.id ? 'checked' : ''}`}>
-                <input
-                  type="radio"
-                  name="tier"
-                  value={tier.id}
-                  required
-                  {...(tierParam === tier.id ? { checked: 'checked' } : {})}
-                />
-                <div class="tier-label">
-                  <strong>{tier.name}</strong>
-                  <span>{tier.price}</span>
-                </div>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <button type="submit" class="btn btn-primary">
-          Pay and proceed
-        </button>
-      </form>
-      <p class="form-note">
-        Problems? Contact humansoftwareagency@gmail.com or{' '}
-        <a href="mailto:humansoftwareagency@gmail.com">email us</a>
-      </p>
-    </section>
-  </main>
+  <SiteFooter slot="footer" />
 </BaseLayout>
 
 <script>
-  const form = document.getElementById('order-form') as HTMLFormElement;
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const formData = new FormData(form);
-      const data = Object.fromEntries(formData);
-
-      try {
-        const res = await fetch('/api/order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-        });
-        const json = await res.json();
-        if (json.error) {
-          alert(json.error);
-        } else if (json.url) {
-          window.location.href = json.url;
-        }
-      } catch {
-        alert('Error creating checkout. Please try again.');
-      }
-    });
-  }
+  import '../scripts/checkout.ts';
 </script>
 
-<style>
-  .hero {
-    padding: 4rem 1rem;
-    text-align: center;
+<style is:global>
+  .co {
+    display: grid;
+    gap: var(--space-4);
   }
-  .sheet {
-    max-width: 600px;
-    margin: 0 auto;
+
+  .co[hidden] {
+    display: none;
   }
-  .form-section {
-    max-width: 600px;
-    margin: 2rem auto;
-    padding: 0 1rem;
+
+  .co__h {
+    font: 800 clamp(1.3rem, 3vw, 1.8rem) / 1.1 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
   }
-  fieldset {
-    border: none;
-    margin-bottom: 2rem;
+
+  .co__h:focus {
+    outline: none;
+  }
+
+  .co-label {
+    font: 500 0.72rem var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted, #4c5563);
+  }
+
+  .co-opt {
+    font-weight: 400;
+    font-size: 0.85em;
+  }
+
+  .co-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
     padding: 0;
+    list-style: none;
   }
-  legend {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-  }
-  label {
+
+  .co-steps li {
     display: flex;
     flex-direction: column;
-    margin-bottom: 1rem;
-    font-size: 0.9rem;
+    gap: 0.35rem;
+    padding-top: 0.6rem;
+    border-top: 3px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    font: 500 0.7rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--ink) 55%, transparent);
   }
-  input,
-  select {
-    padding: 0.5rem;
-    margin-top: 0.3rem;
-    border: 1px solid var(--color-line);
-    font-size: 1rem;
+
+  .co-steps li[data-state='done'],
+  .co-steps li[aria-current='step'] {
+    border-top-color: var(--ink);
+    color: var(--ink);
   }
-  .tier-options {
+
+  .co-steps li[aria-current='step'] {
+    border-top-color: var(--btn);
+  }
+
+  .co-steps__n {
+    font-weight: 800;
+  }
+
+  .co-grid {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-4);
+    align-items: start;
   }
-  .tier-option {
+
+  @media (min-width: 52rem) {
+    .co-grid {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    }
+
+    .co-pick {
+      position: sticky;
+      top: 5.5rem;
+    }
+  }
+
+  .co-card {
+    border: 1px solid var(--ink);
+    background: var(--paper-2, #fff);
+  }
+
+  .co-pick__art {
+    aspect-ratio: 16 / 10;
+    background: #1c1e1b;
+    overflow: hidden;
+  }
+
+  .co-pick__art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .co-pick__art:empty {
+    display: none;
+  }
+
+  .co-pick__body {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1rem 1.1rem 1.15rem;
+  }
+
+  .co-pick__name {
+    font: 800 clamp(1.4rem, 3.5vw, 2rem) / 1 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+
+  .co-pick__links {
     display: flex;
-    align-items: center;
-    padding: 1rem;
-    border: 2px solid var(--color-line);
-    border-radius: 4px;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+  }
+
+  .co-options {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .co-fieldset {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    border: 0;
+  }
+
+  .co-fieldset legend {
+    margin-bottom: 0.5rem;
+    padding: 0;
+    font: 700 1rem var(--font-text);
+  }
+
+  .co-tiers {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .co-tier {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.85rem 1rem 0.85rem 2.6rem;
+    border: 1px solid var(--ink);
+    background: var(--paper-2, #fff);
     cursor: pointer;
-    transition: all 0.2s;
   }
-  .tier-option:has(input:checked) {
-    border-color: var(--btn);
-    background: var(--btn-bg, rgba(0, 0, 0, 0.02));
+
+  /* Same colours as the tier badges on /portfolio (tokens.css). */
+  .co-tier[data-tier='profile'] {
+    border-left: 8px solid var(--tier-profile);
   }
-  .tier-option input {
-    margin: 0 1rem 0 0;
-    width: auto;
+
+  .co-tier[data-tier='portfolio'] {
+    border-left: 8px solid var(--tier-portfolio);
   }
-  .tier-label {
-    flex: 1;
+
+  .co-tier[data-tier='portfolio-pro'] {
+    border-left: 8px solid var(--tier-portfolio-pro);
+  }
+
+  .co-badge {
+    display: inline-block;
+    justify-self: start;
+    margin-top: 0.35rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .co-badge[data-tier='profile'] {
+    background: var(--tier-profile);
+    color: var(--tier-profile-ink);
+  }
+
+  .co-badge[data-tier='portfolio'] {
+    background: var(--tier-portfolio);
+    color: var(--tier-portfolio-ink);
+  }
+
+  .co-badge[data-tier='portfolio-pro'] {
+    background: var(--tier-portfolio-pro);
+    color: var(--tier-portfolio-pro-ink);
+  }
+
+  .co-warn {
+    margin-top: 0.6rem;
+    padding: 0.6rem 0.8rem;
+    border-left: 4px solid var(--ink);
+    background: var(--paper-2, #fff);
+  }
+
+  .co-tier input {
+    position: absolute;
+    top: 1.05rem;
+    left: 1rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--btn);
+  }
+
+  .co-tier:has(input:checked) {
+    outline: 3px solid var(--btn);
+    outline-offset: -1px;
+  }
+
+  .co-tier:has(input:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .co-tier[data-off] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .co-tier__top {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    gap: 1rem;
   }
-  .btn {
-    width: 100%;
-    padding: 1rem;
-    font-size: 1rem;
-    font-weight: 600;
+
+  .co-tier__price {
+    font-weight: 800;
   }
-  .form-note {
-    text-align: center;
-    margin-top: 2rem;
+
+  .co-tier__sum {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .co-tier__tag {
+    justify-self: start;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font: 500 0.65rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .co-total {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem;
+    border: 2px solid var(--ink);
+    background: var(--paper-2, #fff);
+  }
+
+  .co-total__sum {
+    font: 800 clamp(1.5rem, 4vw, 2.1rem) / 1.05 var(--font-display);
+  }
+
+  .co-total__year {
+    font-weight: 700;
+  }
+
+  .co-next {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: co;
+  }
+
+  @media (min-width: 52rem) {
+    .co-next {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .co-next li {
+    counter-increment: co;
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
     font-size: 0.9rem;
+    line-height: 1.4;
   }
-  .form-note a {
-    color: var(--btn);
-    text-decoration: none;
+
+  .co-next li::before {
+    content: counter(co);
+    font: 800 1.1rem var(--font-display);
   }
-  .form-note a:hover {
-    text-decoration: underline;
+
+  .co-next--done {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 52rem) {
+    .co-next--done {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .co-ref {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.1rem 1.2rem;
+  }
+
+  .co-ref__code {
+    font: 800 clamp(2rem, 7vw, 3.2rem) / 1 var(--font-display);
+    letter-spacing: 0.04em;
+  }
+
+  .co-linkbtn {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  @media (max-width: 40rem) {
+    .co-steps__t {
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+    }
   }
 </style>

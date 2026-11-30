@@ -29,6 +29,7 @@ interface Brief {
     type: ProjectType;
     tier: string | null;
     concept: string | null;
+    orderRef?: string | null;
   };
   state: 'draft' | 'sent';
   answers: BriefAnswers;
@@ -326,6 +327,11 @@ async function send() {
   if (status === 200) {
     brief.state = 'sent';
     brief.answers = readAnswers();
+    // An order from the checkout carries on to its confirmation page (order reference, next steps).
+    if (brief.project.orderRef) {
+      location.href = sitePath(`/get-started/?done=${encodeURIComponent(projectId)}`);
+      return;
+    }
     showReadOnly(Date.now());
     setStatus('Brief sent. Thank you: a person will read it and reply by email.', 'ok');
     return;
