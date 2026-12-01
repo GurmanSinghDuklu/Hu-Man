@@ -100,11 +100,9 @@ const navLinks: { href: string; label: string; menu?: 'services' }[] = [
     </div>
 
     <details class="site-header__menu">
-      <summary aria-label="Menu">
-        <span class="site-header__burger" aria-hidden="true">
-          <i></i>
-          <i></i>
-        </span>
+      <summary>
+        <span class="site-header__menu-open">Menu</span>
+        <span class="site-header__menu-close">Close</span>
       </summary>
       <div class="site-header__panel" data-lenis-prevent>
         <ul>
@@ -531,9 +529,13 @@ const navLinks: { href: string; label: string; menu?: 'services' }[] = [
     list-style: none;
     display: grid;
     place-items: center;
-    width: 48px;
+    min-width: 48px;
     height: 48px;
+    padding: 0 1rem;
     border: 1px solid var(--ink);
+    font: 400 0.8125rem/1 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     cursor: pointer;
   }
 
@@ -546,24 +548,19 @@ const navLinks: { href: string; label: string; menu?: 'services' }[] = [
     color: var(--paper);
   }
 
-  .site-header__burger {
-    display: grid;
-    gap: 6px;
+  /* Both words share one grid cell, so the box keeps the width of the longer and doesn't jump. */
+  .site-header__menu-open,
+  .site-header__menu-close {
+    grid-area: 1 / 1;
   }
 
-  .site-header__burger i {
-    display: block;
-    width: 18px;
-    height: 2px;
-    background: currentColor;
+  .site-header__menu-close,
+  .site-header__menu[open] .site-header__menu-open {
+    visibility: hidden;
   }
 
-  .site-header__menu[open] .site-header__burger i:first-child {
-    transform: translateY(4px) rotate(45deg);
-  }
-
-  .site-header__menu[open] .site-header__burger i:last-child {
-    transform: translateY(-4px) rotate(-45deg);
+  .site-header__menu[open] .site-header__menu-close {
+    visibility: visible;
   }
 
   .site-header__panel {
