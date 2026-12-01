@@ -16,8 +16,8 @@ const dataFile = fileURLToPath(new URL('../src/data/portfolioConcepts.ts', impor
 
 // Read slug + device pairs straight from the data file, so the two never drift.
 const src = await readFile(dataFile, 'utf8');
-const concepts = [...src.matchAll(/slug: '([^']+)'[\s\S]*?device: '(desktop|phone)'/g)].map(
-  ([, slug, device]) => ({ slug, device }),
+const concepts = [...src.matchAll(/slug: '([^']+)'[^}]*?device: '(desktop|phone)'([^}]*)\}/g)].map(
+  ([, slug, device, rest]) => ({ slug, device, href: rest.match(/href: '([^']+)'/)?.[1] }),
 );
 const only = process.argv.slice(2);
 const list = only.length ? concepts.filter((c) => only.includes(c.slug)) : concepts;
@@ -29,7 +29,7 @@ const port = 4399;
 const server = await startServer(publicDir, port);
 const browser = await chromium.launch();
 try {
-  for (const { slug, device } of list) {
+  for (const { slug, device, href } of list) {
     const phone = device === 'phone';
     const ctx = await browser.newContext({
       viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 },
@@ -37,13 +37,24 @@ try {
     });
     const page = await ctx.newPage();
     const query = PREVIEW_POSTER.has(slug) ? '?preview' : '';
-    await page.goto(`http://localhost:${port}/concepts/${slug}/${query}`, {
-      waitUntil: 'networkidle',
-    });
-    // Hide the back badge; let fonts and the hero's first animation settle.
-    await page.addStyleTag({ content: '.badge{display:none!important}' });
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(2600);
+    if (href) {
+      // A walkthrough CV (/cv/<slug>/): shoot it at the hub, "Choose a door", once its first clip is drawn.
+      await page.goto(`http://localhost:${port}${href}#hub`, { waitUntil: 'load' });
+      await page.waitForSelector('html.wt-ready', { timeout: 60000 });
+      await page.addStyleTag({
+        content: '.hms-top,.hms-mid,.hms-end,.wt-dir,.wt-foot,.wt-credit{display:none!important}',
+      });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(2500);
+    } else {
+      await page.goto(`http://localhost:${port}/concepts/${slug}/${query}`, {
+        waitUntil: 'networkidle',
+      });
+      // Hide the back badge; let fonts and the hero's first animation settle.
+      await page.addStyleTag({ content: '.badge{display:none!important}' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(2600);
+    }
     const path = `${outDir}${slug}.jpg`;
     await page.screenshot({ path, type: 'jpeg', quality: 82 });
     // An older WebP poster for the same slug would win the glob lookup; remove it.

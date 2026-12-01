@@ -1,0 +1,507 @@
+---
+/**
+ * "Portfolio" (home 05): the two live projects as tabs (Gurman, 2026-11-26; replaces the 3D laptop
+ * stage, which dropped each project in as you scrolled). Each tab shows the project's wording from
+ * src/data/projects.ts, its tags, a link to the live site, the desktop and phone screenshots and three
+ * captioned details (the About page's captions). Switching is a short crossfade, nothing scroll-driven.
+ *
+ * Without JavaScript both panels show, one after the other; scripts/project-tabs.ts turns them into
+ * tabs (ARIA tabs, arrow keys, Home and End).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { withBase } from '../../config/paths';
+import { projects } from '../../data/projects';
+import essenceDesktop from '../../assets/work/essence-desktop.jpg';
+import essenceMobile from '../../assets/work/essence-mobile.jpg';
+import calculatorDesktop from '../../assets/work/calculator-desktop.jpg';
+import calculatorMobile from '../../assets/work/calculator-mobile.jpg';
+import essenceHeadline from '../../assets/our-work/essence-headline.jpg';
+import essenceServices from '../../assets/our-work/essence-services.jpg';
+import essenceStudio from '../../assets/our-work/essence-studio.jpg';
+import calculatorProjection from '../../assets/our-work/calculator-projection.jpg';
+import calculatorBreakdown from '../../assets/our-work/calculator-breakdown.jpg';
+import calculatorInputs from '../../assets/our-work/calculator-inputs.jpg';
+
+interface Shot {
+  src: ImageMetadata;
+  alt: string;
+  caption: string;
+}
+
+const pictures: Record<string, { desktop: ImageMetadata; mobile: ImageMetadata; details: Shot[] }> =
+  {
+    essence: {
+      desktop: essenceDesktop,
+      mobile: essenceMobile,
+      details: [
+        { src: essenceHeadline, alt: 'Essence Hair: the home page headline', caption: 'Headline' },
+        { src: essenceServices, alt: 'Essence Hair: the services section', caption: 'Services' },
+        { src: essenceStudio, alt: 'Essence Hair: the studio', caption: 'The studio' },
+      ],
+    },
+    calculator: {
+      desktop: calculatorDesktop,
+      mobile: calculatorMobile,
+      details: [
+        {
+          src: calculatorProjection,
+          alt: 'The Calculator App: a compound interest projection',
+          caption: 'Compound projection',
+        },
+        {
+          src: calculatorBreakdown,
+          alt: 'The Calculator App: a retirement breakdown chart',
+          caption: 'Retirement breakdown',
+        },
+        {
+          src: calculatorInputs,
+          alt: 'The Calculator App: calculator inputs and results',
+          caption: 'Inputs + results',
+        },
+      ],
+    },
+  };
+
+const items = projects.map((p, i) => ({
+  ...p,
+  n: String(i + 1).padStart(2, '0'),
+  host: p.url ? new URL(p.url).hostname : '',
+  ...pictures[p.id]!,
+}));
+---
+
+<section class="band band--ink pt" aria-labelledby="pt-title">
+  <div class="sheet">
+    <div class="pt__head">
+      <div>
+        <p class="label">05 / Our work</p>
+        <h2 id="pt-title" class="display display--m">
+          Portfolio
+        </h2>
+      </div>
+      <a class="more-link pt__more" href={withBase('/about/#work')}>
+        See all our work <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="pt__tabs" role="tablist" aria-label="Our projects" data-pt-tabs hidden>
+      {items.map((p, i) => (
+        <button
+          class="pt__tab"
+          type="button"
+          role="tab"
+          id={`pt-tab-${p.id}`}
+          aria-controls={`pt-panel-${p.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          <span class="pt__tab-n">{p.n}</span>
+          <span class="pt__tab-name">{p.name}</span>
+          {p.live && (
+            <span class="pt__live">
+              <i aria-hidden="true" />
+              Live
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+
+    {items.map((p) => (
+      <article
+        class="pt__panel"
+        id={`pt-panel-${p.id}`}
+        aria-labelledby={`pt-name-${p.id}`}
+        data-pt-panel
+      >
+        <div class="pt__info">
+          <p class="pt__meta">
+            <span>
+              {p.n} / {String(items.length).padStart(2, '0')}
+            </span>
+            {p.live && (
+              <span class="pt__live">
+                <i aria-hidden="true" />
+                Live
+              </span>
+            )}
+          </p>
+          <h3 class="pt__name" id={`pt-name-${p.id}`}>
+            {p.name}
+          </h3>
+          <p class="pt__blurb">{p.blurb}</p>
+          <p class="pt__summary">{p.summary}</p>
+          <ul class="pt__tags" aria-label="What the work covered">
+            {p.tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+          {p.url && (
+            <a class="pill-btn pt__visit" href={p.url} target="_blank" rel="noopener noreferrer">
+              Visit the live site
+              <span class="visually-hidden"> for {p.name} (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+
+        <div class="pt__shots">
+          <figure class="pt__desktop">
+            <div class="pt__bar" aria-hidden="true">
+              <span class="pt__dots">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span class="pt__url">{p.host}</span>
+            </div>
+            <Image
+              src={p.desktop}
+              alt={`${p.name}: the live site's home page on a computer`}
+              width={900}
+              format="webp"
+              quality={72}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <figure class="pt__phone">
+            <Image
+              src={p.mobile}
+              alt={`${p.name}: the live site on a phone`}
+              width={360}
+              format="webp"
+              quality={72}
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+          <ul class="pt__details">
+            {p.details.map((d) => (
+              <li>
+                <figure>
+                  <Image
+                    src={d.src}
+                    alt={d.alt}
+                    width={420}
+                    format="webp"
+                    quality={70}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>{d.caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import '../../scripts/project-tabs';
+</script>
+
+<style>
+  .pt {
+    padding-block: clamp(3.5rem, calc(var(--u) * 1), 6rem);
+  }
+
+  .pt__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .pt__more {
+    margin-bottom: 0.6rem;
+  }
+
+  /* ---------- tabs ---------- */
+  .pt__tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: max(10px, calc(var(--u) * 0.15));
+    margin-top: clamp(1.75rem, calc(var(--u) * 0.5), 3rem);
+  }
+
+  .pt__tabs[hidden] {
+    display: none;
+  }
+
+  .pt__tab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    min-height: 3.5rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid rgb(241 242 236 / 0.3);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--paper);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease-out),
+      border-color 0.25s var(--ease-out),
+      color 0.25s var(--ease-out);
+  }
+
+  .pt__tab:hover {
+    border-color: var(--paper);
+  }
+
+  .pt__tab[aria-selected='true'] {
+    border-color: var(--paper);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .pt__tab:focus-visible {
+    outline: 3px solid var(--lilac);
+    outline-offset: 3px;
+  }
+
+  .pt__tab-n {
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+
+  .pt__tab-name {
+    font: 800 clamp(1rem, calc(var(--u) * 0.22), 1.35rem) / 1.1 var(--font-display);
+    text-transform: uppercase;
+  }
+
+  .pt__tab .pt__live {
+    margin-left: auto;
+  }
+
+  .pt__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font: 500 0.7rem var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .pt__live i {
+    width: 0.55rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #35c46b;
+  }
+
+  /* ---------- a project ---------- */
+  .pt__panel {
+    display: grid;
+    gap: clamp(1.75rem, calc(var(--u) * 0.5), 3rem);
+    margin-top: clamp(1.75rem, calc(var(--u) * 0.5), 3rem);
+  }
+
+  /* Without JS both panels show; with tabs, a short crossfade when one opens. */
+  .pt__panel[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .pt__panel {
+      animation: pt-in 0.35s var(--ease-out);
+    }
+  }
+
+  @keyframes pt-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .pt__meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--muted-on-ink);
+    font: 500 0.8rem var(--font-mono);
+    letter-spacing: 0.14em;
+  }
+
+  .pt__meta .pt__live {
+    color: var(--paper);
+  }
+
+  .pt__name {
+    margin-top: 0.75rem;
+    font: 800 clamp(2rem, calc(var(--u) * 0.62), 3.6rem) / 0.95 var(--font-display);
+    text-transform: uppercase;
+  }
+
+  .pt__blurb {
+    max-width: 34rem;
+    margin-top: 1rem;
+    font-size: clamp(1.05rem, calc(var(--u) * 0.2), 1.25rem);
+    line-height: 1.5;
+  }
+
+  .pt__summary {
+    max-width: 34rem;
+    margin-top: 0.75rem;
+    color: var(--muted-on-ink);
+    line-height: 1.55;
+  }
+
+  .pt__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .pt__tags li {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgb(241 242 236 / 0.35);
+    border-radius: 999px;
+    font: 500 0.72rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .pt__visit {
+    margin-top: 1.5rem;
+    border-color: var(--paper);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .pt__visit:hover {
+    border-color: var(--lilac);
+    background: var(--lilac);
+    color: var(--ink);
+  }
+
+  /* ---------- screenshots ---------- */
+  .pt__shots {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.32fr);
+    gap: max(12px, calc(var(--u) * 0.2));
+    align-items: start;
+  }
+
+  .pt__desktop,
+  .pt__phone,
+  .pt__details figure {
+    margin: 0;
+  }
+
+  .pt__desktop {
+    overflow: hidden;
+    border: 1px solid rgb(241 242 236 / 0.25);
+    border-radius: 10px;
+    background: var(--ink-2);
+  }
+
+  .pt__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid rgb(241 242 236 / 0.2);
+  }
+
+  .pt__dots {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .pt__dots i {
+    width: 0.5rem;
+    aspect-ratio: 1;
+    border: 1.5px solid rgb(241 242 236 / 0.6);
+    border-radius: 50%;
+  }
+
+  .pt__url {
+    padding: 0.15rem 0.6rem;
+    border-radius: 99px;
+    background: rgb(241 242 236 / 0.1);
+    color: var(--muted-on-ink);
+    font: 500 0.68rem var(--font-mono);
+  }
+
+  .pt__desktop :global(img),
+  .pt__phone :global(img),
+  .pt__details :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pt__phone {
+    overflow: hidden;
+    border: 6px solid var(--ink-2);
+    border-radius: 22px;
+    outline: 1px solid rgb(241 242 236 / 0.25);
+  }
+
+  .pt__details {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: max(12px, calc(var(--u) * 0.2));
+  }
+
+  .pt__details figure {
+    overflow: hidden;
+    border: 1px solid rgb(241 242 236 / 0.2);
+    border-radius: 8px;
+  }
+
+  .pt__details :global(img) {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .pt__details figcaption {
+    padding: 0.55rem 0.75rem;
+    color: var(--muted-on-ink);
+    font: 500 0.72rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 39.99rem) {
+    .pt__tabs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pt__shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pt__phone {
+      width: 55%;
+      justify-self: center;
+    }
+
+    .pt__details {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pt__details figcaption {
+      font-size: 0.6rem;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .pt__panel {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: start;
+      gap: calc(var(--u) * 0.6);
+    }
+  }
+</style>

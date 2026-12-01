@@ -78,6 +78,127 @@ To switch it on (Gurman's decision, it costs money):
    in place: an auto-reply is an email to an address someone typed, so flooding must be blocked.
 6. Test: send an enquiry from `/contact/` with a second address of yours and check both emails.
 
+### Client accounts (login, brief, uploads)
+Built 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-client-accounts-design.md`). Invited clients
+log in at `/login/`, fill in their project brief and upload files; the team manages them at
+`/admin/`. It needs a database (D1) and a file store (R2) in the same Cloudflare account. Both are
+free at this size (D1: 5 GB; R2: 10 GB and no fees for downloads). Steps 1 to 3 were done on
+2026-11-23 (both in Western Europe; R2 needed switching on in the dashboard with a card, free tier).
+For reference, the steps were:
+1. `cd site && npx wrangler d1 create hm_accounts`. Copy the `database_id` it prints into
+   `site/wrangler.toml` (the `[[d1_databases]]` block), replacing the zeros. Commit.
+2. `npx wrangler r2 bucket create hm-client-files` (keep it private: never turn on public access).
+3. `npx wrangler d1 migrations apply hm_accounts --remote` (creates the tables).
+4. Deploy as usual.
+5. `npm run make-admin -- <email> "<name>" --remote` for Gurman, then for Mandeep. Each prints a
+   one-time setup link (7 days); open it and choose a password. Run it again for a forgotten admin
+   password.
+6. Check: log in at `/admin/`, create a test client with your own second address, open its setup
+   link in a private window, fill in and send the brief with a small upload, and check the
+   "[Client brief]" email arrives. Then delete the test client:
+   `npx wrangler d1 execute hm_accounts --remote --command "DELETE FROM users WHERE email = '<test address>'"`
+   (its project, brief and file records go with it; the uploaded file stays in R2 until you delete
+   it in the dashboard).
+
+Local testing: `npx wrangler d1 migrations apply hm_accounts --local`, `npm run build`,
+`npx wrangler dev --local --local-upstream localhost:8787` (without `--local-upstream`, wrangler
+reports the live domain as the address, so links point there and the test codes below never show),
+then `npm run make-admin -- you@example.com "You"` prints a localhost link. Put
+`DEV_SHOW_CODES=yes` in `site/.dev.vars` to see sign-up codes on screen instead of by email.
+
+### Client previews and card payments
+Built 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-preview-and-payment-design.md`).
+
+**Preview uploads (needed before the first preview):**
+1. Make a long random token: `openssl rand -base64 32`.
+2. `cd site && npx wrangler secret put PREVIEW_UPLOAD_TOKEN` and paste it.
+3. On each laptop that uploads (Gurman's), save the same token as one line in
+   `~/.hu-man/preview-token`. Share it privately (in person or a password manager), never by chat
+   or email, and never commit it.
+4. For each client: on their page in `/admin/` copy the **base path**, build the site with it (Astro:
+   `base: '/preview/<id>'`), then `npm run preview-upload -- <client email> <dist folder>`.
+   `--base` prints the base path without uploading; `--local` uploads to `wrangler dev`.
+
+**Card payments (Stripe; until this is done the pay button says payment details will be emailed):**
+1. Open a Stripe account (stripe.com, UK, sole trader), add the bank account for payouts.
+2. Stripe → Developers → API keys: copy the **secret key** (`sk_live_…`, or `sk_test_…` to try it
+   with Stripe's test cards first). `npx wrangler secret put STRIPE_SECRET_KEY` and paste it.
+3. Stripe → Developers → Webhooks → Add endpoint: URL
+   `https://humansoftwareagency.com/api/stripe/webhook`, event `checkout.session.completed`.
+   Copy its **signing secret** (`whsec_…`): `npx wrangler secret put STRIPE_WEBHOOK_SECRET`.
+4. Stripe → Settings → Customer emails: turn on **successful payment receipts**.
+5. Test with a test-mode key and card 4242 4242 4242 4242 on a dummy client, then swap both secrets
+   for the live ones (the live webhook has its own signing secret).
+6. Payments land as "Paid" on the client's page and as a "[Paid]" email. Then connect their domain
+   and press **Mark live**.
+
+### Self-serve portfolios: accounts, CV reading, instant builds, own domains
+Built 2026-11-23 (spec `docs/superpowers/specs/2026-11-23-self-serve-portfolios-design.md`). Before
+the deploy that includes it: `npx wrangler d1 migrations apply hm_accounts --remote` (adds 0003 and
+0004). Each part below works on its own; until its step is done, the site says so politely.
+
+**Emails to people (sign-up codes, resets, receipts): Resend**
+1. resend.com → sign up (free: 3,000 emails a month, 100 a day) → Domains → add
+   humansoftwareagency.com and add the DNS records it shows in Cloudflare (they sit alongside the
+   Email Routing ones). Wait until it says Verified.
+2. API Keys → create one with "Sending access" for that domain only.
+   `npx wrangler secret put RESEND_API_KEY` and paste it.
+3. In `site/wrangler.toml` `[vars]`, add `RESEND_FROM = "Hu/man <hello@humansoftwareagency.com>"`.
+4. Test: create an account at /login/ with a real address of yours; the code arrives.
+
+**Reading CVs: Workers AI** (binding `AI`, nothing to set up). It uses the free daily allowance
+(10,000 neurons, about a few hundred CVs a day). If Cloudflare ever moves the model
+(`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, `worker/accounts/cvread.js`) to Workers Paid, the
+button says reading isn't available and people type it in.
+
+**Instant portfolios published at <name>.humansoftwareagency.com**
+1. Cloudflare → DNS → add record: type `AAAA`, name `*`, address `100::`, Proxied.
+2. The Worker route `*.humansoftwareagency.com/*` is in `site/wrangler.toml`; it arrives with the
+   next deploy.
+3. Card payments need Stripe (see "Client previews and card payments" above).
+
+**"Connect my own domain": Cloudflare for SaaS**
+1. Cloudflare → humansoftwareagency.com → SSL/TLS → Custom Hostnames → enable (first 100 free,
+   then $0.10 each a month).
+2. DNS → add `sites` → `AAAA 100::`, Proxied. Set it as the Fallback Origin on that page.
+3. The Worker route `*/*` (so customers' domains reach the Worker) is in `site/wrangler.toml`.
+4. My Profile → API Tokens → Create token → permission "Zone · SSL and Certificates · Edit" for
+   humansoftwareagency.com only. `npx wrangler secret put CF_API_TOKEN`, then
+   `npx wrangler secret put CF_ZONE_ID` with the zone id from the zone's Overview page.
+
+### Sign in with Google and Microsoft (built, switched off until these are set)
+
+The buttons only appear once both of a provider's settings are on the Worker. Nothing else changes.
+Then run the database update once: `npx wrangler d1 migrations apply hm_accounts --remote` (adds the
+`oauth_identities` table; safe to run again).
+
+**Google** (free):
+1. Go to console.cloud.google.com, create a project called "Hu/man website".
+2. Google Auth Platform → Branding: app name "Hu/man", support email humansoftwareagency@gmail.com,
+   logo optional, authorised domain `humansoftwareagency.com`, privacy policy
+   `https://humansoftwareagency.com/privacy/`, terms `https://humansoftwareagency.com/user-agreement/`.
+3. Audience: External. Data access (scopes): only `openid`, `email` and `profile` (these need no
+   Google review). Publish the app (Audience → Publish app), or only test users can sign in.
+4. Clients → Create client → Web application. Authorised redirect URI, exactly:
+   `https://humansoftwareagency.com/api/auth/oauth/google/callback`
+   (add `http://localhost:8787/api/auth/oauth/google/callback` too, for local testing).
+5. Copy the client ID and secret, then from `site/`:
+   `npx wrangler secret put GOOGLE_CLIENT_ID` and `npx wrangler secret put GOOGLE_CLIENT_SECRET`.
+
+**Microsoft** (free; Outlook, Hotmail and work accounts):
+1. Go to entra.microsoft.com → App registrations → New registration. Name "Hu/man website".
+   Supported account types: "Accounts in any organizational directory and personal Microsoft
+   accounts". Redirect URI: platform Web,
+   `https://humansoftwareagency.com/api/auth/oauth/microsoft/callback`.
+2. Certificates & secrets → New client secret (24 months; put a reminder in the diary to renew it).
+3. Optional but good: Token configuration → Add optional claim → ID → `xms_edov`, so work emails
+   whose domain is checked are trusted straight away (without it they get our 6-digit code first).
+4. From `site/`: `npx wrangler secret put MICROSOFT_CLIENT_ID` (the Application (client) ID) and
+   `npx wrangler secret put MICROSOFT_CLIENT_SECRET` (the secret's Value, not its ID).
+
+Check: open /login/ in a private window; the buttons show. Sign in with each; you land back signed
+in. Deleting the account in /account/ removes the Google or Microsoft link with it.
+
 ## 2. DNS
 1. Add humansoftwareagency.com to Cloudflare (free plan). Cloudflare gives two nameservers.
 2. Namecheap → Domain List → Manage → Nameservers → Custom DNS → paste Cloudflare's two.
@@ -241,6 +362,14 @@ These need your logins:
   Strict-Transport-Security line in `site/public/_headers` and in `SECURITY_HEADERS` in
   `site/worker/index.js` (the form endpoint sets its own), then submit at https://hstspreload.org.
   Hard to undo, so only once HTTPS is certain on every subdomain.
+
+## Sales flow (select, checkout, account, details) go-live list
+1. `npx wrangler d1 migrations apply hm_accounts --remote` (adds `0006_orders.sql`).
+2. Secrets: `RESEND_API_KEY` and `RESEND_FROM` (sign-in codes and customer emails), `GOOGLE_*` and
+   `MICROSOFT_*` OAuth (those buttons). Studio emails ("[New order]", "[New brand request]") need the
+   `SEND_EMAIL` binding with Email Routing. `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are only for the
+   later pay step. Without any of them the flow still works and never 500s.
+3. After `npm run build`, `worker/pages.json` and `run_worker_first` must match (`/get-started/` is not in it).
 
 ## Next content (needs Gurman's copy approval)
 The strongest remaining SEO and GEO gains are content, not code. From `docs/04-seo-plan.md`:

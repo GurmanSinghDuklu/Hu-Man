@@ -14,6 +14,8 @@ export interface Project {
   url?: string;
   /** One plain sentence for the schema and llms-full.txt. */
   summary: string;
+  /** What the work covered, as short tags (the About page's wording). */
+  tags: string[];
 }
 
 /** The order here is the order everywhere (home cards, /work/, schema, llms): Essence Hair, The Calculator App. */
@@ -27,6 +29,7 @@ export const projects: Project[] = [
     url: 'https://essencehairtreatment.com',
     summary:
       'A live website for Essence Hair & Academy, a hair studio: design, services and booking links.',
+    tags: ['Salon', 'Design', 'Booking'],
   },
   {
     id: 'calculator',
@@ -37,5 +40,6 @@ export const projects: Project[] = [
     url: 'https://thecalculatorapp.org',
     summary:
       'A live web app with more than 130 free UK and US calculators and unit converters, redesigned from a basic, functional site.',
+    tags: ['Web app', 'UI/UX', 'SEO'],
   },
 ];

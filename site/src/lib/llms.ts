@@ -53,6 +53,8 @@ const pageKeys: PageKey[] = [
   'free-ai-check',
   'how-we-build',
   'business-websites',
+  'web-design-leeds',
+  'web-design-manchester',
   'portfolio',
   'brand',
   'about',
@@ -61,7 +63,7 @@ const pageKeys: PageKey[] = [
 
 /** How a person or an AI agent can make an enquiry without a mail app. */
 const actions = () => [
-  `- Send an enquiry: POST ${abs('/api/enquiry')} with JSON or form fields name, email and message (optional: topic, website, phone, tier, service). topic is one of ai-check, website, idea, tier, other; for ai-check, website is required and message is optional; message is also optional when a service is given. A person reads every enquiry and replies by email. GET the same URL for the full field list.`,
+  `- Send an enquiry: POST ${abs('/api/enquiry')} with JSON or form fields name, email and message (optional: topic, website, phone, tier, concept, service). topic is one of ai-check, website, idea, tier, other; for ai-check, website is required and message is optional; message is also optional when a service is given. A person reads every enquiry and replies by email. GET the same URL for the full field list.`,
   `- Ask for a free AI check: the same endpoint with topic "ai-check" and website, or the form at ${abs('/free-ai-check/')}.`,
   `- Contact page with a form, phone and email: ${abs('/contact/')}`,
 ];
@@ -99,8 +101,8 @@ export function llmsTxt(): string {
     '## Optional',
     '',
     `- [Full details for AI tools](${abs('/llms-full.txt')}): every service, price, build stage and answer, then the full text of every page, in one file`,
-    `- ${link('privacy')}: no cookies and no tracking on this site`,
-    `- ${link('cookies')}: this site sets no cookies`,
+    `- ${link('privacy')}: no tracking on this site, and no cookies on its public pages`,
+    `- ${link('cookies')}: public pages set no cookies; logging in to an account sets one login cookie`,
     `- ${link('terms')}: terms for client work (fixed quotes, 50% deposit, three revision rounds, ownership on final payment)`,
     `- ${link('user-agreement')}: terms for using the website, its forms and the enquiry endpoint; crawlers and AI assistants are welcome`,
     '',
@@ -203,7 +205,7 @@ export function llmsFullTxt(): string {
     '',
     `${portfolioExpress.title} (${portfolioExpress.price}): ${portfolioExpress.text}`,
     '',
-    '### Questions about the CV concepts',
+    '### Questions about the CV designs',
     '',
     ...portfolioFaq.flatMap((item) => [`#### ${item.q}`, '', item.a, '']),
     `## Brand identity (${link('brand')})`,

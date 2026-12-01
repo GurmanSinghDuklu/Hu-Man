@@ -18,7 +18,7 @@ import { withBase } from '../config/paths';
 
   <LegalDoc
     title="Privacy notice"
-    updated="17 November 2026"
+    updated="23 November 2026"
     note="Draft: this notice has not been reviewed by a solicitor yet. It describes the site as it works today. The section on clients was added on 17 November 2026."
   >
     <h2>Who this covers</h2>
@@ -31,10 +31,10 @@ import { withBase } from '../config/paths';
 
     <h2>This site itself</h2>
     <p>
-      This site sets no cookies and runs no analytics, advertising or tracking scripts of any kind.
-      It is a static set of pages: visiting it does not create an account, a session or a tracking
-      profile. If analytics are added later, this notice will be updated first and a cookie or
-      consent notice will be added if required.
+      The public pages set no cookies and run no analytics, advertising or tracking scripts of any
+      kind. Visiting them does not create an account, a session or a tracking profile. Clients we
+      work with can log in to a private client area, described below. If analytics are added later,
+      this notice will be updated first and a cookie or consent notice will be added if required.
     </p>
 
     <h2>Hosting</h2>
@@ -48,11 +48,11 @@ import { withBase } from '../config/paths';
     <p>
       The contact form and the free AI check form ask for your name, an email to reply to, and
       optionally your website, phone number and a message. When you press send, those details are
-      passed through Cloudflare and emailed straight to our inbox (Gmail, run by Google). They are
-      not saved on the website or in any database, and we use them only to answer you. The enquiry
-      email is kept only as long as needed to answer you and, if you become a client, as part of the
-      project record. Our lawful basis is our legitimate interest in replying to an enquiry you
-      started.
+      passed through Cloudflare and emailed straight to our inbox (Gmail, run by Google). A copy is
+      also kept in our private enquiries list (a Cloudflare D1 database), which only the Hu/man team
+      can see, so no enquiry gets lost. We use them only to answer you. We delete enquiries after 12
+      months, unless you become a client, when they become part of the project record. Our lawful
+      basis is our legitimate interest in replying to an enquiry you started.
     </p>
     <p>
       If you give a website address, we load that site's public home page, robots.txt and llms.txt
@@ -96,6 +96,63 @@ import { withBase } from '../config/paths';
       physiotherapy clients) get extra care here, in line with the rules for special-category data.
     </p>
 
+    <h2>If you have an account</h2>
+    <p>
+      Anyone can create an account to ask for a portfolio, and we also make accounts for clients
+      we're working with. An account holds your name, your email address and your password (stored
+      only in a scrambled form we can't read back). If you sign in with Google or Microsoft instead,
+      they tell us only your name, your email address, whether they've confirmed that email, and an
+      account number that's yours with them; your Google or Microsoft password never reaches us.
+      When you send a portfolio request it also holds what you put in the form (your name, contact
+      details, job history, education, skills and any links), your CV if you upload one, and any
+      portfolio we build for you. We never ask for your street address. We use all of this to make,
+      deliver and look after your portfolio; the lawful basis is that we need it to do what you've
+      asked us to, under our contract with you.
+    </p>
+    <p>
+      It is stored with Cloudflare, in their database and file storage, in Europe. Emails to you
+      (the code that confirms your email, password resets and "we've got your request") are sent by
+      Resend, which handles your email address and the message only to deliver it. When you send a
+      request, a summary is emailed to our inbox (Gmail). If you pay by card, the payment is handled
+      by Stripe, which processes your card details as its own controller under its own privacy
+      policy; we only see the amount, the date and whether it went through. Logging in sets one
+      cookie that keeps you logged in: see the <a href={withBase('/cookies/')}>cookie policy</a>.
+    </p>
+    <p>
+      If you tick "Read my CV to fill this in", your CV is read by Cloudflare's AI (Workers AI) only
+      to fill in the form for you to check. It isn't kept by that step, it isn't used to train
+      anything, and nothing is read unless you tick the box. A person on our team reads every
+      request. For some designs we may build a preview from your details; it stays private to you
+      and us until you choose to publish it. Once published, what's on your portfolio is public. If
+      you choose "Chat with us instead", your message is handled like any other enquiry (see "If you
+      use a form").
+    </p>
+    <h3>How we keep your data safe</h3>
+    <ul>
+      <li>Everything is sent over an encrypted connection, and stored encrypted by Cloudflare.</li>
+      <li>
+        Passwords, login sessions and the codes we email are stored only in scrambled form, so even
+        we can't read them back. Logging in pauses after five wrong passwords in a row.
+      </li>
+      <li>
+        Your CV and files are kept in private storage with no public address. Only you and the
+        Hu/man team can open them, after logging in.
+      </li>
+      <li>We ask for as little as we need: no street address, no date of birth.</li>
+      <li>
+        We never sell your data, use it for advertising, or use it to train AI. No decisions with
+        legal or similarly significant effects are made about you by automated means.
+      </li>
+    </ul>
+    <h3>How long we keep it</h3>
+    <p>
+      You can delete your account and everything in it at any time, from your account page. If you
+      never confirm your email, the account is deleted after 7 days. If you don't log in for 12
+      months, we delete your account and everything in it, unless you've paid for something or your
+      site is live, in which case we keep what we need for as long as we host or look after it (then
+      12 months more). Invoices and payment records are kept for as long as HMRC requires.
+    </p>
+
     <h2>Your rights</h2>
     <p>
       You can ask what information is held about you, ask for it to be corrected or deleted, or
@@ -106,8 +163,9 @@ import { withBase } from '../config/paths';
     </p>
     <h2>Cookies</h2>
     <p>
-      This site sets no cookies when you browse it. The one exception is the strictly necessary
-      sign-in cookie below. The <a href={withBase('/cookies/')}>cookie policy</a> has the details.
+      This site sets no cookies when you browse it. The only exceptions are strictly necessary
+      sign-in cookies: one while you're logged in to your account, and the one below if you send us
+      a brand board. The <a href={withBase('/cookies/')}>cookie policy</a> has the details.
     </p>
     <h2>If you send us a brand board</h2>
     <p>

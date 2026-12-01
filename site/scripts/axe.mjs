@@ -13,6 +13,8 @@ const PAGES = [
   'how-we-build/',
   'business-websites/',
   'agentic-ai-ready/',
+  'web-design-leeds/',
+  'web-design-manchester/',
   'free-ai-check/',
   'portfolio/',
   'brand/',
@@ -23,6 +25,8 @@ const PAGES = [
   'cookies/',
   'terms/',
   'user-agreement/',
+  'login/',
+  'account/setup/',
   '404.html',
 ];
 

@@ -89,7 +89,6 @@ section,div[id]{scroll-margin-top:84px}
 .mark{font-weight:900;font-size:clamp(40px,min(12.4vw,23.5vh),190px);white-space:nowrap;line-height:.92;letter-spacing:-.04em;margin-left:-.03em}
 .mark>span{display:block;clip-path:inset(0 -8% 0 -8%)}
 .mark .dot{display:inline-block;width:.17em;height:.17em;background:var(--blue);margin-right:.05em;vertical-align:baseline}
-.mark .hy{color:var(--blue)}
 .cover-row{display:flex;gap:clamp(14px,3vw,48px);align-items:flex-end;flex-wrap:wrap;margin-top:6px}
 .cover-name{font-size:clamp(22px,3.8vw,56px);line-height:.95}
 .cover-name sup{font-size:.28em;vertical-align:top}
@@ -353,7 +352,6 @@ footer .in{max-width:1400px;margin:0 auto;padding:0 var(--gap);display:flex;just
   .card{min-height:0}
 }
 @media (prefers-reduced-motion:no-preference){
-  .mark .hy{animation:blink 1.6s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -421,7 +419,7 @@ footer .in{max-width:1400px;margin:0 auto;padding:0 var(--gap);display:flex;just
     </h1>
     <div class="cover-row">
       <div class="cover-name d">Nadia<br>Kerr<sup>&reg;</sup></div>
-      <div class="cover-tag d">Data an-<br>alyst for<br>teams that<br>decide.</div>
+      <div class="cover-tag d">Data<br>analyst for<br>teams that<br>decide.</div>
       <p class="cover-meta"><span class="m">Open to new roles &middot; Leeds &amp; hybrid</span>I turn messy tables into clear answers, then explain them to the people who have to act on them. SQL, Python and Power BI, in that order.</p>
     </div>
   </div>
@@ -589,7 +587,7 @@ footer .in{max-width:1400px;margin:0 auto;padding:0 var(--gap);display:flex;just
       </ul>
     </article>
     <article class="role" data-hot>
-      <div class="yrs">2018<small>to 2020 &middot; Wakefield</small></div>
+      <div class="yrs">2018<small>to 2020 &middot; Leicester</small></div>
       <div><h3>Junior analyst</h3><p>Fenwick Health Partners</p></div>
       <ul>
         <li>Prepared anonymised extracts for service planning teams.</li>
@@ -907,5 +905,6 @@ footer .in{max-width:1400px;margin:0 auto;padding:0 var(--gap);display:flex;just
 })();
 </script>
 <script src="../preview.js" defer></script>
+<script src="../select.js" defer></script>
 </body>
 </html>

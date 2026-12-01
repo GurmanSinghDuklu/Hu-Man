@@ -1,0 +1,161 @@
+---
+/**
+ * The top of /portfolio/start/: the request form on the left (RequestForm, with its sign-in panel)
+ * beside the portfolio ad on the right (sticky on wide screens; phones: form first). Every design
+ * card's "Choose this design" on /portfolio/ links here with ?concept=. Ink ground.
+ */
+import HeroVideo from '../HeroVideo.astro';
+import RequestForm from './RequestForm.astro';
+import { withBase } from '../../config/paths';
+---
+
+<section class="rqb" id="request" aria-labelledby="rq-title">
+  <div class="rqb__form">
+    <p class="label rqb__label" data-rq-label>
+      Start your portfolio
+    </p>
+    <h1 id="rq-title" class="rqb__title" tabindex="-1" data-rq-title>
+      Choose a design, send your CV.
+    </h1>
+    <div class="rqb__order" data-rq-order hidden>
+      <p class="rqb__order-ref">
+        Order <strong data-rq-order-ref></strong>
+        <span data-rq-order-what></span>
+      </p>
+      <p>Step 3 of 4: add your details. No payment today.</p>
+      <ol class="rqb__order-steps" aria-label="Steps">
+        <li data-state="done">1 Selection</li>
+        <li data-state="done">2 Account</li>
+        <li aria-current="step">3 Your details</li>
+        <li>4 Done</li>
+      </ol>
+    </div>
+    <p class="rqb__lede" data-rq-lede>
+      Fill in your details now, or chat with us first. A real person reads every request and replies
+      within 48 hours. <a href="#secure">How we keep your details safe</a>.
+    </p>
+    <p class="rqb__other" data-rq-other>
+      Need a business website, an app, or just have a question?{' '}
+      <a href={withBase('/contact/')}>Contact us</a>, no account needed.
+    </p>
+    <RequestForm />
+  </div>
+  <div class="rqb__video">
+    <HeroVideo video="portfolio-ad" />
+  </div>
+</section>
+
+<style>
+  .rqb {
+    display: grid;
+    background: var(--ink);
+    color: var(--paper);
+    scroll-margin-top: 80px;
+  }
+
+  .rqb__form {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+    padding: clamp(2.5rem, 6vw, 4.5rem) var(--pad);
+    min-width: 0;
+  }
+
+  .rqb__label {
+    color: var(--muted-on-ink);
+  }
+
+  .rqb__title {
+    font: 800 clamp(2.2rem, 5.5vw, 4rem) / 0.95 var(--font-display);
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  .rqb__title:focus {
+    outline: none;
+  }
+
+  .rqb__lede {
+    max-width: 46ch;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+
+  .rqb__other {
+    max-width: 52ch;
+    margin-bottom: 0.75rem;
+    color: var(--muted-on-ink);
+    line-height: 1.5;
+  }
+
+  .rqb__order {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 52ch;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--signal, #39ff14);
+    line-height: 1.45;
+  }
+
+  .rqb__order[hidden] {
+    display: none;
+  }
+
+  .rqb__order-ref strong {
+    font: 800 1.1rem var(--font-display);
+    letter-spacing: 0.05em;
+  }
+
+  .rqb__order-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 0.68rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-on-ink);
+  }
+
+  .rqb__order-steps [data-state='done'],
+  .rqb__order-steps [aria-current] {
+    color: var(--paper);
+  }
+
+  .rqb__order-steps [aria-current] {
+    color: var(--signal, #39ff14);
+  }
+
+  .rqb__lede a,
+  .rqb__other a {
+    color: var(--paper);
+  }
+
+  .rqb__video {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* Wide screens: the form scrolls in the left half; the video stays put in the right half. */
+  @media (min-width: 64rem) {
+    .rqb {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .rqb__video {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+
+    /* Bottom left of the video, clear of the fixed back-to-top and cookie buttons on the right. */
+    .rqb__video :global(.hv__controls) {
+      right: auto;
+      left: 24px;
+      bottom: 24px;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 # Duklu Digital: project memory
 
-Gurman Singh Duklu's web, AI and local-search studio (public line: "Gurman Singh and team") (Leeds, UK; Bradford before 2026-10-19). Working brand since 2026-09-23: **Hu/man** (wordmark "HU/MAN"), replacing "Duklu Digital". Still a working name: keep it in `src/config/site.ts` (`name`, `wordmark`, `descriptor`) so it is easy to change.
+Gurman Singh Duklu's web, AI and local-search studio (public line: "Gurman Duklu and team") (Leeds, UK; Bradford before 2026-10-19). Working brand since 2026-09-23: **Hu/man** (wordmark "HU/MAN"), replacing "Duklu Digital". Still a working name: keep it in `src/config/site.ts` (`name`, `wordmark`, `descriptor`) so it is easy to change.
 
 ## Current goal
 Build the studio's own marketing website: high-end, fast, local-SEO-ready, with concept before/after renders, services, pricing, credentials, FAQ and a free-audit contact path. Build it in the phases in `docs/08-roadmap.md`. Do not deploy, buy domains or publish anything without asking first.
@@ -12,7 +12,7 @@ Build the studio's own marketing website: high-end, fast, local-SEO-ready, with 
 - Explain things plainly and show your plan before big changes.
 
 ## Hard rules (never break)
-1. No invented proof. No fake testimonials, ratings, review counts, client logos, awards, statistics or "as seen in". Concept work is labelled just "Concept" wherever it appears (Gurman, 2 Nov 2026: no "fictional person", "fictional business" or "concept design" on the site or in ads). Fictional domains use `.example`.
+1. No invented proof. No fake testimonials, ratings, review counts, client logos, awards, statistics or "as seen in". Concept work is labelled just "Concept" wherever it appears (Gurman, 2 Nov 2026: no "fictional person", "fictional business" or "concept design" on the site or in ads). Fictional domains use `.example`. The word "concept" is only that tag (2026-11-23, Mandeep): everywhere else the site says "design" ("Choose this design", "See all 22 designs") or "example" (image descriptions).
 2. Credentials appear exactly as listed under "Verified credentials" in `docs/01-business-context.md`. Essence Hair Treatment was built unpaid for his aunt's business: never call it a paid client, and do not mention family on the public site (client request, Nov 2026). Claude Certified Architect is in progress: show it only as "in progress" until he confirms a pass. The Arm contribution is a submitted pull request unless he says it was merged.
 3. No guarantees: not rankings, not Google AI Overviews or ChatGPT recommendations, not sales. State what is done and what is measured.
 4. Publish only the contact details listed under "Public contact details". Never publish a home address.
@@ -753,6 +753,8 @@ to play once per visit; they now play on every visit by link and skip on a refre
 read from the browser's navigation record (`introWanted()` in `hero-intro.ts`, and the same rule in
 `scripts/inline/contact-intro-gate.js`). `motion-check` fails if any page stores anything. If
 something ever needs storage, change the cookies page first and ask whether it needs consent.
+Exception since 2026-11-23: the client area sets one strictly necessary login cookie
+(`__Host-hm_session`), only from `/api/auth/*`; public pages still set none (a worker test checks).
 
 ## CV concepts FAQ on /portfolio (2026-11-18)
 Eight questions about the CV concepts, under the ATS section (`#faq`, same open-card style as the About FAQ).
@@ -805,6 +807,194 @@ part on show (`data-am-on`). The phone scrolls by a CSS animation while the tour
 and Data Saver: nothing plays, a pick just shows the part. `pointer-events: none` on the mock.
 Copy is a draft awaiting Gurman's sign-off.
 
+## Six business concepts and the city pages (2026-11-21, branch `business-concepts`, awaiting sign-off)
+- **/business-websites/ wall is back** with six drawn concepts (no photos, Gurman's choice), the docs/03
+  sample businesses: spiceroute (Essential, phone), ashby (Start), northgate (Launch), movewell (Launch,
+  Manchester), atelierrose (Growth, phone), brightsquare (Growth). Each `shows` line names its tier, so the
+  wall runs Essential to Growth. Fields `Food`, `Health`, `Beauty` added. Same rules as the CV concepts
+  (Atelier Rose uses Kalnia and Instrument Sans: Gurman found Cormorant "slop", 2026-11-21) (badge back to `../../business-websites/`, `preview.js`, GSAP under matchMedia, JS-driven hover). Sample
+  phone numbers are Ofcom drama numbers (0113 496 0xxx, 0161 496 0xxx, 01632 960xxx). Forms send nothing.
+- **City pages `/web-design-leeds/` and `/web-design-manchester/`** (`CityPage.astro`, words in
+  `src/data/cities.ts`, each with its own sections and FAQ, never a swapped-name copy). Gurman confirmed
+  (2026-11-21) in-person meetings in Manchester and, around Leeds, in Leeds, Bradford, Shipley, Keighley,
+  Wakefield, Huddersfield, Halifax, Harrogate and York. Schema: a Service with areaServed cities, an
+  AggregateOffer from the tiers, and FAQPage. Footer "Leeds · Manchester" link to them; `/leeds` and
+  `/manchester` redirect. Copy is a draft awaiting his sign-off.
+Lighthouse 95/100/100/100 on both city pages and /business-websites/, axe 0 on 19 pages and the six concepts.
+
+## Client accounts: login and the brief (2026-11-23, branch `client-accounts`)
+Parts 1 and 2 of Gurman's "access before payment" plan (spec
+`docs/superpowers/specs/2026-11-23-client-accounts-design.md`, plan in `docs/superpowers/plans/`).
+Invite-only: an admin creates a client at `/admin/` and pastes the one-time setup link (7 days) into
+an email; the client sets a password, fills in the brief at `/account/brief/` (saves to the server as
+they go) with uploads, and sends it; the studio inbox gets a summary. Parts 3 (watermarked preview)
+and 4 (Stripe, then publish) are next and plug into `projects.status` and the "Your preview" box.
+1. **API in the Worker** (`site/worker/accounts/`, JSON, no new npm dependencies): D1 (`DB`,
+   migrations in `site/migrations/`), R2 (`FILES`, private). Changes need our own `Origin`; anything
+   a user may not see is 404. Tests run on `node:sqlite` with the real migrations (`npm test`).
+2. **`"/api/*"` is in `run_worker_first`.** Without it the static-asset handler answered every API
+   path itself (404 page, 405 for POST), the enquiry endpoint included. seo-check requires it.
+3. **The brief's questions are data** (`src/data/brief.ts`, plain erasable TypeScript with no imports,
+   so the Worker and Node import it directly). Feature options list the tiers that include them
+   (`in`); a test checks the names against `pricing.ts`. No prices in the brief.
+4. **Pages are static shells** (noindex, out of the sitemap, llms files and Markdown copies; listed
+   in seo-check's `NOINDEX_FILES`); scripts in `src/scripts/account/` build everything with
+   `textContent`, never HTML. Styles are global under `acct-` in `AccountShell.astro`.
+5. **Admins are made only by `npm run make-admin -- <email> "<name>" [--remote]`**; no screen makes
+   admins. PBKDF2 at 100,000 iterations (the Workers maximum); tokens stored as SHA-256 hashes.
+6. Setup steps: `docs/10-launch.md` "Client accounts". Steps 1-3 done 2026-11-23 (D1 `hm_accounts`
+   and private R2 `hm-client-files`, both Western Europe; R2 switched on with a card, free tier).
+   Live since 2026-11-23 (deployed from `client-accounts` with `npm run deploy`, version 575310b6);
+   admins: humansoftwareagency@gmail.com (Gurman) and mandeepduklu@googlemail.com (Mandeep).
+7. Footer Legal column has "Client login"; the footer line says "No tracking" (was "No cookies").
+
+## Enquiries list in /admin/ (2026-11-23, branch `client-accounts`)
+Every valid form send (contact, landing, free AI check, "Choose this concept", agents' JSON) is
+saved to D1 (`enquiries`, migration 0002) before its email goes out, and listed at the top of
+`/admin/` (`worker/accounts/enquiries.js`, `src/scripts/account/admin.ts`). The page checks every 30
+seconds while visible (and on returning to the tab), re-renders only when something changed, shows
+the count of new ones in the tab title and announces arrivals. Statuses: new, replied, not a fit,
+client. "Make client" fills the New client form (type guessed from tier, service or concept) and
+links the enquiry to the account. Kept 12 months unless it became a client (deleted when the list
+loads). If saving works, a failed email still answers "sent", since the team sees it in /admin/.
+The privacy notice ("If you use a form") and the contact FAQ say a copy is kept; the honeypot
+spam field still means nothing is saved.
+**Deleting** (Gurman, 2026-11-23): each enquiry has Delete; each client page has "Remove this
+client", which deletes the account, sessions, setup links, projects, briefs, file records, their R2
+uploads and every enquiry from that account or email (`deleteClient` in admin.js; child rows are
+deleted explicitly, not left to cascades). Admin accounts can't be deleted there (404). Both ask to
+confirm first. Use it for deletion requests under the privacy notice.
+
+## /admin/ is hidden (2026-11-23)
+`/admin` and `/admin/*` are in `run_worker_first`; `gateAdminPages` (worker/accounts/index.js) serves
+them only to a logged-in admin and gives everyone else (strangers and clients) the site's own 404,
+`Cache-Control: private, no-store`. The admin API answers 404, not 401, to anyone but an admin.
+Admins log in at `/login/`, which sends them to `/admin/`. seo-check fails if the gate entries leave
+run_worker_first. If an admin's session expires they see the 404 too: log in again at /login/.
+
+## Client previews and final payment (2026-11-23, branch `client-accounts`)
+Parts 3 and 4 (spec `docs/superpowers/specs/2026-11-23-preview-and-payment-design.md`). Migration
+0003 adds money, preview and live fields to `projects`; the stage (brief → building → preview → paid
+→ live) is worked out from them (`moneyOf` in worker/accounts/account.js).
+1. **Previews** (`worker/accounts/preview.js`, `"/preview/*"` in run_worker_first): R2
+   `preview/<project>/<version>/…`, only for the project's client and admins, 404 page for anyone
+   else. HTML gets noindex, loses any meta CSP and gains a bottom bar "Preview for <name> · not live
+   yet". Sites must be built with base `/preview/<project>/` (shown on the admin client page).
+2. **Uploads**: `npm run preview-upload -- <email> <folder>` → `/api/upload/preview/*`
+   (`upload.js`), bearer token = Worker secret `PREVIEW_UPLOAD_TOKEN` (laptop copy in
+   `~/.hu-man/preview-token`). Versions switch in one step; old ones are deleted.
+3. **Money** (`payments.js`): admins enter the quote and deposit (pence stored) and mark the deposit
+   paid; only the final payment is taken on the site, by Stripe Checkout over plain `fetch`. Only the
+   signed webhook (`/api/stripe/webhook`, `STRIPE_WEBHOOK_SECRET`) marks it paid; "Mark live" needs
+   payment. Without `STRIPE_SECRET_KEY` the pay button answers 503 ("we'll email payment details").
+   No Stripe account yet (2026-11-23): steps in docs/10-launch.md.
+4. Local secrets for `wrangler dev` go in `site/.dev.vars` (git-ignored).
+5. Terms (sections 3 and 7), privacy and cookies mention previews and Stripe (drafts).
+
+## Self-serve CV portfolios (2026-11-23, branch `client-accounts`, not deployed)
+Mandeep's direction (replaces "invite only" for portfolio clients). Spec
+`docs/superpowers/specs/2026-11-23-self-serve-portfolios-design.md`; setup steps docs/10-launch.md.
+1. **/contact/** opens with the portfolio request form (left, `RequestForm.astro`, fields in
+   `src/data/portfolioRequest.ts`) beside the portfolio-ad video (right, sticky; `.lp` keeps the
+   intro's TV switch-on). The general enquiry form stays below, no account needed.
+2. **Anyone can sign up** (`AuthPanel.astro` + `auth-panel.ts`, dialog on /contact/, inline on
+   /login/): 6-digit emailed code, resend, forgotten password (one-hour link). Emails to people go
+   through **Resend** (`worker/accounts/send.js`, secret RESEND_API_KEY); studio emails still use
+   SEND_EMAIL. Local testing: `DEV_SHOW_CODES=yes` in .dev.vars, and run wrangler dev with
+   `--local-upstream localhost:8787`.
+3. **Fill in from my CV**: Workers AI toMarkdown + Llama 3.3 with a JSON schema where every field is
+   required (optional fields made models stop early). Tick required; nothing stored by reading.
+4. **Instant portfolios**: designs with `instantTier` in `portfolioConcepts.ts` (Leah, Noor, Theo;
+   Profile £156 for now) have templates in `worker/accounts/templates/` (all text through esc()).
+   Built on send and on Edit and rebuild, into the preview. Pay now needs the 14-day waiver tick;
+   the Stripe webhook publishes at `<slug>.humansoftwareagency.com` (`servePublished`, first thing
+   in worker/index.js). Speak with us / Contact us to change it make enquiries. Own domains via
+   Cloudflare for SaaS (`domains.js`).
+5. Daily cron (`cleanup.js`): unconfirmed sign-ups after 7 days, accounts unused for 12 months
+   (unless paid or live). Delete my account on /account/.
+
+## Request form moved to /portfolio; contact page restored (2026-11-23)
+Mandeep liked the original /contact/ (landing + short form), so it is back exactly as before. The
+portfolio request form and its video now sit on /portfolio straight after the hero
+(`components/account/RequestBand.astro`, `#request`). "Choose this concept" fills in the design,
+picks the route (instant designs → instant, hand-made → custom) and scrolls there without a reload
+(a reload would replay the CV intro). This is a second video on a page, by request: `pageSectionVideos`
+in heroVideos.ts feeds the schema (a page may now describe several VideoObjects) and hero-video.ts
+wires every `[data-hv]`. A short UK GDPR privacy notice (`PrivacyShort.astro`) sits under the trust
+line in the form and the sign-in panel; keep it consistent with /privacy/ (drafts, solicitor review).
+
+## Instant portfolios are the real concept pages (2026-11-23, branch `client-accounts`)
+An instant build is now the concept's own page (`public/concepts/<slug>/index.html`) with the customer's
+content swapped in, so the design's CSS, structure and motion come with it (Gurman/Mandeep: "they want the
+animations, structures and designs"). Renderers live in `site/worker/accounts/concepts/<slug>.js`
+(Noor, Leah and Theo so far; all 22 to follow in batches); `page.js` loads the page through `env.ASSETS`,
+`swap()`s each sample section (it throws if the concept's markup changes, so tests catch drift) and
+`finish()` removes the badge, preview.js and noindex, adds Person schema and copies `../vendor/` and
+`../fonts/` files into the site itself (published CSP is all 'self').
+1. **No sample content survives.** A section with nothing from the customer is left out (and the page's
+   script is guarded so it still runs); `concepts.test.js` checks each design's sample words, built with
+   full and with minimal answers. Never let ® or ™ follow a customer's name (Leah's marks become °).
+2. **Design-only questions**: fields with `designs: [...]` in `src/data/portfolioRequest.ts` (section
+   'design') show only when that design is chosen for an instant build. Add a design's slug there when
+   its renderer uses the field. Pictures (`kind: 'image'`) upload to field `image` (JPG/PNG/WebP only,
+   allowed after sending so Edit and rebuild works) and are stored in the answers as file ids; a build
+   copies the used ones to `img/` and deletes unused ones.
+3. Noor's deck always has four phone screens (their pictures, then screens drawn in Noor's palettes from
+   projects, jobs, qualifications and contact). Theo's commit heatmap is always left out (sample data).
+4. Sample renders for checking by eye: a scratch script renders a design with sample answers and
+   screenshots it at 1280 and 390px; render every new design this way before showing it.
+
+## CV request page, Google/Microsoft sign-in, no auto-build (2026-11-24, branch `client-accounts`)
+Mandeep's direction. The request form left /portfolio for its own page, **/portfolio/start/** (noindex,
+`RequestBand` + `SecureNote`); "Choose this design" links there with `?concept=`.
+1. **Two choices**: "Fill in details now" (full form + CV, needs an account, route `details`) and "Chat
+   with us instead" (short message to /api/enquiry with via "Portfolio: chat", no account, plus a
+   WhatsApp link naming the design). Clients can no longer ask for an automatic build: the server saves
+   every request as `details`. The team builds a preview from Noor, Leah or Theo with "Build a preview
+   from this design" in /admin/ (`POST /api/admin/projects/<id>/build`, sets route `instant`, then pay
+   and publish work as before).
+2. **After sending**: a pop-up (reply within 48 hours; add or change details from the dashboard for 3
+   hours) and the confirmation email saying the same with the exact time. `EDIT_WINDOW_MS` in
+   requests.js: within it `/api/account/request/update` saves changes (studio emailed "[Portfolio request
+   changed]") and files can still be uploaded; after it, locked (409). The dashboard card shows "Add or
+   change details" until then (it computes the time from `sentAt`, same 3 hours).
+3. **Continue with Google / Microsoft** (`worker/accounts/oauth.js`, migration 0005
+   `oauth_identities`): OIDC code flow with PKCE, state/nonce in a 10-minute `__Host-hm_oauth` cookie.
+   Matched by provider id; an email is only trusted when the provider vouches (Google `email_verified`,
+   Microsoft personal tenant or `xms_edov`), otherwise our 6-digit code first. Linking to a
+   never-confirmed account drops its password. The panel opens the provider in a small window and
+   `/auth/done/` reports back on a BroadcastChannel (the site's COOP header cuts `window.opener`).
+   Both buttons always show (two-column sign-in card, 2026-11-24); one whose two secrets aren't set
+   says "being switched on soon" when clicked. Live on 2026-11-26: Google's set, Microsoft's not.
+4. Concepts: Bradford/Wakefield became Birmingham, Leicester and Nottingham (Ashby stays in Leeds with
+   Huddersfield and York; Spice Route is now in Nottingham, so it's off the Leeds city page).
+5. **The header asks `/api/auth/session`** (200 either way, user or null), not `/api/account/me`
+   (401 when signed out logged a console error on every page). `scripts/serve.mjs` answers it with
+   user null so motion-check, axe and Lighthouse see what a signed-out visitor sees.
+
+## Before and after: "Live wire" look (2026-11-25)
+The after window's sample electrician was restyled from navy/yellow-sun shapes (read as generic, AI-made)
+to "Live wire" (Gurman's pick of three directions): cable black `--lw-black`, hi-vis `--lw-hivis`
+#E4FF1A and copper, mono spec labels, uppercase headlines. Same copy, prices and markers. Hero is a
+six-way fuse board: switches flip on in turn and their lights come on, a copper wire draws down to a
+bulb that lights, current pulses along it, "24 hours." flickers like a tube light; a hazard-taped
+"Live" ticker under the nav; cable-tag service cards with a scan line; a copper circuit with a
+travelling pulse for the steps; the quote form as a punched job ticket with a typing caret; a
+hazard-stripe footer. The phone and data panel match. Loops run only while `[data-am-play]` and never
+under reduced motion; the default CSS state is the finished page.
+1. **No `vector-effect: non-scaling-stroke` with `pathLength`**: browsers measured the dashes in
+   mismatched units and lines only half-drew. Drawings scale evenly instead (the wire's viewBox matches
+   its box: `0 0 100 32`).
+2. **Windows line endings**: `siteWideHeaders()` (worker-manifest.mjs) split `_headers` on `\n`, so a
+   Windows build shipped the Worker with no security headers; it splits on `\r?\n` now. The contact
+   intro's CSP hash (`inlineHash`, astro.config.mjs) has the same problem on Windows (motion-check
+   reports it); CI and Cloudflare build on Linux, where it's fine.
+- The standalone **Ashby Electrical business concept** (`public/concepts/ashby/`) matches the same Live
+  wire look (2026-11-25): live ticker (its strip is `.tape`, since `.track` is the How-it-works list), a
+  six-way fuse board wired to a bulb in the quote card (the loop flips switches, then the wire draws),
+  cable-tag cards, job-ticket form, hazard-edged band and footer; the room and map re-coloured. Work on
+  this lives on `client-accounts` (what the live site runs), not `hu-man-rebrand`.
+
 ## Brand Studio (2026-11-24, branch `brand-studio`)
 `/brand/` (page key `brand`; spec `docs/superpowers/specs/2026-11-24-brand-studio.md`): hero with a sliding poster wall (`InnerHero` has a new `media` slot), the 44-direction gallery (Ink band), two Concept case studies (Pura, Latte) behind a tab switcher, the Brand Board, "What you get" (14 deliverables), how it works, FAQ (`brandFaq`), TalkBanner. Brand identity has no prices yet: none appear. Copy is a draft awaiting Gurman's sign-off. Things worth knowing:
 1. **Data**: `src/data/brandStudio.ts` (fonts, 44 gallery items, 159 palettes, mockup bases, and `caseStudies`), `src/data/brandPage.ts` (deliverables, steps, mood words, logo types, font groups), `src/config/brandStudio.ts` (Access endpoints, limits). **One `CaseStudy.astro` renders both studies**: add a third by adding a `caseStudies` entry and a folder `src/assets/brand-studio/<id>/` (`<id>-logo.svg`, `<id>-<photo>.jpg`); contrast figures are computed at build time. Pura and Latte are tagged "Concept" once each; the 44 directions are original Concept work, never real brands.
@@ -817,3 +1007,29 @@ Copy is a draft awaiting Gurman's sign-off.
 8. **seo-check** now accepts a bare `alt` (minified empty alt). Decorative images on this page have empty alt on purpose.
 9. **Contrast**: a palette that fails AA for small text (Pura's Terracotta) puts its small text in a solid chip instead of on the swatch; Lighthouse's phone run counts 17px bold as normal text. The live preview name falls back to Dark when Primary on Light is under 4.5:1.
 Lighthouse /brand/ 94-96 / 100 / 100 / 100, axe 0 violations (also across all seven board steps, the Latte tab and the viewer at 1440 and 390), motion-check clear.
+
+## Deploy from one branch only (2026-11-28)
+On 2026-11-26 the main branch (`hu-man-rebrand`, with the Brand studio) was deployed live while the
+client accounts work lived only on `client-accounts`: sign-in, /account/, /admin/, /portfolio/start/
+and every form send (`/api/*` was missing from run_worker_first) went offline for two days.
+`client-accounts` now has the main branch merged in (Brand studio and /print included). Before any
+`npm run deploy`, check the branch has everything live: `git log origin/hu-man-rebrand..HEAD` and
+`git log HEAD..origin/hu-man-rebrand` should both be what you expect, and after deploying,
+`curl -s https://humansoftwareagency.com/api/auth/session` must answer `{"ok":true,...}`.
+
+## Sales flow: select, checkout, account, details (2026-11-30, branch `sales-flow`, not deployed)
+Order now, pay later: nothing is charged at checkout. Select (wall tile, concept page or the Sofia walkthrough)
+→ `/get-started/` (tier, add-ons, total "to pay later") → account (email code, Google, Microsoft; skipped if
+signed in) → details (the request form or, for brand, the brand brief) → confirmation with an order reference
+(HM-XXXXXX). The order is a `projects` row (migration `0006_orders.sql`) and the studio gets "[New order]" or
+"[New brand request]". Stripe pay-after-preview is untouched and is the later pay step.
+- Shared pricing and validation: `site/src/data/order.ts` (page and Worker both import it). Prices only come
+  from `pricing.ts`. CV rewrite add-on is £30. Brand has no price: "agreed after your free consultation".
+- Worker: `worker/accounts/orders.js` (`POST /api/account/order`). The old `/api/order` is unwired but kept.
+- Every portfolio concept has a `tier` in `portfolioConcepts.ts` (Profile / Portfolio / Portfolio Pro), shown as
+  a colour badge on its wall tile, the select CTAs and the checkout, in the `--tier-*` colours (tokens.css),
+  which the three tier cards on /portfolio reuse. `public/concepts/select.js` carries a copy of the
+  slug→tier table; `seo-check` fails the build if it drifts. A lower tier than the design's gets a gentle note.
+- `public/concepts/select.js/.css` (three CTAs on every concept page and the CV page, none under `?preview`),
+  `public/cv/_engine/preview.js` (the live Sofia tile). `/cv/*` may now be framed by our own pages only.
+- `/get-started/` is noindex and not in `run_worker_first`.

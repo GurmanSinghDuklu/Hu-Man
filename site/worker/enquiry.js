@@ -3,8 +3,10 @@
  * an AI agent acting for someone (the fields are documented in llms.txt and by GET /api/enquiry).
  *
  * It validates the fields, drops spam quietly (a hidden honeypot field), and emails the enquiry to
- * the studio's inbox through Cloudflare's send_email binding. Nothing is stored. Replies go
- * straight to the sender (Reply-To).
+ * the studio's inbox through Cloudflare's send_email binding. Each valid enquiry is also saved to the
+ * D1 database (binding DB) for the Enquiries list at /admin/ (worker/accounts/enquiries.js, kept 12
+ * months); if saving works, a failed email still counts as sent, since the team will see it there.
+ * Replies go straight to the sender (Reply-To).
  *
  * The studio's copy also says where the enquiry came from, when the reply is due and what a quick
  * look at the sender's website found. When the REPLY_EMAIL binding is set up, the sender gets an
@@ -14,6 +16,7 @@
  * worker/index.js passes in Cloudflare's EmailMessage class.
  */
 import { checkLinks, describeLook, lookAtSite } from './site-look.js';
+import { saveEnquiry } from './accounts/enquiries.js';
 
 export const TOPICS = {
   'ai-check': 'Free AI check',
@@ -46,6 +49,12 @@ export const API_DESCRIPTION = {
       description: 'The website to check or redesign.',
     },
     tier: { required: false, maxLength: 60, description: 'Pricing tier name, e.g. "Launch".' },
+    concept: {
+      required: false,
+      maxLength: 60,
+      description:
+        'The design picked as a starting point, by name, e.g. "Noor Haddad" (from /portfolio/).',
+    },
     service: {
       required: false,
       maxLength: 80,
@@ -78,6 +87,7 @@ const LIMITS = {
   phone: 40,
   website: 200,
   tier: 60,
+  concept: 60,
   service: 80,
   via: 60,
   message: 4000,
@@ -149,6 +159,7 @@ export function validate(raw) {
     phone: oneLine(raw.phone),
     website: oneLine(raw.website),
     tier: oneLine(raw.tier),
+    concept: oneLine(raw.concept),
     service: oneLine(raw.service),
     via: oneLine(raw.via),
     topic: TOPICS[oneLine(raw.topic)] ? oneLine(raw.topic) : raw.tier ? 'tier' : 'other',
@@ -164,8 +175,9 @@ export function validate(raw) {
   if (!EMAIL.test(data.email)) errors.email = 'Please add an email address we can reply to.';
   if (data.topic === 'ai-check' && !data.website)
     errors.website = 'Please add the website to check.';
-  // A chosen service is enough to start a conversation (the short /start/ form).
-  if (data.topic !== 'ai-check' && !data.service && !data.message)
+  // A chosen service or concept is enough to start a conversation (the short /start/ form, or a
+  // "Choose this concept" button on /portfolio/).
+  if (data.topic !== 'ai-check' && !data.service && !data.concept && !data.message)
     errors.message = 'Please tell us a little about what you need.';
   for (const [field, max] of Object.entries(LIMITS)) {
     if (data[field].length > max) errors[field] = `Please keep this under ${max} characters.`;
@@ -211,9 +223,11 @@ export function buildEmail(
   const what =
     data.topic === 'tier' && data.tier
       ? `${data.tier} tier`
-      : data.service && data.topic === 'other'
-        ? data.service
-        : TOPICS[data.topic];
+      : data.concept
+        ? `${data.concept} concept`
+        : data.service && data.topic === 'other'
+          ? data.service
+          : TOPICS[data.topic];
   // "[Landing page] ..." when one of the site's forms says where it is, so it stands out in the inbox.
   const subject = `${data.via ? `[${data.via}] ` : ''}Website enquiry: ${what}${data.website ? ` (${data.website})` : ''} from ${data.name}`;
   const due = new Date(now.getTime() + REPLY_HOURS * 3600 * 1000);
@@ -228,6 +242,7 @@ export function buildEmail(
     data.phone ? `Phone:    ${data.phone}` : null,
     data.website ? `Website:  ${data.website}` : null,
     data.tier ? `Tier:     ${data.tier}` : null,
+    data.concept ? `Design:   ${data.concept}` : null,
     data.service ? `Service:  ${data.service}` : null,
     '',
     data.message || '(No message.)',
@@ -474,17 +489,30 @@ export async function handleEnquiry(request, env, EmailMessage, ctx, deps = {}) 
     return Response.redirect(back.toString(), 303);
   }
 
+  const source = sourceOf(request, url.origin, wantsJson);
+  // Saved first, so an email hiccup can't lose it (the Enquiries list in /admin/).
+  let saved = false;
+  if (env.DB) {
+    try {
+      await saveEnquiry(env, data, source);
+      saved = true;
+    } catch (error) {
+      console.error('enquiry: save failed', error instanceof Error ? error.message : error);
+    }
+  }
+
   try {
     const look = data.website ? await lookAtSite(data.website, deps) : null;
     const raw822 = buildEmail(data, {
       from: env.FROM_ADDRESS,
       to: env.TO_ADDRESS,
-      source: sourceOf(request, url.origin, wantsJson),
+      source,
       look,
     });
     await env.SEND_EMAIL.send(new EmailMessage(env.FROM_ADDRESS, env.TO_ADDRESS, raw822));
   } catch (error) {
     console.error('enquiry: send failed', error instanceof Error ? error.message : error);
+    if (saved) return done(); // The team sees it in /admin/; the sender needn't try again.
     if (wantsJson)
       return json(502, { ok: false, errors: { form: 'Sending failed. Please email us instead.' } });
     return Response.redirect(`${url.origin}/contact/?error=send`, 303);

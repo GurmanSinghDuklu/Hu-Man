@@ -12,6 +12,7 @@ export type PageKey =
   | 'index'
   | 'services'
   | 'pricing'
+  | 'get-started'
   | 'business-websites'
   | 'portfolio'
   | 'brand'
@@ -19,6 +20,8 @@ export type PageKey =
   | 'how-we-build'
   | 'agentic-ai-ready'
   | 'free-ai-check'
+  | 'web-design-leeds'
+  | 'web-design-manchester'
   | 'contact'
   | 'thanks'
   | 'start'
@@ -26,6 +29,14 @@ export type PageKey =
   | 'cookies'
   | 'terms'
   | 'user-agreement'
+  | 'portfolio-start'
+  | 'auth-done'
+  | 'login'
+  | 'account'
+  | 'account-setup'
+  | 'account-brief'
+  | 'admin'
+  | 'admin-client'
   | '404';
 
 export interface PageInfo {
@@ -89,6 +100,17 @@ export const pages: Record<PageKey, PageInfo> = {
     label: 'Pricing',
     ogHeadline: `Start at ${fromPrice}. Grow from there.`,
     schemaType: 'WebPage',
+  },
+  'get-started': {
+    key: 'get-started',
+    path: '/get-started/',
+    title: 'Select your portfolio or brand | Hu/man',
+    description:
+      'Select a portfolio design or a brand direction, create a free account and add your details. No payment today: we review it and get in touch within 1 working day.',
+    label: 'Order',
+    ogHeadline: 'Select it. No payment today.',
+    schemaType: 'WebPage',
+    noindex: true,
   },
   portfolio: {
     key: 'portfolio',
@@ -158,6 +180,24 @@ export const pages: Record<PageKey, PageInfo> = {
     ogHeadline: 'Is AI recommending your competitors?',
     schemaType: 'FAQPage',
   },
+  'web-design-leeds': {
+    key: 'web-design-leeds',
+    path: '/web-design-leeds/',
+    title: 'Web design in Leeds, met in person | Hu/man',
+    description: `A Leeds software studio. We meet you in person across Leeds and West Yorkshire, then build a fast, agentic AI-ready website, from ${fromPrice}.`,
+    label: 'Web design in Leeds',
+    ogHeadline: 'Websites for Leeds businesses, made in Leeds.',
+    schemaType: 'WebPage',
+  },
+  'web-design-manchester': {
+    key: 'web-design-manchester',
+    path: '/web-design-manchester/',
+    title: 'Web design in Manchester, met in person | Hu/man',
+    description: `We meet Manchester businesses in person, then build fast, agentic AI-ready websites at fixed prices, from ${fromPrice}. A Leeds studio, an hour away.`,
+    label: 'Web design in Manchester',
+    ogHeadline: 'Manchester businesses, met in person.',
+    schemaType: 'WebPage',
+  },
   contact: {
     key: 'contact',
     path: '/contact/',
@@ -194,7 +234,7 @@ export const pages: Record<PageKey, PageInfo> = {
     path: '/privacy/',
     title: 'Privacy notice | Hu/man Software Agency',
     description:
-      'How the Hu/man website handles your information: no cookies, no tracking, and what happens when you email, call or message us.',
+      'How the Hu/man website handles your information: no tracking, and what happens when you email, call or message us, or log in as a client.',
     label: 'Privacy notice',
     ogHeadline: 'Privacy notice.',
     schemaType: 'WebPage',
@@ -204,7 +244,7 @@ export const pages: Record<PageKey, PageInfo> = {
     path: '/cookies/',
     title: 'Cookie policy | Hu/man Software Agency',
     description:
-      'The Hu/man website sets no cookies and runs no analytics or tracking. What that means, and the one security cookie our host may set.',
+      'Public pages set no cookies and run no tracking. The one login cookie for clients, and the security cookie our host may set.',
     label: 'Cookie policy',
     ogHeadline: 'Cookie policy.',
     schemaType: 'WebPage',
@@ -228,6 +268,88 @@ export const pages: Record<PageKey, PageInfo> = {
     label: 'User agreement',
     ogHeadline: 'User agreement.',
     schemaType: 'WebPage',
+  },
+  // The client area (worker/accounts/): never indexed, never in the sitemap or llms files.
+  'portfolio-start': {
+    key: 'portfolio-start',
+    path: '/portfolio/start/',
+    title: 'Start your portfolio | Hu/man',
+    description:
+      'Choose a portfolio design and send your details and CV, or chat with us first. A real person replies within 48 hours.',
+    label: 'Start your portfolio',
+    ogHeadline: 'Your experience, made visible.',
+    schemaType: 'WebPage',
+    noindex: true,
+  },
+  'auth-done': {
+    key: 'auth-done',
+    path: '/auth/done/',
+    title: 'Signing you in | Hu/man',
+    description: 'Finishing signing in with Google or Microsoft.',
+    label: 'Signing in',
+    ogHeadline: 'Talk to a human.',
+    schemaType: 'WebPage',
+    noindex: true,
+  },
+  login: {
+    key: 'login',
+    path: '/login/',
+    title: 'Client login | Hu/man',
+    description: 'Log in to your Hu/man account, or create one.',
+    label: 'Client login',
+    ogHeadline: 'Talk to a human.',
+    schemaType: 'WebPage',
+    noindex: true,
+  },
+  account: {
+    key: 'account',
+    path: '/account/',
+    title: 'Your account | Hu/man',
+    description: 'Your Hu/man project and brief.',
+    label: 'Your account',
+    ogHeadline: 'Talk to a human.',
+    schemaType: 'WebPage',
+    noindex: true,
+  },
+  'account-setup': {
+    key: 'account-setup',
+    path: '/account/setup/',
+    title: 'Set up your account | Hu/man',
+    description: 'Choose a password for your Hu/man client account.',
+    label: 'Set up your account',
+    ogHeadline: 'Talk to a human.',
+    schemaType: 'WebPage',
+    noindex: true,
+  },
+  'account-brief': {
+    key: 'account-brief',
+    path: '/account/brief/',
+    title: 'Your project brief | Hu/man',
+    description: 'Tell us what you want and send what we need to build it.',
+    label: 'Your project brief',
+    ogHeadline: 'Talk to a human.',
+    schemaType: 'WebPage',
+    noindex: true,
+  },
+  admin: {
+    key: 'admin',
+    path: '/admin/',
+    title: 'Clients | Hu/man admin',
+    description: 'Hu/man clients, setup links and briefs.',
+    label: 'Clients',
+    ogHeadline: 'Talk to a human.',
+    schemaType: 'WebPage',
+    noindex: true,
+  },
+  'admin-client': {
+    key: 'admin-client',
+    path: '/admin/client/',
+    title: 'Client | Hu/man admin',
+    description: 'A Hu/man client, their brief and their files.',
+    label: 'Client',
+    ogHeadline: 'Talk to a human.',
+    schemaType: 'WebPage',
+    noindex: true,
   },
   '404': {
     key: '404',

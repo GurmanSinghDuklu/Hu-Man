@@ -13,6 +13,7 @@ import { serviceAreas } from './services';
 import { tiers, portfolioTiers, carePlans } from './pricing';
 import { faq, agenticFaq, checkFaq, portfolioFaq, brandFaq } from './faq';
 import { term, definition } from './agentic';
+import { cities, type CityKey } from './cities';
 import { method, methodName } from './process';
 import { lastModified, pageFile, firstAdded } from '../lib/lastModified';
 import { heroVideos, isoDuration, type HeroVideoKey } from './heroVideos';
@@ -52,7 +53,7 @@ export interface PageVideo {
   thumbnailUrl: string;
 }
 
-export function buildSchema(key: PageKey, abs: AbsUrl, video?: PageVideo): Node {
+export function buildSchema(key: PageKey, abs: AbsUrl, videos: PageVideo[] = []): Node {
   const page = pages[key];
   const url = abs(page.path);
   const ids = {
@@ -119,7 +120,7 @@ export function buildSchema(key: PageKey, abs: AbsUrl, video?: PageVideo): Node 
       '@type': 'CommunicateAction',
       name: 'Send an enquiry',
       description:
-        'POST name, email and message (and optionally topic, website, phone, tier, service) as JSON or form data. GET the same URL for the field list.',
+        'POST name, email and message (and optionally topic, website, phone, tier, concept, service) as JSON or form data. GET the same URL for the field list.',
       target: {
         '@type': 'EntryPoint',
         urlTemplate: abs('/api/enquiry'),
@@ -159,14 +160,19 @@ export function buildSchema(key: PageKey, abs: AbsUrl, video?: PageVideo): Node 
 
   const graph: Node[] = [organization, website, webPage];
 
-  // The hero video (Home, About, Portfolio, Pricing). Google needs an upload date, so with no git
-  // history (a bare export) the video is left out rather than given an invented date.
-  const uploadDate = video && firstAdded(`public${heroVideos[video.key].src}`);
-  if (video && uploadDate) {
+  // The page's videos: the hero's first (Home, About, Portfolio, Pricing), then any in its sections
+  // (Portfolio's request form). Google needs an upload date, so with no git history (a bare export)
+  // a video is left out rather than given an invented date.
+  const videoIds: { '@id': string }[] = [];
+  videos.forEach((video, i) => {
+    const uploadDate = firstAdded(`public${heroVideos[video.key].src}`);
+    if (!uploadDate) return;
     const v = heroVideos[video.key];
+    const id = `${url}#video${i ? `-${i + 1}` : ''}`;
+    videoIds.push({ '@id': id });
     graph.push({
       '@type': 'VideoObject',
-      '@id': `${url}#video`,
+      '@id': id,
       name: v.label,
       description: v.description,
       thumbnailUrl: video.thumbnailUrl,
@@ -178,8 +184,8 @@ export function buildSchema(key: PageKey, abs: AbsUrl, video?: PageVideo): Node 
       inLanguage: 'en-GB',
       publisher: { '@id': ids.org },
     });
-    webPage.video = { '@id': `${url}#video` };
-  }
+  });
+  if (videoIds.length) webPage.video = videoIds.length === 1 ? videoIds[0] : videoIds;
 
   if (key !== 'index') {
     graph.push({
@@ -372,6 +378,32 @@ export function buildSchema(key: PageKey, abs: AbsUrl, video?: PageVideo): Node 
       },
     });
     webPage.mainEntity = questions(checkFaq);
+  }
+
+  // The city pages (2026-11-21): a web design service in that area, and the page's own FAQ.
+  if (key === 'web-design-leeds' || key === 'web-design-manchester') {
+    const city = cities[key as CityKey];
+    const priced = tiers.map((t) => amount(t.price)).filter((v): v is string => Boolean(v));
+    graph.push({
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: `Web design in ${city.name}`,
+      serviceType: 'Website design and build',
+      description: city.lede,
+      provider: { '@id': ids.org },
+      areaServed: city.areas.map((name) => ({ '@type': 'City', name })),
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'GBP',
+        lowPrice: priced[0],
+        highPrice: priced[priced.length - 1],
+        offerCount: String(priced.length),
+        url: abs(pages.pricing.path),
+      },
+    });
+    webPage['@type'] = ['WebPage', 'FAQPage'];
+    webPage.about = [{ '@id': `${url}#service` }, { '@id': ids.org }];
+    webPage.mainEntity = questions(city.faq);
   }
 
   return { '@context': 'https://schema.org', '@graph': graph };

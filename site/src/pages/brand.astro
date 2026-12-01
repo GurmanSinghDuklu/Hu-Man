@@ -20,6 +20,7 @@ import { gallery } from '../data/brandStudio';
 import { brandSteps } from '../data/brandPage';
 import { brandFaq } from '../data/faq';
 import { withBase } from '../config/paths';
+import { checkoutPath } from '../data/order';
 import '../styles/brand-studio.css';
 
 const files = import.meta.glob<{ default: ImageMetadata }>(
@@ -49,7 +50,13 @@ const wall = [
       all consistent. Start with what you love. Finish with a human.
     </Fragment>
     <div slot="after" class="bs-hero__actions">
-      <a class="btn btn--display" href="#board">
+      <a
+        class="btn btn--display"
+        href={withBase(checkoutPath({ service: 'brand', direction: 'own' }))}
+      >
+        Start your own brand
+      </a>
+      <a class="btn btn--display btn--outline" href="#board">
         Start your brand board
       </a>
       <BookingLink class="btn btn--display btn--outline" />

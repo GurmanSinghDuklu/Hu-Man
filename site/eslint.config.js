@@ -16,12 +16,14 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      '.wrangler/**',
       '.og-build/**',
       '.astro/**',
       'node_modules/**',
       'reports/**',
       'public/concepts/**',
       'public/print/**',
+      'public/cv/**',
     ],
   },
 );

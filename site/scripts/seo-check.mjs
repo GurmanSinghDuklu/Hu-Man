@@ -18,7 +18,20 @@ const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 
 const noindexBuild = Boolean(process.env.PUBLIC_NOINDEX);
 /** Pages that are never indexed (src/data/pages.ts `noindex`). */
-const NOINDEX_FILES = new Set(['404.html', 'thanks/index.html']);
+const NOINDEX_FILES = new Set([
+  '404.html',
+  'thanks/index.html',
+  'portfolio/start/index.html',
+  'get-started/index.html',
+  'auth/done/index.html',
+  // The client area (worker/accounts/).
+  'login/index.html',
+  'account/index.html',
+  'account/setup/index.html',
+  'account/brief/index.html',
+  'admin/index.html',
+  'admin/client/index.html',
+]);
 
 async function walk(dir, prefix = '') {
   const out = [];
@@ -39,8 +52,10 @@ const conceptFiles = files.filter((f) => isConcept(f) && f.endsWith('.html'));
 const isStudio = (f) => f.startsWith('studio/');
 // Proof of Human (public/print/): a standalone campaign toy with its own inline script; noindex.
 const isPrint = (f) => f.startsWith('print/');
+// Walkthrough CVs (public/cv/<client>/): standalone but INDEXABLE pages (own checks below).
+const isCv = (f) => f.startsWith('cv/');
 const htmlFiles = files.filter(
-  (f) => f.endsWith('.html') && !isConcept(f) && !isStudio(f) && !isPrint(f),
+  (f) => f.endsWith('.html') && !isConcept(f) && !isStudio(f) && !isPrint(f) && !isCv(f),
 );
 const html = Object.fromEntries(
   await Promise.all(htmlFiles.map(async (f) => [f, await readFile(`${dist}${f}`, 'utf8')])),
@@ -263,18 +278,36 @@ if (/X-Robots-Tag/i.test(headersFile) && !noindexBuild)
 
 // Concept portfolios: noindex, self-hosted (no third-party host) and absent from the sitemap.
 // Every concept in the data file has a page, and every page is in the data file.
-const conceptSlugs = [
-  ...(
-    await readFile(new URL('../src/data/portfolioConcepts.ts', import.meta.url), 'utf8')
-  ).matchAll(/slug: '([^']+)'/g),
-].map((m) => m[1]);
+const conceptSource = await readFile(
+  new URL('../src/data/portfolioConcepts.ts', import.meta.url),
+  'utf8',
+);
+const conceptSlugs = [...conceptSource.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
+// A design with its own `href` (the walkthrough CV at /cv/<slug>/) has no concepts/<slug>/ page;
+// the page it names must exist in the build instead.
+const customHref = new Map(
+  [...conceptSource.matchAll(/slug: '([^']+)'[^}]*?\n\s+href: '([^']+)'/g)].map((m) => [
+    m[1],
+    m[2],
+  ]),
+);
 if (new Set(conceptSlugs).size !== conceptSlugs.length)
   fail('concepts', 'a slug is listed twice in portfolioConcepts.ts (borrow the entry instead)');
-for (const slug of conceptSlugs)
+for (const slug of conceptSlugs) {
+  const href = customHref.get(slug);
+  if (href) {
+    if (!fileSet.has(`${href.replace(/^\//, '')}index.html`))
+      fail('concepts', `${slug}: no page at ${href}`);
+    continue;
+  }
   if (!conceptFiles.includes(`concepts/${slug}/index.html`))
     fail('concepts', `no page for ${slug}`);
-if (conceptFiles.length !== conceptSlugs.length)
-  fail('concepts', `${conceptFiles.length} concept pages, ${conceptSlugs.length} in the data file`);
+}
+if (conceptFiles.length !== conceptSlugs.length - customHref.size)
+  fail(
+    'concepts',
+    `${conceptFiles.length} concept pages, ${conceptSlugs.length - customHref.size} in the data file`,
+  );
 for (const f of conceptFiles) {
   const doc = await readFile(`${dist}${f}`, 'utf8');
   if (!/<meta name="robots" content="noindex,nofollow">/.test(doc)) fail(f, 'not noindex,nofollow');
@@ -284,6 +317,8 @@ for (const f of conceptFiles) {
   if (!/href="\.\.\/\.\.\/(?:portfolio|business-websites)\/"/.test(doc))
     fail(f, 'no link back to the portfolio or business websites page');
   if (!/<script src="\.\.\/preview\.js" defer><\/script>/.test(doc)) fail(f, 'no preview script');
+  if (!/<script src="\.\.\/select\.js" defer><\/script>/.test(doc))
+    fail(f, 'no "Select this portfolio" script (select.js)');
   for (const [, ref] of doc.matchAll(/(?:src|url)\(?=?["']?(\.\.\/(?:fonts|vendor)\/[^"')\s]+)/g)) {
     if (!fileSet.has(`concepts/${ref.slice(3)}`)) fail(f, `missing asset ${ref}`);
   }
@@ -303,6 +338,63 @@ for (const f of files.filter((x) => isPrint(x) && x.endsWith('.html'))) {
   if (!/<meta name="robots" content="noindex,follow">/.test(doc)) fail(f, 'not noindex,follow');
   if (!/<link rel="canonical" href="[^"]+\/print\/">/.test(doc)) fail(f, 'no canonical');
   if (!fileSet.has('print/og.png')) fail(f, 'print/og.png is missing');
+}
+
+// Walkthrough CVs: indexable (not noindex), canonical, no inline script or style (the CSP forbids
+// both), the text prerendered into the HTML, and every file the page and its manifest name present.
+for (const f of files.filter((x) => isCv(x) && x.endsWith('/index.html'))) {
+  const doc = await readFile(`${dist}${f}`, 'utf8');
+  const dirName = f.replace(/index\.html$/, '');
+  if (!/<html lang="en-GB"/.test(doc)) fail(f, 'html lang is not en-GB');
+  if (!/<meta name="robots" content="index,follow">/.test(doc)) fail(f, 'not index,follow');
+  if (!new RegExp(`<link rel="canonical" href="${origin}/${dirName}">`).test(doc))
+    fail(f, `canonical is not ${origin}/${dirName}`);
+  if (!/<title>[^<]{5,}<\/title>/.test(doc)) fail(f, 'no title');
+  if (!/<meta name="description" content="[^"]{70,160}">/.test(doc))
+    fail(f, 'description is not 70-160 chars');
+  if (!/<meta property="og:image" content="[^"]+">/.test(doc)) fail(f, 'no og:image');
+  if (!/<h1[ >]/.test(doc)) fail(f, 'no h1');
+  if (/<script(?![^>]*\bsrc=)[^>]*>/.test(doc)) fail(f, 'has an inline script');
+  if (/<style|\sstyle="/.test(doc)) fail(f, 'has inline style');
+  if (/googleapis|gstatic|cdnjs|jsdelivr|unpkg/.test(doc)) fail(f, 'uses a CDN');
+  if (!doc.includes('data-scene')) fail(f, 'content is not prerendered (run prerender.mjs)');
+  if (!/<script src="\.\.\/\.\.\/concepts\/select\.js" defer><\/script>/.test(doc))
+    fail(f, 'no "Select this portfolio" script (select.js)');
+  if (!/<script src="\.\.\/_engine\/preview\.js" defer><\/script>/.test(doc))
+    fail(f, 'no preview script (_engine/preview.js)');
+  const need = [
+    ...[...doc.matchAll(/(?:src|href)="(\.\.\/_engine\/[^"]+)"/g)].map(
+      (m) => `cv/${m[1].slice(3)}`,
+    ),
+    'cv/_engine/vendor/gsap.min.js',
+    'cv/_engine/vendor/ScrollTrigger.min.js',
+    'cv/_engine/vendor/ScrollToPlugin.min.js',
+    'cv/_engine/vendor/lenis.min.js',
+    'cv/_engine/preview.js',
+    'concepts/select.js',
+    'concepts/select.css',
+    `${dirName}cv.json`,
+    `${dirName}frames/manifest.json`,
+  ];
+  for (const n of need) if (!fileSet.has(n)) fail(f, `missing ${n}`);
+  if (fileSet.has(`${dirName}frames/manifest.json`)) {
+    const manifest = JSON.parse(await readFile(`${dist}${dirName}frames/manifest.json`, 'utf8'));
+    let desktop = 0;
+    for (const c of manifest.clips) {
+      desktop += c.frames;
+      for (const k of ['desktop', 'mobile']) {
+        for (const n of [1, c.frames])
+          if (!fileSet.has(`${dirName}${c[k]}${String(n).padStart(4, '0')}.webp`))
+            fail(f, `missing frame ${c.id} ${k} ${n}`);
+      }
+    }
+    if (desktop > 700) fail(f, `${desktop} desktop frames is over the 700 budget`);
+    const cvJson = JSON.parse(await readFile(`${dist}${dirName}cv.json`, 'utf8'));
+    const ids = new Set(manifest.clips.map((c) => c.id));
+    for (const s of cvJson.scenes)
+      if (s.clip && !s.optional && !ids.has(s.clip))
+        fail(f, `scene clip ${s.clip} not in manifest`);
+  }
 }
 
 // Sitemap: exactly the indexable pages.
@@ -333,7 +425,14 @@ if (basePath === '/' && !noindexBuild) {
   );
   const wrangler = await readFile(new URL('../wrangler.toml', import.meta.url), 'utf8');
   const firstBlock = (wrangler.match(/run_worker_first = \[([\s\S]*?)\]/) ?? [])[1] ?? '';
-  const first = [...firstBlock.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
+  const first = [...firstBlock.matchAll(/"([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((path) => !['/api/*', '/admin', '/admin/*', '/preview/*'].includes(path)) // not pages
+    .sort();
+  if (!firstBlock.includes('"/api/*"')) fail('wrangler.toml', 'run_worker_first lacks "/api/*"');
+  // The dashboard is only served after the Worker checks for an admin (gateAdminPages).
+  for (const gate of ['"/admin"', '"/admin/*"', '"/preview/*"'])
+    if (!firstBlock.includes(gate)) fail('wrangler.toml', `run_worker_first lacks ${gate}`);
   const want = indexable.map((u) => new URL(u).pathname).sort();
   const listed = Object.keys(manifest.pages).sort();
   if (want.join() !== listed.join())
@@ -379,6 +478,30 @@ for (const name of ['llms.txt', 'llms-full.txt']) {
 for (const f of files.filter((f) => /\.(html|txt|xml|json|webmanifest)$/.test(f))) {
   if ((await readFile(`${dist}${f}`, 'utf8')).includes('example.com'))
     fail(f, 'contains example.com');
+}
+
+// The tier table inside public/concepts/select.js must match src/data (it can't import them).
+{
+  const src = await readFile(
+    fileURLToPath(new URL('../src/data/portfolioConcepts.ts', import.meta.url)),
+    'utf8',
+  );
+  const tiersSrc = await readFile(
+    fileURLToPath(new URL('../src/data/pricing.ts', import.meta.url)),
+    'utf8',
+  );
+  const js = await readFile(`${dist}concepts/select.js`, 'utf8');
+  const start = src.indexOf('export const portfolioConcepts:');
+  const block = src.slice(start, src.indexOf('export const', start + 10));
+  const want = [...block.matchAll(/slug: '([^']+)',\n(?:(?!\n {4}slug:)[\s\S])*?tier: '([^']+)'/g)];
+  for (const [, slug, tier] of want)
+    if (!new RegExp(`'${slug}': '${tier}'`).test(js))
+      fail('concepts/select.js', `tier for ${slug} is not ${tier}`);
+  for (const [, name, price] of tiersSrc.matchAll(
+    /name: '(Profile|Portfolio Pro|Portfolio)',\n\s+price: '(£[\d,]+)'/g,
+  ))
+    if (!js.includes(`name: '${name}', price: '${price}'`))
+      fail('concepts/select.js', `${name} price is not ${price}`);
 }
 
 if (errors.length) {
