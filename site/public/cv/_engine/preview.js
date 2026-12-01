@@ -19,7 +19,7 @@
   root.classList.add('is-preview');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const TRAVEL = 9.4; // viewport heights walked: intro, atrium, the hub, into the first store
+  const TRAVEL = 7.6; // viewport heights walked: intro, atrium, escalators, the hub, into the first shop
   const SPEED = 1.15; // viewport heights per second, going down
   const HERO_DWELL = 3500;
   const END_DWELL = 1800;

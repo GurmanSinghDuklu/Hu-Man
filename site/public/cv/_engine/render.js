@@ -30,44 +30,61 @@ function kpiHtml(k) {
   return `<li class="wt-kpi"><span class="wt-kpi-v" data-value="${esc(k.value)}" data-decimals="${decimals}"${attr('data-prefix', k.prefix)}${attr('data-suffix', k.suffix)}>${esc(shown)}</span><span class="wt-kpi-l">${esc(k.label)}</span></li>`;
 }
 
+const ARROW =
+  '<svg viewBox="0 0 24 44" width="24" height="44" aria-hidden="true" focusable="false"><path d="M12 2v36M3 29l9 10 9-10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 function chapterHtml(cv, ch, scene) {
   const ui = cv.ui;
+  const hubName = ch.hub ?? cv.hubHold ?? 'hub';
+  const has = (k) => Array.isArray(ch[k]) && ch[k].length > 0;
   const projects = (ch.projects ?? [])
     .map(
       (p) =>
         `<li><strong>${esc(p.name)}</strong>${p.note ? `<span>${esc(p.note)}</span>` : ''}</li>`,
     )
     .join('');
+  const back = `<a class="wt-back" href="#${esc(hubName)}" data-goto="${esc(hubName)}"><span aria-hidden="true">&larr;</span> ${esc(ui.backToMall)}</a>`;
+  const skills = has('skills')
+    ? `<h3 class="wt-eyebrow">${has('kpis') ? 'Skills' : 'In short'}</h3><ul class="wt-chips">${ch.skills.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`
+    : '';
+  // Stage 1 = who and what; stage 2 = numbers and skills; stage 3 = projects. Blocks that a
+  // chapter does not have are left out and the stages that remain are spread over its scroll.
+  const kpis = has('kpis')
+    ? `<div class="wt-panel wt-panel--kpis"><h3 class="wt-eyebrow">In numbers</h3><ul class="wt-kpis">${ch.kpis.map(kpiHtml).join('')}</ul>${skills}</div>`
+    : skills
+      ? `<div class="wt-panel wt-panel--kpis wt-panel--skills">${skills}</div>`
+      : '';
+  const proj = has('projects')
+    ? `<div class="wt-panel wt-panel--projects"><h3 class="wt-eyebrow">Selected projects</h3><ul class="wt-projects">${projects}</ul>${back}</div>`
+    : '';
+  const backPanel = proj ? '' : `<div class="wt-panel wt-panel--back">${back}</div>`;
+  const stage = (n, html) => (html.trim() ? `<div class="wt-stagebox" data-stage="${n}">${html}</div>` : '');
   return `
-<section class="wt-scene wt-hold wt-chapter" id="${esc(ch.id)}" data-kind="hold" data-scene="${scene.index}" data-hold="${esc(scene.hold)}" data-chapter="${esc(ch.id)}" data-scroll="${scene.scroll}" aria-labelledby="${esc(ch.id)}-h">
+<section class="wt-scene wt-hold wt-chapter" id="${esc(ch.id)}" data-kind="hold" data-scene="${scene.index}" data-hold="${esc(scene.hold)}" data-chapter="${esc(ch.id)}" data-hub="${esc(hubName)}" data-scroll="${scene.scroll}" aria-labelledby="${esc(ch.id)}-h">
   <div class="wt-layer">
-    <article class="wt-panel wt-panel--role" data-side="left">
-      <p class="wt-eyebrow">${esc(ch.years)} <span aria-hidden="true">&middot;</span> ${esc(ch.location)}</p>
-      <h2 id="${esc(ch.id)}-h">${esc(ch.brand)}</h2>
-      <p class="wt-role">${esc(ch.role)}</p>
-      <p>${esc(ch.summary)}</p>
-    </article>
-    <div class="wt-panel wt-panel--highlights" data-side="right">
-      <h3 class="wt-eyebrow">Highlights</h3>
-      <ul class="wt-list">${ch.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
-    </div>
-    <div class="wt-panel wt-panel--kpis" data-side="left">
-      <h3 class="wt-eyebrow">In numbers</h3>
-      <ul class="wt-kpis">${ch.kpis.map(kpiHtml).join('')}</ul>
-      <h3 class="wt-eyebrow">Skills</h3>
-      <ul class="wt-chips">${ch.skills.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-    </div>
-    <div class="wt-panel wt-panel--projects" data-side="right">
-      <h3 class="wt-eyebrow">Selected projects</h3>
-      <ul class="wt-projects">${projects}</ul>
-      <a class="wt-back" href="#${esc(cv.hubHold ?? 'hub')}" data-goto="hub"><span aria-hidden="true">&larr;</span> ${esc(ui.backToMall)}</a>
+    <div class="wt-sheet">
+      ${stage(
+        1,
+        `<article class="wt-panel wt-panel--role">
+        <p class="wt-eyebrow">${esc(ch.years)} <span aria-hidden="true">&middot;</span> ${esc(ch.location)}</p>
+        <h2 id="${esc(ch.id)}-h">${esc(ch.brand)}</h2>
+        <p class="wt-role">${esc(ch.role)}</p>
+        <p>${esc(ch.summary)}</p>
+      </article>
+      <div class="wt-panel wt-panel--highlights">
+        <h3 class="wt-eyebrow">Highlights</h3>
+        <ul class="wt-list">${ch.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+      </div>`,
+      )}
+      ${stage(2, kpis + (kpis ? backPanel : ''))}
+      ${stage(kpis ? 3 : 2, proj + (kpis ? '' : backPanel))}
     </div>
   </div>
 </section>`;
 }
 
-function directoryList(cv, cls) {
-  return `<ol class="${cls}">${cv.chapters
+function directoryList(chapters, cls) {
+  return `<ol class="${cls}">${chapters
     .map(
       (ch, i) =>
         `<li><a href="#${esc(ch.id)}" data-goto="${esc(ch.id)}" aria-label="${esc(`${ch.brand}, ${ch.years}. Go to this store.`)}"><span class="wt-dir-n" aria-hidden="true">${i + 1}</span><span class="wt-dir-b">${esc(ch.brand)}</span><span class="wt-dir-y">${esc(ch.years)}</span></a></li>`,
@@ -77,23 +94,26 @@ function directoryList(cv, cls) {
 
 function hubHtml(cv, scene) {
   const ui = cv.ui;
-  const hotspots = cv.chapters
+  const name = scene.hold;
+  const text = cv.hubs?.[name] ?? { title: ui.hubTitle, hint: ui.hubHint };
+  const here = cv.chapters.filter((c) => (c.hub ?? cv.hubHold ?? 'hub') === name);
+  const hotspots = here
     .map(
       (ch) =>
-        `<button type="button" class="wt-hotspot" data-goto="${esc(ch.id)}" data-x="${ch.hotspot.x}" data-y="${ch.hotspot.y}" data-w="${ch.hotspot.w}" data-h="${ch.hotspot.h}" aria-label="${esc(`${ch.brand}, ${ch.years}. Walk into this store.`)}"><span class="wt-hotspot-tag"><b>${esc(ch.brand)}</b><i>${esc(ch.years)}</i></span></button>`,
+        `<button type="button" class="wt-hotspot" data-goto="${esc(ch.id)}" data-x="${ch.hotspot.x}" data-y="${ch.hotspot.y}" data-w="${ch.hotspot.w}" data-h="${ch.hotspot.h}" aria-label="${esc(`${ch.brand}, ${ch.years}. Walk into this one.`)}"><span class="wt-hotspot-tag"><b>${esc(ch.brand)}</b><i>${esc(ch.years)}</i></span></button>`,
     )
     .join('');
   return `
-<section class="wt-scene wt-hold wt-hub" id="${esc(scene.hold)}" data-kind="hold" data-scene="${scene.index}" data-hold="${esc(scene.hold)}" data-chapter="" data-scroll="${scene.scroll}" aria-labelledby="wt-hub-h">
+<section class="wt-scene wt-hold wt-hub" id="${esc(name)}" data-kind="hold" data-scene="${scene.index}" data-hold="${esc(name)}" data-chapter="" data-scroll="${scene.scroll}" aria-labelledby="${esc(name)}-h">
   <div class="wt-layer">
     <div class="wt-hub-head">
-      <h2 id="wt-hub-h">${esc(ui.hubTitle)}</h2>
-      <p>${esc(ui.hubHint)}</p>
+      <h2 id="${esc(name)}-h">${esc(text.title)}</h2>
+      <p>${esc(text.hint)}</p>
     </div>
     <div class="wt-hotspots">${hotspots}</div>
-    <nav class="wt-hub-directory" aria-label="${esc(ui.directoryTitle)}">
-      <h3 class="wt-eyebrow">${esc(ui.directoryTitle)}</h3>
-      ${directoryList(cv, 'wt-dir-list')}
+    <nav class="wt-hub-directory" aria-label="${esc(text.title)}">
+      <h3 class="wt-eyebrow">${esc(text.title)}</h3>
+      ${directoryList(here, 'wt-dir-list')}
     </nav>
   </div>
 </section>`;
@@ -111,7 +131,7 @@ function introHtml(cv, scene) {
         <h1 id="wt-name">${esc(p.name)}</h1>
         <p class="wt-title">${esc(p.title)} <span aria-hidden="true">&middot;</span> ${esc(p.location)}</p>
         <p class="wt-oneliner">${esc(p.oneLiner)}</p>
-        <a class="wt-cue" href="#${esc(cv.hubHold ?? 'hub')}" data-goto="walk"><span>${esc(cv.ui.scrollCue)}</span><i aria-hidden="true"></i></a>
+        <a class="wt-cue" href="#${esc(cv.hubHold ?? 'hub')}" data-goto="walk" aria-label="${esc(cv.ui.scrollCue)}">${ARROW}</a>
       </div>
     </header>
   </div>
@@ -192,13 +212,7 @@ export function renderContent(cv, manifest) {
   const main = `<div class="wt-track">${track}
 <div class="wt-pad" aria-hidden="true"></div></div>${scenes.some((s) => s.outro) ? outroHtml(cv) : ''}`;
   const furniture = `
-<div class="wt-dir">
-  <button type="button" class="wt-dir-toggle" aria-expanded="false" aria-controls="wt-dir-panel">${esc(ui.directoryButton)}</button>
-  <nav class="wt-dir-panel" id="wt-dir-panel" aria-label="${esc(ui.directoryTitle)}" hidden>
-    <h2 class="wt-eyebrow">${esc(ui.directoryTitle)}</h2>
-    ${directoryList(cv, 'wt-dir-list')}
-  </nav>
-</div>
+<a class="wt-mall" href="#${esc(cv.hubHold ?? 'hub')}" data-goto="hub">${esc(ui.mallButton ?? ui.backToMall)}</a>
 <footer class="wt-foot">
   <a class="wt-credit" href="https://humansoftwareagency.com/">HU/MAN</a>
   <p class="wt-note">${esc(ui.footerNote)}</p>

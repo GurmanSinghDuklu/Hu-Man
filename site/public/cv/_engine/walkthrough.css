@@ -762,3 +762,273 @@ html.is-preview .wt-foot,
 html.is-preview .wt-credit {
   display: none !important;
 }
+
+/* ===================== v2: serif hero, arrows, shop sheets, mall button ===================== */
+@font-face {
+  font-family: 'WT Italiana';
+  src: url('fonts/italiana-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --wt-display: 'WT Italiana', 'Italiana', Georgia, 'Times New Roman', serif;
+}
+.wt h1,
+.wt h2 {
+  font-family: var(--wt-display);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+.wt h1 {
+  font-size: clamp(3.6rem, 11vw, 9.5rem);
+  line-height: 0.92;
+  text-wrap: balance;
+}
+.wt h2 {
+  font-size: clamp(2.2rem, 4.2vw, 3.6rem);
+}
+
+/* the arrow that replaces "scroll to walk in" */
+@keyframes wt-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(12px);
+    opacity: 1;
+  }
+}
+.wt-cue {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44px;
+  margin-top: 1.6rem;
+  color: var(--wt-cream);
+  text-decoration: none;
+}
+.wt-cue svg {
+  display: block;
+  animation: wt-bob 1.8s ease-in-out infinite;
+}
+html.wt-active .wt-hero-text {
+  max-width: none;
+}
+html.wt-active .wt-hero {
+  padding: 0 6vw;
+  gap: clamp(1.5rem, 4.5vw, 5rem);
+}
+html.wt-active .wt-portrait {
+  width: min(22vw, 300px);
+}
+@media (min-width: 900px) {
+  html.wt-active .wt h1,
+  html.wt-active h1#wt-name {
+    white-space: nowrap;
+    font-size: clamp(4.5rem, 8.6vw, 10.5rem);
+  }
+}
+html.wt-active .wt-hero-text > .wt-cue {
+  margin-top: 2.4rem;
+}
+
+.wt-arrow {
+  position: fixed;
+  left: 50%;
+  bottom: 2.6rem;
+  z-index: 35;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 72px;
+  padding: 0;
+  margin-left: -26px;
+  border: 0;
+  background: none;
+  color: var(--wt-cream);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  filter: drop-shadow(0 2px 14px rgba(0, 0, 0, 0.6));
+}
+.wt-arrow svg {
+  display: block;
+  animation: wt-bob 1.8s ease-in-out infinite;
+}
+html:not(.wt-active) .wt-arrow {
+  display: none;
+}
+
+/* shop sheet: fills the screen from the top, one stage per scroll */
+.wt-sheet {
+  display: grid;
+  gap: 1rem;
+}
+.wt-stagebox {
+  display: contents;
+}
+html.wt-active .wt-sheet {
+  position: absolute;
+  top: clamp(3.8rem, 8.5vh, 5.4rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1180px, 92vw);
+  max-height: calc(100vh - 9rem);
+  align-content: start;
+  gap: 0.9rem;
+  pointer-events: none;
+}
+html.wt-active .wt-sheet .wt-panel {
+  position: static;
+  top: auto;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  max-height: none;
+  padding: 1.35rem 1.6rem;
+  background: rgba(18, 13, 11, 0.58);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+  pointer-events: auto;
+}
+html.wt-active .wt-sheet .wt-panel--role {
+  padding-bottom: 1.6rem;
+}
+@media (min-width: 900px) {
+  .wt-sheet {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .wt-sheet .wt-panel--role,
+  .wt-sheet .wt-panel--kpis {
+    grid-column: 1 / 8;
+  }
+  .wt-sheet .wt-panel--highlights,
+  .wt-sheet .wt-panel--projects,
+  .wt-sheet .wt-panel--back {
+    grid-column: 8 / 13;
+  }
+}
+/* swap mode (small or short screens): one stage at a time, same spot */
+html.wt-active .wt-sheet--replace {
+  display: block;
+}
+html.wt-active .wt-sheet--replace .wt-stagebox {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+@media (min-width: 900px) {
+  html.wt-active .wt-sheet--replace .wt-stagebox {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html.wt-active .wt-sheet--replace .wt-panel {
+    grid-column: auto !important;
+  }
+}
+.wt-panel--back {
+  display: flex;
+  align-items: center;
+}
+
+/* "Go back to the mall" replaces the directory menu */
+.wt-mall {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 40;
+  display: none;
+  padding: 0.7rem 1.25rem;
+  font: 600 0.68rem/1 var(--wt-sans);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--wt-cream);
+  background: rgba(18, 13, 11, 0.62);
+  border: 1px solid var(--wt-gold);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: background 0.25s, color 0.25s, opacity 0.4s;
+}
+.wt-mall:hover,
+.wt-mall:focus-visible {
+  background: var(--wt-gold);
+  color: var(--wt-ink);
+}
+html.wt-active.wt-ready body[data-chapter]:not([data-chapter='']) .wt-mall {
+  display: inline-block;
+}
+html:not(.wt-active) .wt-mall {
+  display: none;
+}
+
+/* hub: tags a little larger so the signs and the names read together */
+html.wt-active .wt-hub-head {
+  top: clamp(3.6rem, 8vh, 6rem);
+}
+html.wt-active .wt-hotspot {
+  border-color: rgba(243, 234, 217, 0.65);
+}
+@media (max-width: 820px) {
+  html.wt-active h1#wt-name {
+    font-size: clamp(3.4rem, 17vw, 5.5rem);
+    white-space: normal;
+  }
+  html.wt-active .wt-sheet {
+    top: 4.2rem;
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 8rem);
+  }
+  html.wt-active .wt-sheet .wt-panel {
+    padding: 1.1rem 1.2rem;
+  }
+  .wt-arrow {
+    bottom: 2.2rem;
+  }
+  .wt-mall {
+    top: 10px;
+    right: 10px;
+    padding: 0.6rem 0.95rem;
+    font-size: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-cue svg,
+  .wt-arrow svg {
+    animation: none;
+  }
+}
+html.is-preview .wt-mall,
+html.is-preview .wt-arrow {
+  display: none !important;
+}
+
+/* legibility over bright photography */
+html.wt-active .wt-hero-text {
+  text-shadow: 0 2px 28px rgba(0, 0, 0, 0.6);
+}
+html.wt-active .wt-hub-head {
+  padding: 0.9rem 1.6rem 1rem;
+  background: rgba(18, 13, 11, 0.55);
+  border: 1px solid var(--wt-line);
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  text-shadow: none;
+}
+
+/* hero: keep the portrait clear of the name */
+@media (min-width: 900px) {
+  html.wt-active .wt-portrait { width: min(14vw, 220px); }
+  html.wt-active .wt h1,
+  html.wt-active h1#wt-name { font-size: clamp(4.5rem, 7.4vw, 9.5rem); }
+  html.wt-active .wt-hero { gap: clamp(1.5rem, 3vw, 3.5rem); }
+}
+html.wt-active .wt-hero-text { background: radial-gradient(ellipse at 40% 50%, rgba(10,8,7,.38), transparent 70%); }

@@ -22,6 +22,8 @@ const MAX_INFLIGHT = 6;
 const AHEAD = 90; // frames to keep loaded ahead of the scroll position
 const BEHIND = 24;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ARROW_SVG =
+  '<svg viewBox="0 0 24 44" width="24" height="44" aria-hidden="true" focusable="false"><path d="M12 2v36M3 29l9 10 9-10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 main().catch((err) => {
   console.warn('[walkthrough] falling back to the stacked page:', err);
@@ -113,11 +115,15 @@ async function main() {
   const ctx = canvas.getContext('2d', { alpha: false });
   const shade = stage.querySelector('.wt-shade');
   const track = root.querySelector('.wt-track');
-  const hubSection = root.querySelector('.wt-hub');
-  const hotspotLayer = root.querySelector('.wt-hotspots');
-  const dirWrap = document.querySelector('.wt-dir');
-  const dirToggle = dirWrap.querySelector('.wt-dir-toggle');
-  const dirPanel = dirWrap.querySelector('.wt-dir-panel');
+  const hotspotLayers = [...root.querySelectorAll('.wt-hotspots')];
+  const mallBtn = document.querySelector('.wt-mall');
+  // One quiet "keep scrolling" arrow for the hub and the shops (the hero has its own).
+  const arrow = document.createElement('button');
+  arrow.type = 'button';
+  arrow.className = 'wt-arrow';
+  arrow.setAttribute('aria-label', cv.ui.scrollCue ?? 'Scroll down');
+  arrow.innerHTML = ARROW_SVG;
+  document.body.appendChild(arrow);
 
   /* ---------- scenes ---------- */
   const scenes = [];
@@ -156,6 +162,12 @@ async function main() {
   };
   for (const ch of cv.chapters)
     targets[ch.id] = () => (firstOf((s) => s.chapter === ch.id) ?? scenes[0]).start;
+  for (const s of scenes) {
+    if (s.type === 'hold' && !s.chapter && !(s.hold in targets)) {
+      const name = s.hold;
+      targets[name] = () => firstOf((x) => x.type === 'hold' && x.hold === name).start;
+    }
+  }
 
   /* ---------- frame loading ---------- */
   let inflight = 0;
@@ -269,21 +281,23 @@ async function main() {
   }
 
   function placeHotspots() {
-    if (!hotspotLayer) return;
+    if (!hotspotLayers.length) return;
     const r = coverRect(clipById[manifest.clips[0].id].aspect);
     const key = [r.x, r.y, r.w, r.h].map((n) => n.toFixed(1)).join();
     if (key === lastRectKey) return;
     lastRectKey = key;
-    const st = hotspotLayer.style;
-    st.left = `${r.x}px`;
-    st.top = `${r.y}px`;
-    st.width = `${r.w}px`;
-    st.height = `${r.h}px`;
-    for (const b of hotspotLayer.querySelectorAll('.wt-hotspot')) {
-      b.style.left = `${b.dataset.x}%`;
-      b.style.top = `${b.dataset.y}%`;
-      b.style.width = `${b.dataset.w}%`;
-      b.style.height = `${b.dataset.h}%`;
+    for (const layer of hotspotLayers) {
+      const st = layer.style;
+      st.left = `${r.x}px`;
+      st.top = `${r.y}px`;
+      st.width = `${r.w}px`;
+      st.height = `${r.h}px`;
+      for (const b of layer.querySelectorAll('.wt-hotspot')) {
+        b.style.left = `${b.dataset.x}%`;
+        b.style.top = `${b.dataset.y}%`;
+        b.style.width = `${b.dataset.w}%`;
+        b.style.height = `${b.dataset.h}%`;
+      }
     }
   }
 
@@ -331,21 +345,24 @@ async function main() {
     const allLayers = root.querySelectorAll('.wt-layer');
     gsap.set(allLayers, { autoAlpha: 1 });
     const panels = root.querySelectorAll('.wt-layer .wt-panel');
-    gsap.set(panels, { autoAlpha: 0, x: 0, y: 0, yPercent: mobile ? 0 : -50 });
-    gsap.set(root.querySelector('.wt-hub-head'), { autoAlpha: 0 });
-    gsap.set(hotspotLayer, { autoAlpha: 0 });
-    gsap.set(root.querySelector('.wt-hub-directory'), { autoAlpha: 0 });
+    gsap.set(panels, { autoAlpha: 0, x: 0, y: 0, yPercent: 0 });
+    gsap.set(root.querySelectorAll('.wt-hub-head, .wt-hotspots, .wt-hub-directory'), { autoAlpha: 0 });
     gsap.set(root.querySelector('.wt-hero'), { autoAlpha: 1, y: 0 });
+    gsap.set(arrow, { autoAlpha: 0 });
     for (const el of root.querySelectorAll('.wt-kpi-v[data-value]')) formatKpi(el, 0);
 
     let fy = state.fy;
-    gsap.set(shade, { opacity: 0.62 });
-    let shadeNow = 0.62;
+    gsap.set(shade, { opacity: 0.72 });
+    let shadeNow = 0.72;
     for (const sc of scenes) {
       const S = sc.scroll;
-      const want = sc.type === 'intro' ? 0.62 : sc.type === 'clip' ? 0.06 : sc.chapter ? 0.42 : 0.2;
-      if (want !== shadeNow) {
-        tl.to(shade, { opacity: want, duration: Math.min(0.5, S) }, sc.start);
+      // Photos stay as clean as possible: only the intro and the shop sheets get a veil.
+      const want = sc.type === 'intro' ? 0.1 : sc.type === 'clip' ? 0.04 : sc.chapter ? 0.34 : 0.08;
+      if (sc.type === 'intro') {
+        tl.to(shade, { opacity: want, duration: S * 0.7, ease: 'sine.inOut' }, sc.start + S * 0.25);
+        shadeNow = want;
+      } else if (want !== shadeNow) {
+        tl.to(shade, { opacity: want, duration: Math.min(0.8, S * 0.7), ease: 'sine.inOut' }, sc.start);
         shadeNow = want;
       }
       const wantFy = sc.focusY ?? cv.focus?.[1] ?? 0.5;
@@ -360,18 +377,21 @@ async function main() {
         tl.fromTo(
           sc.el.querySelector('.wt-hero'),
           { autoAlpha: 1, y: 0 },
-          { autoAlpha: 0, y: -50, duration: S * 0.4, immediateRender: false },
-          sc.start + S * 0.45,
+          { autoAlpha: 0, y: -60, duration: S * 0.5, ease: 'power2.inOut', immediateRender: false },
+          sc.start + S * 0.12,
         );
       } else if (!sc.chapter) {
         // The hub: storefront hotspots (desktop) or the directory list (mobile).
         const fadeIn = Math.min(0.3, S * 0.3);
         const fadeOut = Math.min(0.25, S * 0.25);
-        const items = [hotspotLayer, root.querySelector('.wt-hub-head'), root.querySelector('.wt-hub-directory')];
+        const items = ['.wt-hotspots', '.wt-hub-head', '.wt-hub-directory'].map((q) => sc.el.querySelector(q));
         for (const el of items) {
-          tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: fadeIn, immediateRender: false }, sc.start);
-          tl.to(el, { autoAlpha: 0, duration: fadeOut }, sc.end - fadeOut);
+          tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: fadeIn, ease: 'power1.out', immediateRender: false }, sc.start);
+          tl.to(el, { autoAlpha: 0, duration: fadeOut, ease: 'power1.in' }, sc.end - fadeOut);
         }
+        // The arrow invites the next scroll, but stays out of the way of the hotspots.
+        tl.fromTo(arrow, { autoAlpha: 0 }, { autoAlpha: 0.9, duration: S * 0.2, immediateRender: false }, sc.start + S * 0.1);
+        tl.to(arrow, { autoAlpha: 0, duration: S * 0.15 }, sc.end - S * 0.2);
       } else {
         chapterTimeline(sc, mobile);
       }
@@ -395,24 +415,38 @@ async function main() {
   function chapterTimeline(sc, mobile) {
     const S = sc.scroll;
     const at = (f) => sc.start + S * f;
-    const offX = mobile ? 0 : 70;
-    const offY = mobile ? 50 : 0;
-    const spans = [
-      ['.wt-panel--role', 0.0, 0.1, 0.24, 0.29, -1],
-      ['.wt-panel--highlights', 0.3, 0.38, 0.5, 0.55, 1],
-      ['.wt-panel--kpis', 0.56, 0.64, 0.75, 0.8, -1],
-      ['.wt-panel--projects', 0.82, 0.9, 0.96, 1.0, 1],
-    ];
-    for (const [sel, i0, i1, o0, o1, side] of spans) {
-      const el = sc.el.querySelector(sel);
-      tl.fromTo(
-        el,
-        { autoAlpha: 0, x: side * offX, y: offY },
-        { autoAlpha: 1, x: 0, y: 0, duration: S * (i1 - i0), ease: 'power2.out', immediateRender: false },
-        at(i0),
-      );
-      tl.to(el, { autoAlpha: 0, x: side * -offX * 0.4, y: -offY * 0.4, duration: S * (o1 - o0), ease: 'power1.in' }, at(o0));
-    }
+    const sheet = sc.el.querySelector('.wt-sheet');
+    // Roomy screens stack the stages from the top down; small ones swap one stage for the next.
+    const stack = !mobile && innerHeight >= 700;
+    sheet.classList.toggle('wt-sheet--replace', !stack);
+    const boxes = [...sc.el.querySelectorAll('.wt-stagebox')];
+    gsap.set(boxes, { autoAlpha: stack ? 1 : 0, y: 0 });
+    const panels = [...sc.el.querySelectorAll('.wt-panel')];
+    const N = boxes.length;
+    const lo = 0.03;
+    const hi = 0.9;
+    const win = (i) => [lo + ((hi - lo) * i) / N, lo + ((hi - lo) * (i + 1)) / N];
+    boxes.forEach((box, i) => {
+      const [f0, f1] = win(i);
+      const items = stack ? [...box.querySelectorAll('.wt-panel')] : [box];
+      items.forEach((el, k) => {
+        tl.fromTo(
+          el,
+          { autoAlpha: 0, y: -32 },
+          { autoAlpha: 1, y: 0, duration: S * 0.15, ease: 'power3.out', immediateRender: false },
+          at(f0 + k * 0.02),
+        );
+      });
+      if (!stack && i < N - 1) {
+        tl.to(box, { autoAlpha: 0, y: 28, duration: S * 0.09, ease: 'power2.in' }, at(f1 - 0.09));
+      }
+    });
+    // Everything leaves with the camera at the very end.
+    tl.to(stack ? panels : boxes, { autoAlpha: 0, y: -18, duration: S * 0.07, ease: 'power2.in' }, at(0.93));
+    // The arrow is there until the last stage is on screen.
+    const lastStart = win(N - 1)[0];
+    tl.fromTo(arrow, { autoAlpha: 0 }, { autoAlpha: 0.9, duration: S * 0.1, immediateRender: false }, at(0.05));
+    tl.to(arrow, { autoAlpha: 0, duration: S * 0.08 }, at(N > 1 ? lastStart + 0.1 : 0.4));
     // Count the KPI tiles up while their panel arrives.
     for (const el of sc.el.querySelectorAll('.wt-kpi-v[data-value]')) {
       const o = { v: 0 };
@@ -420,8 +454,8 @@ async function main() {
       tl.fromTo(
         o,
         { v: 0 },
-        { v: target, duration: S * 0.14, ease: 'power2.out', immediateRender: false, onUpdate: () => formatKpi(el, o.v) },
-        at(0.58),
+        { v: target, duration: S * 0.16, ease: 'power2.out', immediateRender: false, onUpdate: () => formatKpi(el, o.v) },
+        at(win(Math.min(1, N - 1))[0] + 0.04),
       );
     }
   }
@@ -432,16 +466,14 @@ async function main() {
     if (id === currentChapter) return;
     currentChapter = id;
     document.body.dataset.chapter = id;
-    for (const a of document.querySelectorAll('.wt-dir-list [data-goto]')) {
-      if (a.dataset.goto === id) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    }
+    const ch = cv.chapters.find((c) => c.id === id);
+    if (mallBtn) mallBtn.dataset.goto = ch?.hub ?? hubHold;
   }
 
   /* ---------- smooth scroll + navigation ---------- */
   let lenis = null;
   if (Lenis) {
-    lenis = new Lenis({ lerp: 0.09, smoothWheel: true, autoRaf: false });
+    lenis = new Lenis({ lerp: 0.075, smoothWheel: true, autoRaf: false });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -487,32 +519,16 @@ async function main() {
 
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('[data-goto]');
-    if (!a || !root.contains(a) && !dirWrap.contains(a)) return;
+    if (!a) return;
     e.preventDefault();
     const name = a.dataset.goto;
-    closeDirectory(false);
     goto(name);
     if (name !== 'walk') history.replaceState(null, '', `#${name === 'hub' ? hubHold : name}`);
   });
-
-  /* ---------- directory panel ---------- */
-  function openDirectory() {
-    dirPanel.hidden = false;
-    dirToggle.setAttribute('aria-expanded', 'true');
-    dirPanel.querySelector('a')?.focus({ preventScroll: true });
-  }
-  function closeDirectory(refocus = true) {
-    if (dirPanel.hidden) return;
-    dirPanel.hidden = true;
-    dirToggle.setAttribute('aria-expanded', 'false');
-    if (refocus) dirToggle.focus({ preventScroll: true });
-  }
-  dirToggle.addEventListener('click', () => (dirPanel.hidden ? openDirectory() : closeDirectory()));
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeDirectory();
-  });
-  document.addEventListener('pointerdown', (e) => {
-    if (!dirPanel.hidden && !dirWrap.contains(e.target)) closeDirectory(false);
+  arrow.addEventListener('click', () => {
+    const y = scrollY() + innerHeight * 0.9;
+    if (lenis) lenis.scrollTo(y, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 3), force: true });
+    else window.scrollTo({ top: y, behavior: 'smooth' });
   });
 
   /* ---------- start ---------- */
