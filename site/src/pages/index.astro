@@ -2,13 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import HomeHero from '../components/home/HomeHero.astro';
+import V2Top from '../components/v2/V2Top.astro';
 import Stats from '../components/home/Stats.astro';
 import Ticker from '../components/Ticker.astro';
 import PrettyEnough from '../components/sections/PrettyEnough.astro';
 import FreeCheck from '../components/home/FreeCheck.astro';
 import AgentReady from '../components/sections/AgentReady.astro';
-import RoofTiles from '../components/home/RoofTiles.astro';
 import ProjectTabs from '../components/home/ProjectTabs.astro';
 import AtTheCentre from '../components/sections/AtTheCentre.astro';
 import PricingTeaser from '../components/home/PricingTeaser.astro';
@@ -19,15 +18,14 @@ import TalkBanner from '../components/TalkBanner.astro';
 <BaseLayout page="index">
   <SiteHeader slot="header" />
 
-  <HomeHero />
+  <V2Top />
   <FreeCheck />
   <Stats />
   <Ticker />
-  <PrettyEnough n="02" />
-  <AgentReady n="03" />
-  <RoofTiles />
+  <PrettyEnough n="02" home />
+  <AgentReady n="03" home />
   <ProjectTabs />
-  <AtTheCentre n="06" />
+  <PricingTeaser />
   <WordLine
     words={['Designed.', 'Built.', 'Tested.', 'Looked after.']}
     shapes={[
@@ -36,7 +34,7 @@ import TalkBanner from '../components/TalkBanner.astro';
       { kind: 'arch', tone: 'rose' },
     ]}
   />
-  <PricingTeaser />
+  <AtTheCentre n="06" />
   <TalkBanner />
 
   <SiteFooter slot="footer" />
