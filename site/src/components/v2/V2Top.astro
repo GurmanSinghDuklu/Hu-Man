@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../../config/paths';
 import head from '../../assets/brand/fingerprint-head.png';
 const gal = import.meta.glob('../../assets/brand-studio/gallery/*.webp', {
   eager: true,
@@ -37,7 +38,7 @@ const play =
           <a href="#doors" class="v2-btn">
             Find what you need
           </a>
-          <a href="/contact/" class="v2-btn v2-btn--ghost">
+          <a href={withBase('/contact/')} class="v2-btn v2-btn--ghost">
             Book a free 1-hour call
           </a>
         </div>
@@ -60,7 +61,7 @@ const play =
         <article class="v2-door v2-door--cv">
           <div class="v2-door__img">
             <img
-              src="/v2/chloe.jpg"
+              src={withBase('/v2/chloe.jpg')}
               width="860"
               height="1520"
               alt="A CV portfolio design"
@@ -75,18 +76,22 @@ const play =
               kind of job.
             </p>
             <div class="v2-door__foot">
-              <button type="button" class="v2-watch v2-watch--light" data-video="/v2/cv.mp4">
+              <button
+                type="button"
+                class="v2-watch v2-watch--light"
+                data-video={withBase('/v2/cv.mp4')}
+              >
                 <Fragment set:html={play} />
                 Watch the video
               </button>
-              <a href="/portfolio/">See all CVs →</a>
+              <a href={withBase('/portfolio/')}>See all CVs →</a>
             </div>
           </div>
         </article>
         <article class="v2-door v2-door--biz">
           <div class="v2-door__img" style="background:var(--ink)">
             <img
-              src="/v2/essence.jpg"
+              src={withBase('/v2/essence.jpg')}
               width="1920"
               height="1200"
               alt="Essence Hair, a live business website"
@@ -100,11 +105,11 @@ const play =
               Essential.
             </p>
             <div class="v2-door__foot">
-              <button type="button" class="v2-watch" data-video="/v2/biz.mp4">
+              <button type="button" class="v2-watch" data-video={withBase('/v2/biz.mp4')}>
                 <Fragment set:html={play} />
                 Watch the video
               </button>
-              <a href="/business-websites/">See all business sites →</a>
+              <a href={withBase('/business-websites/')}>See all business sites →</a>
             </div>
           </div>
         </article>
@@ -126,14 +131,14 @@ const play =
                 <Fragment set:html={play} />
                 Watch the video
               </button>
-              <a href="/brand/">See the gallery →</a>
+              <a href={withBase('/brand/')}>See the gallery →</a>
             </div>
           </div>
         </article>
       </div>
       <p class="v2-more">
         The same team also builds e-commerce, mobile apps and custom software.{' '}
-        <a href="/services/">See everything we do</a>
+        <a href={withBase('/services/')}>See everything we do</a>
       </p>
     </div>
   </section>
