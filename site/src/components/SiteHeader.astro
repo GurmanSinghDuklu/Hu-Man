@@ -648,15 +648,25 @@ const navLinks: { href: string; label: string; menu?: 'services' }[] = [
     --led-colours:
       #4e28df, #8f6fe6, #db92db, #e85e8f, #d2133c, #ce3d10, #d9545a, #4a9bb0, #2c4477, #4e28df;
   }
-  /* Small desktops: tighter nav so every link stays on one line. */
-  @media (min-width: 64rem) and (max-width: 79.99rem) {
+  /* The sign-in (or name) button keeps its size and stays on one line; the nav gives way instead. */
+  .site-header__account {
+    flex-shrink: 0;
+  }
+
+  .site-header :global(.site-header__cta) {
+    white-space: nowrap;
+  }
+
+  /* Small desktops (1024 to 1439px): tighter nav, with gaps that close up as the window narrows,
+     so every link stays on one line and the sign-in button stays inside the page. */
+  @media (min-width: 64rem) and (max-width: 89.99rem) {
     .site-header__nav > ul {
-      gap: 0.9rem;
+      gap: clamp(0.7rem, 2.4vw - 0.9rem, 1.1rem);
     }
 
     .site-header__nav > ul > li > a {
-      letter-spacing: 0.08em;
-      font-size: 0.75rem;
+      letter-spacing: clamp(0.04em, 0.3vw - 0.15rem, 0.1em);
+      font-size: clamp(0.6875rem, 0.4vw + 0.4rem, 0.75rem);
     }
   }
 </style>

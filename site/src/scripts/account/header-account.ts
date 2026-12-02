@@ -37,10 +37,12 @@ async function start() {
   const dash = `${BASE}${me.user.role === 'admin' ? '/admin/' : '/account/'}`;
   const first = me.user.name.trim().split(/\s+/)[0] || 'Your account';
   const name = first.length > 14 ? `${first.slice(0, 13)}…` : first;
+  // The header button is tighter (it must fit beside the nav at 1024px); its aria-label has the full name.
+  const short = first.length > 10 ? `${first.slice(0, 9)}…` : first;
 
   document.querySelectorAll<HTMLElement>('[data-acctnav]').forEach((wrap) => {
     const link = wrap.querySelector<HTMLAnchorElement>('[data-acctnav-link]')!;
-    link.textContent = name;
+    link.textContent = short;
     link.href = dash;
     link.setAttribute('aria-label', `${me.user.name}: your dashboard`);
     const menu = wrap.querySelector<HTMLElement>('[data-acctnav-menu]')!;
