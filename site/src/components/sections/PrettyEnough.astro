@@ -8,9 +8,11 @@ import Sticker from '../play/Sticker.astro';
 interface Props {
   /** Section number in the label, e.g. "02". */
   n: string;
+  /** The home page version: "Your new site will be", and a lime sparkle beside each layer. */
+  home?: boolean;
 }
 
-const { n } = Astro.props;
+const { n, home = false } = Astro.props;
 
 const layers = [
   { n: '02', title: 'Fast + secure', style: 'teal' },
@@ -19,7 +21,10 @@ const layers = [
 ];
 ---
 
-<section class="band band--ink pretty" aria-labelledby={`pretty-title-${n}`}>
+<section
+  class:list={['band band--ink pretty', home && 'pretty--home']}
+  aria-labelledby={`pretty-title-${n}`}
+>
   <div class="grid grid--ink">
     <div class="sheet pretty__sheet section">
       <div class="pretty__copy">
@@ -30,9 +35,19 @@ const layers = [
           </Sticker>
         </p>
         <h2 id={`pretty-title-${n}`} class="display pretty__title" data-reveal="lines">
-          Pretty <Shape kind="arch" tone="rose" /> isn’t
-          <br />
-          enough.
+          {home ? (
+            <>
+              Your new site <Shape kind="arch" tone="rose" />
+              <br />
+              will be
+            </>
+          ) : (
+            <>
+              Pretty <Shape kind="arch" tone="rose" /> isn’t
+              <br />
+              enough.
+            </>
+          )}
         </h2>
         <p class="pretty__text" data-reveal data-scrub="words">
           A nice-looking site from one prompt won’t move the needle. What gets a business where it
@@ -51,6 +66,11 @@ const layers = [
             data-reveal="slide"
             style={`--reveal-delay:${(i + 1) * 0.08}s`}
           >
+            {home && (
+              <span class="pretty__tick" aria-hidden="true">
+                <Shape kind="sparkle" tone="signal" size="var(--star)" />
+              </span>
+            )}
             <span class="pretty__n">{l.n}</span>
             <span class="pretty__layer-title">{l.title}</span>
           </li>
@@ -175,5 +195,34 @@ const layers = [
     .pretty__n {
       font-size: calc(var(--u) * 0.12);
     }
+  }
+
+  /* Home only: a lime sparkle (same shape as "Designed. Built.") beside each box, as a tick. */
+  .pretty--home .pretty__layers {
+    --star: clamp(2rem, calc(var(--u) * 0.55), 3.4rem);
+    --star-gap: clamp(0.75rem, calc(var(--u) * 0.22), 1.5rem);
+  }
+
+  .pretty--home .pretty__looks,
+  .pretty--home .pretty__layer {
+    margin-left: calc(var(--star) + var(--star-gap));
+  }
+
+  .pretty--home .pretty__layer {
+    position: relative;
+  }
+
+  .pretty__tick {
+    position: absolute;
+    top: 50%;
+    left: calc(-1 * (var(--star) + var(--star-gap)));
+    width: var(--star);
+    height: var(--star);
+    transform: translateY(-50%);
+  }
+
+  .pretty__tick :global(.shape) {
+    margin: 0;
+    vertical-align: top;
   }
 </style>

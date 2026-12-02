@@ -20,6 +20,8 @@ import { businessSiteConcepts, businessConceptsIntro } from '../data/portfolioCo
 import { businessConcepts } from '../data/businessConcepts';
 import Shape from '../components/play/Shape.astro';
 import WordLine from '../components/play/WordLine.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import Sticker from '../components/play/Sticker.astro';
 
 // Three ways a business website can land.
 const fits = [
@@ -161,6 +163,21 @@ const pairs = businessConcepts.filter((c) => c.before);
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="band bba" aria-labelledby="bba-title">
+    <div class="sheet bba__sheet">
+      <p class="label" data-reveal>
+        Before and after
+        <Sticker tone="peach" tilt={-4}>
+          Ashby Electrical
+        </Sticker>
+      </p>
+      <h2 id="bba-title" class="display display--m" data-reveal="lines">
+        Same business. <Shape kind="orb" tone="indigo" /> New site.
+      </h2>
+      <BeforeAfter part="windows" />
     </div>
   </section>
 
@@ -541,5 +558,10 @@ const pairs = businessConcepts.filter((c) => c.before);
       grid-template-columns: 7fr 4fr;
       align-items: start;
     }
+  }
+  .bba__sheet {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-6, 4rem);
   }
 </style>
