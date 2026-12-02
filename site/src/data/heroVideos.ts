@@ -96,7 +96,6 @@ export type HeroVideoKey = keyof typeof heroVideos;
  * The schema reads this; seo-check compares it with the built pages.
  */
 export const pageHeroVideo: Partial<Record<PageKey, HeroVideoKey>> = {
-  index: 'reel',
   about: 'found',
   portfolio: 'portfolio-seen',
   pricing: 'pricing',

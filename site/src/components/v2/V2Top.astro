@@ -1,0 +1,718 @@
+---
+import head from '../../assets/brand/fingerprint-head.png';
+const gal = import.meta.glob('../../assets/brand-studio/gallery/*.webp', {
+  eager: true,
+  import: 'default',
+}) as Record<string, { src: string }>;
+const pick = (n: string) => gal[`../../assets/brand-studio/gallery/${n}.webp`].src;
+/* Four sets of four designs; the brand card swaps to the next set every 35 seconds. */
+const sets = [
+  ['salvatore', 'latte', 'orbit-labs', 'cake-corp'],
+  ['ink-iron', 'bitwave', 'fold-studio', 'mango'],
+  ['kinetic', 'luna', 'dot-matrix', 'level-up'],
+  ['aerovane', 'hartley', 'maison-nord', 'grid-studio'],
+].map((set) => set.map(pick));
+const play =
+  '<svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l10 6-10 6z" fill="currentColor"></path></svg>';
+---
+
+<div class="v2">
+  <div class="v2-grid">
+    <div class="v2-cells" aria-hidden="true"></div>
+    <section class="v2-hero">
+      <div class="v2-hero__copy">
+        <p class="v2-kicker">
+          <span class="v2-dot"></span>Human Software Agency · Leeds · Est. 2026
+        </p>
+        <h1>
+          Built by a HU/MAN.
+          <br />
+          <span class="v2-land">Found by AI.</span>
+        </h1>
+        <p class="v2-lede">
+          CV portfolios for job seekers. Websites for businesses. Brand identities for new ideas.
+          One human team, and everything is built to be found by Google and AI search.
+        </p>
+        <div class="v2-ctas">
+          <a href="#doors" class="v2-btn">
+            Find what you need
+          </a>
+          <a href="/contact/" class="v2-btn v2-btn--ghost">
+            Book a free 1-hour call
+          </a>
+        </div>
+      </div>
+      <div class="v2-pix" aria-hidden="true">
+        <div class="v2-lens amb-float">
+          <img src={head.src} width={head.width} height={head.height} alt="" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section id="doors" class="v2-doors-wrap">
+    <div class="v2-in">
+      <div class="v2-doors-head">
+        <h2>Start here.</h2>
+        <p class="v2-mono">Three things we lead with</p>
+      </div>
+      <div class="v2-doors">
+        <article class="v2-door v2-door--cv">
+          <div class="v2-door__img">
+            <img
+              src="/v2/chloe.jpg"
+              width="860"
+              height="1520"
+              alt="A CV portfolio design"
+              style="object-position:top"
+            />
+          </div>
+          <div class="v2-door__body">
+            <p class="v2-mono">01 · I'm job hunting</p>
+            <h3>CV portfolios</h3>
+            <p>
+              A CV gets you past the screen. A portfolio gets you remembered. 22 designs for every
+              kind of job.
+            </p>
+            <div class="v2-door__foot">
+              <button type="button" class="v2-watch v2-watch--light" data-video="/v2/cv.mp4">
+                <Fragment set:html={play} />
+                Watch the video
+              </button>
+              <a href="/portfolio/">See all CVs →</a>
+            </div>
+          </div>
+        </article>
+        <article class="v2-door v2-door--biz">
+          <div class="v2-door__img" style="background:var(--ink)">
+            <img
+              src="/v2/essence.jpg"
+              width="1920"
+              height="1200"
+              alt="Essence Hair, a live business website"
+            />
+          </div>
+          <div class="v2-door__body">
+            <p class="v2-mono">02 · I run a business</p>
+            <h3>Business websites</h3>
+            <p>
+              Fast, secure and built to be found by Google and AI search. Live in a week on
+              Essential.
+            </p>
+            <div class="v2-door__foot">
+              <button type="button" class="v2-watch" data-video="/v2/biz.mp4">
+                <Fragment set:html={play} />
+                Watch the video
+              </button>
+              <a href="/business-websites/">See all business sites →</a>
+            </div>
+          </div>
+        </article>
+        <article class="v2-door v2-door--brand">
+          <div class="v2-door__img v2-quad" data-sets={JSON.stringify(sets)}>
+            {sets[0].map((u) => (
+              <img src={u} width="1120" height="1400" alt="" />
+            ))}
+          </div>
+          <div class="v2-door__body">
+            <p class="v2-mono">03 · I'm starting something</p>
+            <h3>Brand identity</h3>
+            <p>
+              Logo, type, colour and the guidelines to keep it consistent. Start from 131
+              directions.
+            </p>
+            <div class="v2-door__foot">
+              <button type="button" class="v2-watch v2-watch--ink" data-video="">
+                <Fragment set:html={play} />
+                Watch the video
+              </button>
+              <a href="/brand/">See the gallery →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="v2-more">
+        The same team also builds e-commerce, mobile apps and custom software.{' '}
+        <a href="/services/">See everything we do</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="how" class="v2-how v2-in">
+    <p class="v2-mono">How it works</p>
+    <h2>Three steps. One human team.</h2>
+    <ol>
+      <li class="s1">
+        <b>01</b>
+        <h3>A free 1-hour call</h3>
+        <p>
+          You tell us what you need. We sketch the plan and agree your price before anything starts.
+        </p>
+      </li>
+      <li class="s2">
+        <b>02</b>
+        <h3>We design and build</h3>
+        <p>
+          Fast, secure, mobile-first, and readable by Google, AI search and AI agents as standard.
+        </p>
+      </li>
+      <li class="s3">
+        <b>03</b>
+        <h3>We stay</h3>
+        <p>It's yours: domain, files and code. And we stay after launch to keep it working.</p>
+      </li>
+    </ol>
+  </section>
+</div>
+
+<div class="v2-modal" hidden>
+  <button type="button" class="v2-modal__bg" aria-label="Close video"></button>
+  <div class="v2-modal__box">
+    <button type="button" class="v2-modal__x" aria-label="Close video">
+      ✕
+    </button>
+    <div class="v2-modal__slot"></div>
+  </div>
+</div>
+
+<script>
+  const modal = document.querySelector('.v2-modal') as HTMLElement;
+  const slot = modal.querySelector('.v2-modal__slot') as HTMLElement;
+  document.querySelectorAll<HTMLButtonElement>('.v2-watch').forEach((b) =>
+    b.addEventListener('click', () => {
+      const src = b.dataset.video;
+      slot.innerHTML = src
+        ? `<video src="${src}" controls autoplay playsinline></video>`
+        : '<div class="v2-soon"><b>Brand video coming soon</b></div>';
+      modal.hidden = false;
+    }),
+  );
+  modal.querySelectorAll('.v2-modal__bg, .v2-modal__x').forEach((b) =>
+    b.addEventListener('click', () => {
+      modal.hidden = true;
+      slot.innerHTML = '';
+    }),
+  );
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Hero background: the grid's own squares light up in soft palette colours, four or five at a
+     time. One closes towards a corner, a different square opens somewhere else, and so on. */
+  const host = document.querySelector<HTMLElement>('.v2-cells');
+  if (host && !reduced) {
+    const S = 90;
+    const light = [
+      '#CEA4EE',
+      '#93AEE0',
+      '#EDD1A8',
+      '#FAD5A8',
+      '#E85E8F',
+      '#3DDC97',
+      '#DB92DB',
+      '#4A9BB0',
+    ];
+    const origins = [
+      '0 0',
+      '100% 0',
+      '0 100%',
+      '100% 100%',
+      '50% 0',
+      '0 50%',
+      '100% 50%',
+      '50% 100%',
+    ];
+    const rnd = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+    const live: { el: HTMLElement; key: string }[] = [];
+    const spawn = () => {
+      const cols = Math.max(1, Math.ceil(host.clientWidth / S));
+      const rows = Math.max(1, Math.ceil(host.clientHeight / S));
+      let key = '';
+      for (let t = 0; t < 30; t++) {
+        key = Math.floor(Math.random() * cols) + ',' + Math.floor(Math.random() * rows);
+        if (!live.some((l) => l.key === key)) break;
+      }
+      const [c, r] = key.split(',').map(Number);
+      const el = document.createElement('i');
+      el.style.left = c * S + 1 + 'px';
+      el.style.top = r * S + 1 + 'px';
+      el.style.setProperty(
+        '--c',
+        rnd(light.filter((x) => !live.some((l) => l.el.style.getPropertyValue('--c') === x))),
+      );
+      el.style.setProperty('--o', rnd(origins));
+      host.appendChild(el);
+      void el.offsetWidth;
+      el.classList.add('on');
+      live.push({ el, key });
+    };
+    const retire = () => {
+      const i = Math.floor(Math.random() * live.length);
+      const [gone] = live.splice(i, 1);
+      gone.el.style.setProperty('--o', rnd(origins));
+      gone.el.classList.remove('on');
+      setTimeout(() => gone.el.remove(), 900);
+    };
+    for (let i = 0; i < 5; i++) setTimeout(spawn, i * 350);
+    setInterval(() => {
+      if (document.hidden) return;
+      retire();
+      setTimeout(spawn, 500);
+    }, 1700);
+  }
+
+  /* Brand card: a new set of four designs every 35 seconds, each tile swapping a beat after the last. */
+  const quad = document.querySelector<HTMLElement>('.v2-quad');
+  if (quad && !reduced) {
+    const sets: string[][] = JSON.parse(quad.dataset.sets || '[]');
+    const imgs = [...quad.querySelectorAll<HTMLImageElement>('img')];
+    let k = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      k = (k + 1) % sets.length;
+      imgs.forEach((img, i) =>
+        setTimeout(() => {
+          img.classList.add('out');
+          setTimeout(() => {
+            const n = new Image();
+            n.onload = () => {
+              img.src = sets[k][i];
+              img.classList.remove('out');
+            };
+            n.src = sets[k][i];
+          }, 400);
+        }, i * 450),
+      );
+    }, 35000);
+  }
+</script>
+
+<style>
+  .v2 {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .v2-in {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .v2-grid {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 90px 90px;
+  }
+  .v2-hero {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 88px 40px 80px;
+    display: flex;
+    gap: 36px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .v2-hero__copy {
+    flex: 1 1 auto;
+    max-width: 820px;
+  }
+  .v2-mono,
+  .v2-kicker {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0;
+  }
+  .v2-kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .v2-dot {
+    width: 10px;
+    height: 10px;
+    background: #3ddc97;
+  }
+  .v2 h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(46px, 6.8vw, 100px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .v2-land {
+    box-shadow: inset 0 -0.14em 0 var(--indigo);
+  }
+  .v2-lede {
+    margin: 30px 0 0;
+    max-width: 620px;
+    font-size: 20px;
+  }
+  .v2-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .v2-btn {
+    background: var(--indigo);
+    color: var(--paper);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 16px 26px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--indigo);
+  }
+  .v2-btn--ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  .v2-grid {
+    position: relative;
+  }
+  .v2-cells {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .v2-cells :global(i) {
+    position: absolute;
+    width: 89px;
+    height: 89px;
+    background: var(--c, #cea4ee);
+    opacity: 0.85;
+    transform: scale(0);
+    transform-origin: var(--o, 0 0);
+    transition: transform 0.8s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .v2-cells :global(i.on) {
+    transform: scale(1);
+  }
+  .v2-hero {
+    position: relative;
+    z-index: 1;
+  }
+  .v2-pix {
+    flex: 0 0 300px;
+  }
+  /* The round logo flows through the palette like the header logo (logo-led, base.css): same 14s loop, started on a different colour. */
+  .v2-lens {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(
+        90deg,
+        #e85e8f,
+        #d2133c,
+        #ce3d10,
+        #d9545a,
+        #4a9bb0,
+        #2c4477,
+        #4e28df,
+        #8f6fe6,
+        #db92db,
+        #e85e8f
+      )
+      0 0 / 720px 100% repeat-x;
+    animation: logo-led 14s linear infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .v2-lens img {
+    width: 46%;
+    height: auto;
+    filter: brightness(0) invert(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v2-lens {
+      animation: none;
+    }
+  }
+  .v2-quad img {
+    transition:
+      opacity 0.4s,
+      transform 0.8s;
+  }
+  .v2-quad img.out {
+    opacity: 0;
+  }
+  .v2-doors-wrap {
+    background: var(--paper-2);
+    padding: 80px 0 88px;
+  }
+  .v2-doors-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 36px;
+  }
+  .v2 h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 40px;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+  .v2-doors {
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+    padding: 24px 0;
+  }
+  .v2-door {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition:
+      flex 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.5s;
+  }
+  .v2-doors:hover .v2-door {
+    flex: 0.8 1 0%;
+  }
+  .v2-doors .v2-door:hover {
+    flex: 1.7 1 0%;
+    transform: translateY(-14px) scale(1.05);
+    z-index: 3;
+    box-shadow: 0 32px 60px rgba(11, 13, 10, 0.35);
+  }
+  .v2-door__img {
+    aspect-ratio: 4/3;
+    overflow: hidden;
+  }
+  .v2-door__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.8s;
+  }
+  .v2-door:hover .v2-door__img img {
+    transform: scale(1.05);
+  }
+  .v2-quad {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--ink);
+  }
+  .v2-door__body {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-grow: 1;
+  }
+  .v2-door__body p {
+    margin: 0;
+  }
+  .v2-door h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 30px;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .v2-door__foot {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid currentColor;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .v2-door__foot a {
+    color: inherit;
+    font-weight: 600;
+  }
+  .v2-door--cv {
+    background: linear-gradient(160deg, var(--ink) 55%, #2b2b26);
+    color: var(--paper);
+  }
+  .v2-door--cv .v2-door__foot {
+    border-color: #45453f;
+  }
+  .v2-door--cv .v2-door__body > p:not(.v2-mono) {
+    color: #dcdcd5;
+  }
+  .v2-door--biz {
+    background: #fff;
+    border: 1px solid var(--ink);
+  }
+  .v2-door--brand {
+    background: linear-gradient(160deg, #3ddc97 50%, #2bb97c);
+  }
+  .v2-watch {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    background: var(--indigo);
+    color: var(--paper);
+    padding: 12px 18px;
+    min-height: 44px;
+    font-weight: 600;
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .v2-watch--light {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .v2-watch--ink {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .v2-more {
+    margin: 28px 0 0;
+    font-size: 15px;
+  }
+  .v2-more a {
+    color: var(--ink);
+  }
+  .v2-how {
+    padding-top: 104px;
+    padding-bottom: 112px;
+  }
+  .v2-how .v2-mono {
+    margin-bottom: 14px;
+  }
+  .v2-how h2 {
+    font-size: 56px;
+    line-height: 0.98;
+    margin-bottom: 52px;
+  }
+  .v2-how ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 3px solid var(--ink);
+  }
+  .v2-how li {
+    padding: 40px 36px 44px;
+    border-right: 1px solid var(--ink);
+  }
+  .v2-how li:first-child {
+    padding-left: 0;
+  }
+  .v2-how li:last-child {
+    border-right: 0;
+  }
+  .v2-how b {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 128px;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .v2-how b {
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-origin: left bottom;
+  }
+  .v2-how li:hover b {
+    transform: translateY(-6px) scale(1.05);
+  }
+  .v2-how .s1 b {
+    color: var(--indigo);
+  }
+  .v2-how .s2 b {
+    color: var(--pink);
+  }
+  .v2-how .s3 b {
+    color: var(--teal);
+  }
+  .v2-how h3 {
+    margin: 22px 0 12px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 32px;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+  .v2-how li p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .v2-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .v2-modal[hidden] {
+    display: none;
+  }
+  .v2-modal__bg {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(11, 13, 10, 0.82);
+  }
+  .v2-modal__box {
+    position: relative;
+    width: min(420px, 100%);
+    background: var(--ink);
+  }
+  .v2-modal__x {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: var(--paper);
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .v2-modal__slot :global(video) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9/16;
+    background: #000;
+  }
+  .v2-modal__slot :global(.v2-soon) {
+    aspect-ratio: 9/16;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #3ddc97, #2bb97c);
+    font-family: var(--font-display);
+    font-size: 26px;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 32px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .v2-door,
+    .v2-door__img img {
+      transition: none;
+    }
+  }
+</style>

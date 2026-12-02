@@ -7,14 +7,17 @@ import { withBase } from '../../config/paths';
 import { fromPrice } from '../../data/pricing';
 import RingOrb from '../RingOrb.astro';
 import BeforeAfter from '../BeforeAfter.astro';
+import SixChanges from '../home/SixChanges.astro';
 import Shape from '../play/Shape.astro';
 import Sticker from '../play/Sticker.astro';
 
 interface Props {
   n: string;
+  /** The home page version: the six changes as big before/after cards (the Ashby windows live on /business-websites). */
+  home?: boolean;
 }
 
-const { n } = Astro.props;
+const { n, home = false } = Astro.props;
 ---
 
 <section class="band agent" aria-labelledby={`agent-title-${n}`}>
@@ -47,9 +50,7 @@ const { n } = Astro.props;
     </div>
 
     <!-- What a rebuild changes, on a sample site (replaced the wireframe drawing, Gurman 2026-11-20). -->
-    <div class="agent__ba">
-      <BeforeAfter />
-    </div>
+    <div class="agent__ba">{home ? <SixChanges /> : <BeforeAfter />}</div>
   </div>
 </section>
 
