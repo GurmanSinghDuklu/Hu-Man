@@ -11,6 +11,7 @@
  */
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { productionUrl } from '../src/config/domain.ts';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const errors = [];
@@ -347,8 +348,9 @@ for (const f of files.filter((x) => isCv(x) && x.endsWith('/index.html'))) {
   const dirName = f.replace(/index\.html$/, '');
   if (!/<html lang="en-GB"/.test(doc)) fail(f, 'html lang is not en-GB');
   if (!/<meta name="robots" content="index,follow">/.test(doc)) fail(f, 'not index,follow');
-  if (!new RegExp(`<link rel="canonical" href="${origin}/${dirName}">`).test(doc))
-    fail(f, `canonical is not ${origin}/${dirName}`);
+  // A fixed file: it always names the live domain, also in the GitHub Pages preview build.
+  if (!new RegExp(`<link rel="canonical" href="${productionUrl}/${dirName}">`).test(doc))
+    fail(f, `canonical is not ${productionUrl}/${dirName}`);
   if (!/<title>[^<]{5,}<\/title>/.test(doc)) fail(f, 'no title');
   if (!/<meta name="description" content="[^"]{70,160}">/.test(doc))
     fail(f, 'description is not 70-160 chars');
