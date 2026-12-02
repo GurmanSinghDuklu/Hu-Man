@@ -1,0 +1,187 @@
+---
+/**
+ * The six standard changes, before and after, big and plain (home, under "Agentic AI-ready, as
+ * standard"). The Ashby Electrical windows that used to sit here now live on /business-websites.
+ */
+const changes = [
+  {
+    title: 'A secure address',
+    before: 'The browser warns visitors the site is “Not secure”.',
+    after: 'A secure https address, with security headers set.',
+    tone: 'indigo',
+  },
+  {
+    title: 'Built for phones',
+    before: 'A desktop page you have to pinch and zoom on a phone.',
+    after: 'Laid out for phones first, then scaled up for bigger screens.',
+    tone: 'pink',
+  },
+  {
+    title: 'A clear next step',
+    before: '“Please call for prices”, and a phone number at the bottom.',
+    after: 'One button to ask for a quote, and a short enquiry form.',
+    tone: 'teal',
+  },
+  {
+    title: 'Services and prices in plain view',
+    before: '“A wide range of services at competitive prices.”',
+    after: 'Each service named, with its starting price.',
+    tone: 'orchid',
+  },
+  {
+    title: 'Quick to load',
+    before: 'An oversized photo that holds up the rest of the page.',
+    after: 'Images compressed and sized for the screen, with very little code.',
+    tone: 'navy',
+  },
+  {
+    title: 'Readable by AI agents',
+    before: 'The business name lives inside a banner image, with nothing structured.',
+    after: 'Structured data names the business, services, prices, hours and area.',
+    tone: 'crimson',
+  },
+];
+---
+
+<ol class="six">
+  {changes.map((c, i) => (
+    <li
+      class={`six__item six__item--${c.tone}`}
+      data-reveal
+      style={`--reveal-delay:${(i % 2) * 0.06}s`}
+    >
+      <div class="six__head">
+        <span class="six__n" aria-hidden="true">
+          {i + 1}
+        </span>
+        <h3 class="six__title">{c.title}</h3>
+      </div>
+      <p class="six__before">
+        <span class="six__tag">Before</span>
+        {c.before}
+      </p>
+      <p class="six__after">
+        <span class="six__tag">After</span>
+        {c.after}
+      </p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .six {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .six__item {
+    --c: var(--indigo);
+    display: grid;
+    border: 2px solid var(--ink);
+    background: #fff;
+    overflow: hidden;
+    transition:
+      transform 0.3s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
+  }
+
+  .six__item:hover {
+    transform: translateY(-4px);
+    box-shadow: 8px 8px 0 var(--c);
+  }
+
+  .six__item--indigo {
+    --c: var(--indigo);
+  }
+  .six__item--pink {
+    --c: var(--pink);
+  }
+  .six__item--teal {
+    --c: var(--teal);
+  }
+  .six__item--orchid {
+    --c: var(--orchid);
+  }
+  .six__item--navy {
+    --c: var(--navy);
+  }
+  .six__item--crimson {
+    --c: var(--crimson);
+  }
+
+  .six__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .six__n {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--c);
+    color: var(--ink);
+    font: 800 1.35rem / 1 var(--font-display);
+  }
+
+  .six__item--navy .six__n,
+  .six__item--crimson .six__n,
+  .six__item--indigo .six__n {
+    color: #fff;
+  }
+
+  .six__title {
+    margin: 0;
+    font: 800 clamp(1.25rem, 2vw, 1.7rem) / 1.05 var(--font-display);
+    text-transform: uppercase;
+  }
+
+  .six__before,
+  .six__after {
+    margin: 0;
+    padding: 1.1rem 1.4rem 1.25rem;
+    font-size: clamp(1rem, 1.25vw, 1.2rem);
+    line-height: 1.45;
+  }
+
+  .six__before {
+    background: var(--paper-2);
+    color: var(--muted);
+  }
+
+  .six__after {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .six__tag {
+    display: block;
+    margin-bottom: 0.4rem;
+    font: 600 0.75rem / 1 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .six__before .six__tag {
+    color: var(--crimson);
+  }
+
+  .six__after .six__tag {
+    color: var(--teal);
+  }
+
+  @media (min-width: 48rem) {
+    .six {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+</style>

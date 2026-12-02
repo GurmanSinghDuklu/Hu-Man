@@ -7,6 +7,12 @@
  * window is a sample page that plays itself while on screen (scripts/before-after.ts).
  * Draft copy, awaiting Gurman's sign-off. Every change listed is standard on every tier.
  */
+interface Props {
+  /** 'windows' = just the before and after windows (no numbered list, no markers). */
+  part?: 'all' | 'windows';
+}
+const { part = 'all' } = Astro.props;
+
 interface Change {
   title: string;
   before: string;
@@ -63,7 +69,7 @@ const beforeMarks: Record<number, [number | string, number | string]> = {
 };
 ---
 
-<div class="ba">
+<div class:list={['ba', part === 'windows' && 'ba--solo']}>
   <div class="ba__stage">
     <!-- Before: a typical dated small-business site (docs/03's before mock). -->
     <div class="ba__col ba__col--before" data-reveal>
@@ -117,7 +123,7 @@ const beforeMarks: Record<number, [number | string, number | string]> = {
       </div>
       <p class="ba__caption">
         <span class="ba__concept">Concept</span>A sample electrician's site, before and after a
-        rebuild. Pick a change below to see it in both.
+        rebuild.{part !== 'windows' && ' Pick a change below to see it in both.'}
       </p>
     </div>
 
@@ -541,22 +547,24 @@ const beforeMarks: Record<number, [number | string, number | string]> = {
     </div>
   </div>
 
-  <ol class="ba__changes" data-pick>
-    {changes.map((c, i) => (
-      <li data-mark={i + 1} data-reveal style={`--reveal-delay:${(i % 3) * 0.06}s`}>
-        <span class="ba__num" aria-hidden="true">
-          {i + 1}
-        </span>
-        <h3 class="ba__title">{c.title}</h3>
-        <p class="ba__line">
-          <span class="ba__when">Before</span> {c.before}
-        </p>
-        <p class="ba__line">
-          <span class="ba__when ba__when--after">After</span> {c.after}
-        </p>
-      </li>
-    ))}
-  </ol>
+  {part !== 'windows' && (
+    <ol class="ba__changes" data-pick>
+      {changes.map((c, i) => (
+        <li data-mark={i + 1} data-reveal style={`--reveal-delay:${(i % 3) * 0.06}s`}>
+          <span class="ba__num" aria-hidden="true">
+            {i + 1}
+          </span>
+          <h3 class="ba__title">{c.title}</h3>
+          <p class="ba__line">
+            <span class="ba__when">Before</span> {c.before}
+          </p>
+          <p class="ba__line">
+            <span class="ba__when ba__when--after">After</span> {c.after}
+          </p>
+        </li>
+      ))}
+    </ol>
+  )}
 </div>
 
 <script>
@@ -1920,6 +1928,10 @@ const beforeMarks: Record<number, [number | string, number | string]> = {
     gap: 0.5rem 0.75rem;
     color: var(--muted);
     font-size: 0.95rem;
+  }
+
+  .ba--solo .ba__mark {
+    display: none !important;
   }
 
   .ba__concept {
