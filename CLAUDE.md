@@ -1037,3 +1037,17 @@ signed in) → details (the request form or, for brand, the brand brief) → con
   `DELETE /api/account/request?p=` (`deleteRequest` in requests.js) removes its answers, files, preview and
   order; own requests only, refused (409) once a deposit or payment is recorded or it's live. A sent one
   emails the studio "[Portfolio request deleted]". The account stays open.
+
+## Legal and security pass (2026-12-02, branch `sales-flow`, drafts awaiting a solicitor)
+- Terms: ordering online is a request (contract only when we accept in writing), 18+ to order, how to
+  cancel with the model cancellation form (Consumer Contracts Regulations 2013) and 14-day refunds
+  (`#cancelling`), complaints and ADR (ADR Regulations 2015). The checkout links them above Continue.
+- Privacy: every UK GDPR right listed, complaints acknowledged within 30 days (Data (Use and Access) Act
+  2025), transfers outside the UK (Resend, Stripe), accounts 18+. Cookies: `__Host-hm_oauth` (10 min,
+  Google/Microsoft sign-in) is now listed on /cookies/ and in the cookie panel.
+- API JSON replies carry `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
+- **No ® on anything that isn't a real registered mark** (Trade Marks Act 1994 s.95): Leah's decorative
+  ® and Nadia's name ® became °; PRINCE2® stays. ™ is allowed.
+- Still open (need Gurman): a business geographic address (E-Commerce Regs 2002, CCR 2013, Business
+  Names Act 1985), sole-trader registration (privacy says not yet, but the site takes orders), ICO data
+  protection fee, phone number on the legal pages, Sofia's walkthrough showing real stores.

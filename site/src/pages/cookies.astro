@@ -11,19 +11,20 @@ import { withBase } from '../config/paths';
 // sessionStorage or document.cookie anywhere in src/ (motion-check fails if a page stores any).
 // 2026-11-23: the client area (worker/accounts/) sets one login cookie, __Host-hm_session, only
 // from /api/auth/* (setup and login); worker tests check no other route sets a cookie.
+// 2026-12-02: __Host-hm_oauth (oauth.js, 10 minutes, Google/Microsoft sign-in only) added here.
 ---
 
 <BaseLayout page="cookies">
   <SiteHeader slot="header" />
 
-  <LegalDoc title="Cookie policy" updated="23 November 2026">
+  <LegalDoc title="Cookie policy" updated="2 December 2026">
     <h2>The short version</h2>
     <p>
       The public pages of this website set no cookies. It runs no analytics, advertising or
       tracking, and stores nothing in your browser. That is why there is no cookie banner asking you
-      to accept anything. The one cookie we ever set is for people who log in to their account: it
-      keeps them logged in. The fingerprint button at the bottom right of every page shows this
-      summary at any time.
+      to accept anything. The only cookies we ever set are for people who log in to their account:
+      one keeps them logged in, and a short-lived one protects signing in with Google or Microsoft.
+      The fingerprint button at the bottom right of every page shows this summary at any time.
     </p>
 
     <h2>What cookies are</h2>
@@ -50,6 +51,13 @@ import { withBase } from '../config/paths';
       read by scripts on the page, and lasts 30 days or until you log out, whichever comes first. It
       is strictly necessary for a service you asked for, so under PECR it doesn't need consent. If
       you never log in, it is never set.
+    </p>
+    <p>
+      If you choose "Continue with Google" or "Continue with Microsoft", we set one more cookie,
+      <code>__Host-hm_oauth</code>, while you sign in with them. It holds random codes that check
+      the reply really comes from the sign-in you started (this stops someone else's sign-in being
+      slipped into yours). It lasts at most 10 minutes and is deleted as soon as you're signed in.
+      It is strictly necessary for the sign-in you asked for, so it doesn't need consent either.
     </p>
     <p>
       If you pay by card from your account, you go to Stripe's own payment page (on stripe.com).

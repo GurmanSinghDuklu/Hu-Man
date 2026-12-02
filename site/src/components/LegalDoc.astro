@@ -73,6 +73,18 @@ const who = `This website is run by ${site.founder}, trading as ${site.fullName}
     margin-bottom: 0.4rem;
   }
 
+  /* The model cancellation form on /terms/: set apart so it reads as something to copy. */
+  .legal :global(.legal-form) {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 2px solid var(--ink);
+    background: var(--paper-2, #fff);
+  }
+
+  .legal :global(.legal-form p) {
+    margin-bottom: 0.5rem;
+  }
+
   .legal :global(a) {
     color: var(--forest-600);
   }

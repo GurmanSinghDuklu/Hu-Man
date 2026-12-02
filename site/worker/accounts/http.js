@@ -18,6 +18,8 @@ export function json(data, status = 200, headers = {}) {
       'Cache-Control': 'no-store',
       'X-Robots-Tag': 'noindex',
       'X-Content-Type-Options': 'nosniff',
+      // JSON is never a page: nothing in it may load or run, and nothing may frame it.
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
       ...headers,
     },
   });
