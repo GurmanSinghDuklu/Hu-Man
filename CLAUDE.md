@@ -1166,6 +1166,9 @@ on Sofia at 20 Mbit/s with the GPU: picture more than 3 frames off 7-13 times pe
   what was built, no outcomes. Essence's full-page capture is cropped above "What our clients say"
   (`src/assets/work/essence-scroll-top.jpg`): never use `essence-scroll.jpg`. About's work cards link to them.
   `/work/` itself still redirects to /about/#work.
+- Markdown copies (`*/index.html.md`) send `Link: <page>; rel="canonical"` (`public/_headers`, one rule per path depth;
+  seo-check fails if a rule is missing or a page goes three folders deep). Fixes Search Console "Duplicate without
+  user-selected canonical".
 - `PageInfo.parent` adds a middle breadcrumb step (schema); og cards use the parent's label in the lens tag.
 - Adding a guide or case study: data entry, `pages.ts` key, `llms.ts` pageKeys, `run_worker_first`, a
   slashless line in `_redirects`, `scripts/axe.mjs` PAGES, and `npm run og-images` (commit only the new card).
