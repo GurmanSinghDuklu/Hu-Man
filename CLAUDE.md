@@ -1143,3 +1143,5 @@ signed in) → details (the request form or, for brand, the brand brief) → con
 - Sofia's walkthrough (2026-12-03): its scenes are AI-generated (studio's confirmation), so the pinned
   footer note and the /portfolio tile caption and alt say so. They still show real shop names; the solicitor
   should see them. Her sample LinkedIn link (a real linkedin.com address) was removed.
+- **Data processing agreement template**: `docs/legal/data-processing-agreement.md` (draft 2026-12-03, for the
+  solicitor; terms section 9 promises one). Schedule 2's security list must be true before a client signs.
