@@ -219,6 +219,12 @@
   visibility: hidden;
 }
 
+/* The walkthrough CV pins its footnote (sample / AI-generated label) to the foot of the screen; the
+   engine sets --wt-note-h to the room it takes, so the card sits just above it. */
+.hms-cv .hms-mid {
+  bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + var(--wt-note-h, 0px));
+}
+
 /* The walkthrough CV's own footnote is fixed at the foot of the screen: keep it clear of the panel. */
 .hms-cv .hms-end {
   padding-bottom: 6.5rem;
@@ -245,7 +251,7 @@
 
   .hms-cv .hms-top,
   .hms-cv.hms-low .hms-top {
-    bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 64px);
+    bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + var(--wt-note-h, 64px));
   }
 
   .hms-mid {

@@ -666,11 +666,20 @@ async function main() {
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash) goto(hash === hubHold ? 'hub' : hash, { immediate: true });
 
+  // The pinned footnote (the sample / AI-generated label): tell the page how much room it takes at
+  // the foot of the screen, so the "Select this portfolio" card and button sit above it.
+  const note = document.querySelector('.wt-note');
+  const noteRoom = () => {
+    if (note) html.style.setProperty('--wt-note-h', `${Math.ceil(note.getBoundingClientRect().height) + 18}px`);
+  };
+  noteRoom();
+
   let lastW = innerWidth;
   let lastH = innerHeight;
   let resizeTimer = 0;
   addEventListener('resize', () => {
     sizeCanvas();
+    noteRoom();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       const newVariant = mq.matches ? 'mobile' : 'desktop';
