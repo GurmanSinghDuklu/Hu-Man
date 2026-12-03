@@ -1139,4 +1139,7 @@ signed in) → details (the request form or, for brand, the brand brief) → con
 - Still open (need Gurman): a business geographic address (E-Commerce Regs 2002, CCR 2013, Business
   Names Act 1985; never a home address: the one offered on 2026-12-03 was one, so use a
   registered-address service), sole-trader registration (privacy says not yet, but the site takes orders), ICO data
-  protection fee, Sofia's walkthrough showing real stores.
+  protection fee.
+- Sofia's walkthrough (2026-12-03): its scenes are AI-generated (studio's confirmation), so the pinned
+  footer note and the /portfolio tile caption and alt say so. They still show real shop names; the solicitor
+  should see them. Her sample LinkedIn link (a real linkedin.com address) was removed.

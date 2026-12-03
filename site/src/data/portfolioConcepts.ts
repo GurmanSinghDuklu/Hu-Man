@@ -92,8 +92,8 @@ export const portfolioConcepts: PortfolioConcept[] = [
     field: 'Retail',
     kind: 'Walkthrough CV · Retail',
     shows:
-      'Walk through a luxury mall and into four flagship beauty stores as you scroll: her career, one door at a time.',
-    alt: 'The Sofia Marchetti walkthrough CV: a luxury mall atrium with four storefronts to choose from.',
+      'Walk through a luxury mall and into four flagship beauty stores as you scroll: her career, one door at a time. All scenes are AI-generated.',
+    alt: 'The Sofia Marchetti walkthrough CV: an AI-generated luxury mall atrium with four storefronts to choose from.',
     domain: 'sofia-marchetti.example',
     device: 'desktop',
     href: '/cv/sofia-marchetti/',
