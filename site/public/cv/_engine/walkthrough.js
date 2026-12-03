@@ -18,9 +18,15 @@ const root = document.getElementById('wt');
 const html = document.documentElement;
 
 const MOBILE_QUERY = '(max-width: 820px)';
-const MAX_INFLIGHT = 6;
-const AHEAD = 90; // frames to keep loaded ahead of the scroll position
-const BEHIND = 24;
+const MAX_INFLIGHT = 8;
+const AHEAD = 120; // frames to load ahead of the scroll position, in the direction of travel
+const BEHIND = 36;
+const KEEP = 260; // decoded frames further than this from the scroll position are released
+// Coarse to fine: every 8th frame of the window first, then every 4th, 2nd, then the rest, so a
+// quick scroll always has a frame on each side to blend between instead of jumping.
+const STRIDES = [8, 4, 2, 1];
+const GATE_STRIDE = 4; // the first clip is shown once every 4th frame of it is in
+const BLEND_REACH = 12; // how far (frames) to look for loaded neighbours to blend between
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ARROW_SVG =
   '<svg viewBox="0 0 24 44" width="24" height="44" aria-hidden="true" focusable="false"><path d="M12 2v36M3 29l9 10 9-10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -172,10 +178,14 @@ async function main() {
   /* ---------- frame loading ---------- */
   let inflight = 0;
   let center = 0; // global frame the loader works around
+  let dir = 1; // scroll direction, so loading runs ahead of the reader
   let priority = null; // overrides `center` while a programmatic jump is under way
   const firstClip = clips[0];
-  let firstDone = 0;
+  const onStride = (clip, f, stride) => f % stride === 0 || f === clip.frames - 1;
+  const gateTotal = [...Array(firstClip.frames).keys()].filter((f) => onStride(firstClip, f, GATE_STRIDE)).length;
+  let gateDone = 0;
   let onFirstProgress = () => {};
+  const gateOpen = () => gateDone >= gateTotal;
 
   function flatLookup(i) {
     for (let k = clips.length - 1; k >= 0; k--) if (i >= clips[k].offset) return [clips[k], i - clips[k].offset];
@@ -188,49 +198,84 @@ async function main() {
     inflight++;
     const img = new Image();
     img.decoding = 'async';
+    let settled = false;
     const done = (ok) => {
+      if (settled) return;
+      settled = true;
       clip.state[f] = ok ? 2 : 3;
       inflight--;
-      if (clip === firstClip) {
-        firstDone++;
-        onFirstProgress(firstDone / clip.frames);
+      if (clip === firstClip && onStride(clip, f, GATE_STRIDE)) {
+        gateDone++;
+        onFirstProgress(Math.min(1, gateDone / gateTotal));
       }
       if (ok) dirty = true;
       pump();
     };
-    img.onload = () => done(true);
+    // Decode before the frame counts as ready, so drawing it never stalls the scroll.
+    img.onload = () =>
+      (img.decode ? img.decode() : Promise.resolve()).then(
+        () => done(true),
+        () => done(true),
+      );
     img.onerror = () => done(false);
     clip.imgs[f] = img;
     img.src = frameUrl(clip, f);
   }
 
-  const idle = (i) => {
+  const stateOf = (i) => {
     const [clip, f] = flatLookup(i);
-    return clip.state[f] === 0;
+    return [clip, f, clip.state[f]];
   };
 
+  /** The next frame to fetch: coarse frames near the reader first, in the direction of travel. */
   function nextToLoad() {
-    if (firstDone < firstClip.frames) {
-      for (let f = 0; f < firstClip.frames; f++) if (firstClip.state[f] === 0) return f;
+    if (!gateOpen()) {
+      for (const stride of [GATE_STRIDE, 1]) {
+        for (let f = 0; f < firstClip.frames; f++)
+          if (firstClip.state[f] === 0 && onStride(firstClip, f, stride)) return f;
+      }
     }
     const c = Math.round(priority ?? center);
-    for (let d = 0; d <= AHEAD; d++) {
-      if (c + d < total && idle(c + d)) return c + d;
-      if (d <= BEHIND && d > 0 && c - d >= 0 && idle(c - d)) return c - d;
+    const ahead = priority !== null ? 48 : AHEAD;
+    const behind = priority !== null ? 12 : BEHIND;
+    for (const stride of STRIDES) {
+      for (let d = 0; d <= ahead; d++) {
+        for (const i of d <= behind && d > 0 ? [c + dir * d, c - dir * d] : [c + dir * d]) {
+          if (i < 0 || i >= total) continue;
+          const [clip, f, st] = stateOf(i);
+          if (st === 0 && onStride(clip, f, stride)) return i;
+        }
+      }
     }
-    for (let i = 0; i < total; i++) if (idle(i)) return i;
+    // Nothing left near the reader: a rough pass over the whole walk, so jumps land on something.
+    for (let i = 0; i < total; i++) {
+      const [clip, f, st] = stateOf(i);
+      if (st === 0 && onStride(clip, f, 8)) return i;
+    }
     return -1;
   }
 
   function pump() {
-    while (inflight < MAX_INFLIGHT_NOW()) {
+    while (inflight < MAX_INFLIGHT) {
       const i = nextToLoad();
       if (i < 0) break;
       load(i);
     }
   }
-  // Fewer parallel requests once the first clip is in, so scrolling stays smooth.
-  const MAX_INFLIGHT_NOW = () => (firstDone < firstClip.frames ? MAX_INFLIGHT : 4);
+
+  /** Lets go of decoded frames far from the reader (the browser cache keeps the files). */
+  function release() {
+    const c = Math.round(priority ?? center);
+    for (const clip of clips) {
+      for (let f = 0; f < clip.frames; f++) {
+        if (clip.state[f] !== 2 || onStride(clip, f, 8)) continue;
+        if (Math.abs(clip.offset + f - c) > KEEP) {
+          clip.imgs[f] = undefined;
+          clip.state[f] = 0;
+        }
+      }
+    }
+  }
 
   function bestFrame(g) {
     const [clip, f] = flatLookup(Math.round(g));
@@ -260,6 +305,7 @@ async function main() {
     ctx.imageSmoothingQuality = 'high';
     dirty = true;
     lastRectKey = '';
+    lastKey = '';
   }
 
   /** The cover-fit rectangle (CSS px) of a frame with this aspect ratio. Hotspots use it too. */
@@ -301,18 +347,51 @@ async function main() {
     }
   }
 
+  let lastKey = '';
+  let drewOnce = false;
+
   function render() {
     if (!dirty) return;
     dirty = false;
     const g = clamp(state.g, 0, total - 1);
+    if (g !== center) dir = g > center ? 1 : -1;
     center = g;
     const [clip, f] = flatLookup(Math.floor(g));
-    const frac = g - Math.floor(g);
-    const base = clip.state[f] === 2 ? clip.imgs[f] : bestFrame(g);
-    if (!base) return;
-    drawImg(base, 1);
-    // Blend into the next frame between the 12 fps stills, so slow scrolling stays smooth.
-    if (frac > 0.04 && f + 1 < clip.frames && clip.state[f + 1] === 2) drawImg(clip.imgs[f + 1], frac);
+    const pos = g - clip.offset; // position inside this clip, in frames
+    // The nearest loaded frames at or below and above the position, within reach.
+    let a = -1;
+    let b = -1;
+    for (let k = 0; k <= BLEND_REACH; k++) {
+      if (a < 0 && f - k >= 0 && clip.state[f - k] === 2) a = f - k;
+      if (b < 0 && f + 1 + k < clip.frames && clip.state[f + 1 + k] === 2) b = f + 1 + k;
+      if (a >= 0 && b >= 0) break;
+    }
+    if (a >= 0 && pos <= a) b = -1; // exactly on a loaded frame
+    let key;
+    if (a >= 0 && b >= 0) {
+      // Cross-fade between the two by how far the scroll has gone from one to the other.
+      const t = clamp((pos - a) / (b - a), 0, 1);
+      key = `${clip.id}:${a}:${b}:${t.toFixed(3)}`;
+      if (key !== lastKey) {
+        drawImg(clip.imgs[a], 1);
+        if (t > 0.02) drawImg(clip.imgs[b], t);
+      }
+    } else if (a >= 0 || b >= 0) {
+      const only = a >= 0 ? a : b;
+      key = `${clip.id}:${only}`;
+      if (key !== lastKey) drawImg(clip.imgs[only], 1);
+    } else if (!drewOnce) {
+      // Nothing near yet (first paint only): any frame of the clip beats an empty canvas.
+      const img = bestFrame(g);
+      if (!img) return;
+      key = 'best';
+      drawImg(img, 1);
+    } else {
+      // Keep the last picture rather than jump to a far frame; it moves on as soon as frames land.
+      return;
+    }
+    drewOnce = true;
+    lastKey = key;
     ctx.globalAlpha = 1;
     placeHotspots();
   }
@@ -482,7 +561,10 @@ async function main() {
   gsap.ticker.add(() => {
     render();
   });
-  setInterval(pump, 400);
+  setInterval(() => {
+    release();
+    pump();
+  }, 400);
 
   const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
   let veilTimer = 0;
@@ -497,14 +579,36 @@ async function main() {
     const target = scenes.find((s) => s.start <= unit && unit < s.end);
     if (target?.type === 'clip') priority = target.g0;
     clearTimeout(veilTimer);
-    if (far && !immediate) veil.classList.add('on');
     const finish = () => {
       priority = null;
-      veil.classList.remove('on');
+      veil.classList.remove('on', 'cut');
     };
+    const jump = () => (lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y));
     if (immediate) {
-      lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y);
+      jump();
       finish();
+      return;
+    }
+    if (far) {
+      // A long way: fade to black, cut, and fade back once the picture there is ready, instead of
+      // fast-forwarding through hundreds of frames.
+      veil.classList.add('cut');
+      veilTimer = setTimeout(() => {
+        jump();
+        ScrollTrigger.update();
+        priority = state.g;
+        pump();
+        const started = performance.now();
+        const wait = () => {
+          const [clip, f] = flatLookup(Math.floor(clamp(state.g, 0, total - 1)));
+          const ready = clip.state[f] === 2 || clip.state[Math.min(f + 1, clip.frames - 1)] === 2;
+          if (ready || performance.now() - started > 1500) {
+            dirty = true;
+            requestAnimationFrame(() => requestAnimationFrame(finish));
+          } else veilTimer = setTimeout(wait, 50);
+        };
+        wait();
+      }, 380);
       return;
     }
     const duration = clamp(0.7 + 0.45 * Math.sqrt(dist / innerHeight), 0.8, 3.4);
@@ -544,7 +648,7 @@ async function main() {
   await new Promise((resolve) => {
     const t = setTimeout(resolve, 15000);
     const check = () => {
-      if (firstDone >= firstClip.frames) {
+      if (gateOpen()) {
         clearTimeout(t);
         resolve();
       } else setTimeout(check, 120);
@@ -580,7 +684,7 @@ async function main() {
           c.imgs.fill(undefined);
           c.state.fill(0);
         }
-        firstDone = firstClip.frames; // no loader the second time round
+        gateDone = gateTotal; // no loader the second time round
       }
       build();
       ScrollTrigger.refresh();

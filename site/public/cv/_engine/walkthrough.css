@@ -643,6 +643,11 @@ html.wt-active .wt-outro .wt-cta {
 .wt-veil.on {
   opacity: 0.55;
 }
+/* Long jumps (a shop from the directory, "Go back to the mall"): a short cut through black. */
+.wt-veil.cut {
+  opacity: 1;
+  transition-duration: 0.35s;
+}
 .wt-loader {
   position: fixed;
   inset: 0;

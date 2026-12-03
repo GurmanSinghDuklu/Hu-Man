@@ -1147,3 +1147,12 @@ signed in) → details (the request form or, for brand, the brand brief) → con
   /studio/api yet; the page falls back to a .json download). Describe CF_Authorization again only once it is live.
 - **Data processing agreement template**: `docs/legal/data-processing-agreement.md` (draft 2026-12-03, for the
   solicitor; terms section 9 promises one). Schedule 2's security list must be true before a client signs.
+
+## Walkthrough engine: smooth frames (2026-12-03, branch `sales-flow`)
+`public/cv/_engine/walkthrough.js` loads frames coarse to fine (every 8th, 4th, 2nd, then all) ahead
+of the scroll direction, decodes each before use, releases decoded frames over 260 away, and blends
+between the nearest loaded frames instead of snapping to one (keeps the last picture if none is near).
+Long jumps (over 1.4 windows) cut through black (`.wt-veil.cut`) instead of fast-forwarding. Measured
+on Sofia at 20 Mbit/s with the GPU: picture more than 3 frames off 7-13 times per full scroll (was
+470-509), ready 2.6 s (was 4.2). Headless Chromium draws in software unless launched with
+`--use-angle=metal --enable-gpu --ignore-gpu-blocklist`; measure with that or frame times look ~2x worse.
