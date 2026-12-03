@@ -3,15 +3,18 @@
 Gurman Singh Duklu's web, AI and local-search studio (public line: "Gurman Duklu and team") (Leeds, UK; Bradford before 2026-10-19). Working brand since 2026-09-23: **Hu/man** (wordmark "HU/MAN"), replacing "Duklu Digital". Still a working name: keep it in `src/config/site.ts` (`name`, `wordmark`, `descriptor`) so it is easy to change.
 
 ## Current goal
+
 Build the studio's own marketing website: high-end, fast, local-SEO-ready, with concept before/after renders, services, pricing, credentials, FAQ and a free-audit contact path. Build it in the phases in `docs/08-roadmap.md`. Do not deploy, buy domains or publish anything without asking first.
 
 ## Who you are working with
+
 - Gurman, 18, Bradford. Finished a T Level in Digital Production, Design and Development (Calderdale College). Placement at Lloyds Banking Group. Strong in JavaScript, TypeScript, React, Python and Java; comfortable with Git, Docker, REST APIs and Azure DevOps.
 - Wants this as his full-time income, not a side job. Wants to grow aggressively but honestly.
 - Has no employer, apprenticeship or benefits conflicts. Sole-trader registration is parked until nearer launch (see `docs/05-compliance-and-claims.md`).
 - Explain things plainly and show your plan before big changes.
 
 ## Hard rules (never break)
+
 1. No invented proof. No fake testimonials, ratings, review counts, client logos, awards, statistics or "as seen in". Concept work is labelled just "Concept" wherever it appears (Gurman, 2 Nov 2026: no "fictional person", "fictional business" or "concept design" on the site or in ads). Fictional domains use `.example`. The word "concept" is only that tag (2026-11-23, Mandeep): everywhere else the site says "design" ("Choose this design", "See all 22 designs") or "example" (image descriptions).
 2. Credentials appear exactly as listed under "Verified credentials" in `docs/01-business-context.md`. Essence Hair Treatment was built unpaid for his aunt's business: never call it a paid client, and do not mention family on the public site (client request, Nov 2026). Claude Certified Architect is in progress: show it only as "in progress" until he confirms a pass. The Arm contribution is a submitted pull request unless he says it was merged.
 3. No guarantees: not rankings, not Google AI Overviews or ChatGPT recommendations, not sales. State what is done and what is measured.
@@ -20,6 +23,7 @@ Build the studio's own marketing website: high-end, fast, local-SEO-ready, with 
 6. Prices come only from `docs/02-offer-and-pricing.md`. Do not invent, round or add prices.
 
 ## Stack (decided)
+
 - Astro + TypeScript, static output.
 - Plain CSS with design tokens (custom properties), from the Hu/man brand system in `docs/brand/` (since 2026-10-13). Ink `#0B0D0A` page, Signal green `#39FF14` in every layout; Pulse `#DF00FF` (offers), Flare `#FF5F1F` (dates), Volt `#E7FF00` (sparks) one block each at most; Scan `#14DCB2` data only; Paper `#F2F2EC` for the `.light` bands (concept work, FAQ). Square corners, no shadows or glows, no gradients except the logo's own. No theme toggle. Legacy token names (`--neon`, `--acid`, `--graphite-*`, `--color-*`) are aliases in `tokens.css`.
 - Self-hosted fonts from the brand pack in `src/fonts/` (Montserrat 700/800 display capitals, Archivo 400/700 text, IBM Plex Mono 500 labels). Concept renders keep `@fontsource` Plus Jakarta Sans and Newsreader via `--font-render`/`--font-serif`, swapped in only after page load (`.render-fonts`). No Google Fonts requests.
@@ -44,6 +48,7 @@ Build the studio's own marketing website: high-end, fast, local-SEO-ready, with 
   - Never put files in `dist/`: every build deletes it. Reference images go in `reference/`.
 
 ## Phase 1 status (done)
+
 Static home page built: header/nav (with mobile `<details>` menu), hero with a labelled
 before/after placeholder (slider itself is Phase 2), services, chat demo placeholder (Phase 2),
 concept work gallery placeholders + real real-projects list, how-it-works, pricing comparison
@@ -56,6 +61,7 @@ lifetime" insight from the throwaway test server with no cache headers; not a re
 axe: 0 violations on both themes.
 
 ## Phase 2 status (done)
+
 Concept renderer built: `MockSite.astro` renders a before or after mock from `src/data/sectors.ts`
 (all 6 sectors: barber, electrician, dental, physio, takeaway, salon — sample content for
 fictional businesses, `.example` domains only). `CompareSlider.astro` + `src/scripts/compare-
@@ -66,17 +72,18 @@ verbatim from docs/03, ~700ms typing indicator, `aria-live="polite"`). `ConceptW
 renders all 6 sectors as real `MockSite` "after" tiles instead of placeholders.
 
 Two real bugs found and fixed during this phase, worth knowing about if you touch this code:
+
 1. **CSS container query units and font-size**: an element cannot use its own `cqw`/`cqh` etc.
    for `font-size` if it is the element that establishes `container-type` — spec disallows it
    (circular dependency risk), and browsers silently fall back to the inherited size instead of
    erroring. `MockSite.astro` therefore splits into an outer `.mock-frame` (establishes the
    container) and an inner `.mock` (uses `font-size: 1.25cqw`). This bug only showed up in the
    narrow concept-gallery tiles, not the full-width slider, so test cqw-scaled components at
-   their *smallest* rendered width, not just their largest.
+   their _smallest_ rendered width, not just their largest.
 2. **The native `hidden` attribute loses to any class rule that sets `display`** on the same
    element (specificity). `ChatDemo.astro`'s typing indicator had `display: flex` on its class,
    which silently defeated `hidden`. Fixed with an explicit `.chat-demo__typing[hidden] { display:
-   none; }` override. Anywhere `el.hidden = true/false` is toggled from script, check for this.
+none; }` override. Anywhere `el.hidden = true/false` is toggled from script, check for this.
 
 Lighthouse 98/100/100/100 (accessibility briefly dropped to 97 from a contrast issue in the
 booking-card price text on two sector palettes — accent-on-opacity dropped below AA on
@@ -86,6 +93,7 @@ inlines these small islands directly into the HTML rather than emitting separate
 static build this size).
 
 ## Phase 3 status (done)
+
 SEO/meta layer: `Seo.astro` (canonical, Open Graph, Twitter card, JSON-LD ProfessionalService)
 included via `BaseLayout.astro`. JSON-LD is emitted once, homepage-only (`structuredData` prop on
 BaseLayout) — repeating identical business schema on every page is redundant. Canonical link is
@@ -116,6 +124,7 @@ Schema.org's ProfessionalService requirements. `/seo-audit` passes on every buil
 the audit output in this phase's report for the couple of domain-dependent items still open.
 
 ## Phase 4 status (done)
+
 Full QA pass, no new features. Fixed a non-deterministic Prettier formatting bug in
 `MockSite.astro`: a wrapped two-line CSS comment kept growing its indentation on every
 `--write` run (never converged). Rewrote it as a single physical line — stable now. If Prettier
@@ -140,6 +149,7 @@ This is the end of the planned build phases (0–4) from `docs/08-roadmap.md`. P
 domain, Search Console, first real content) needs decisions from Gurman and is not started.
 
 ## Redesign status (done)
+
 Re-skinned the site to the palette in `docs/superpowers/specs/2026-09-22-light-redesign-
 design.md`: warm off-white/terracotta/sage replacing the original chalk/klein/highlighter tokens,
 kept light-first (dark stays the toggle option, not the default — Gurman's choice after
@@ -163,11 +173,13 @@ practices/seo), matching the Phase 4 baseline exactly. axe: 0 violations across 
 both themes (6 combinations).
 
 ## Hu/man redesign status (done, branch `hu-man-rebrand`)
+
 Full visual rebuild to match the LUME Agency Dribbble shot and Ronas IT's mock-up grid (spec:
 `docs/superpowers/specs/2026-09-23-hu-man-rebrand.md`). The before/after slider, `MockSite`,
 `sectors.ts` and the theme toggle were removed. Concept work is now ten HTML/CSS/SVG renders in
 `src/components/renders/` built on device frames in `src/components/devices/` (phone, laptop,
 browser, tablet). Things worth knowing:
+
 1. **Render styles are `<style is:global>` with a unique class prefix per render** (`bb-`, `sa-`,
    `td-`…). Astro's scoped styles do not reach a `class` passed into a child component, so scoped
    position rules on `<Phone class="x">` silently never applied (phones rendered at zero width).
@@ -180,45 +192,46 @@ browser, tablet). Things worth knowing:
 5. **CSS is inlined** (`build.inlineStylesheets: 'always'`) and the Inter latin woff2 is preloaded,
    for first paint. `scripts/serve.mjs` now gzips text like a real host, so Lighthouse measures
    realistic transfer sizes. `scripts/axe.mjs` now scans home, privacy and 404.
-Revision 2 (same day) swapped the LUME look for an own identity on a Webelix-style structure:
-emerald/lime, Plus Jakarta Sans, tools strip instead of client logos, count-up facts, swapping
-services preview, filterable bento gallery, scroll reveals. Two more gotchas:
+   Revision 2 (same day) swapped the LUME look for an own identity on a Webelix-style structure:
+   emerald/lime, Plus Jakarta Sans, tools strip instead of client logos, count-up facts, swapping
+   services preview, filterable bento gallery, scroll reveals. Two more gotchas:
 6. **Scroll reveals hide content at opacity 0, and axe skips invisible elements.** `scripts/axe.mjs`
    forces every `[data-reveal]` visible before scanning; keep it that way. The hidden state is gated
    on the `.js` class so content shows without JS.
 7. **After deleting components, restart `astro dev`.** (Bit again 2026-10-17: Gurman reviewed a stale dev
    server with new scoped styles missing, so judge layouts from a fresh server or `npm run build`.) It kept serving a stale module graph (all
    hero styles missing) until restarted; the production build was fine.
-Revision 3 recoloured to neon on near-black from Gurman's references (`reference/colour/`, colours
-sampled from the pixels). Neon text only on dark; on `.light` bands `.hl` becomes a highlighter swipe.
-Lighthouse's mobile run treats ~17px bold as normal text, so greys in marquees need 4.5:1.
-Revision 4 (2026-09-27) rebuilt the hero ("The software agency of the future." + a moving 3D wall of
-Live and Concept tiles) and added a Real work section for The Calculator App and Essence. Wall and
-case-study images live in `src/assets/` and go through `astro:assets` `<Image format="webp">`: as
-plain JPEGs in `public/` they cost 1.4 MB and dropped Lighthouse performance to 77 (the wall image
-became the LCP). Do not add outcome claims ("more sales") to case studies without evidence.
-Revision 5 (2026-09-27) removed the About section at Gurman's request (no personal section on an
-agency site). Credentials no longer appear on the site; the data stays in `content.ts`.
-Revision 6 (2026-09-28) made the hero a Higgsfield-style collage wall with filter chips
-(`src/scripts/hero-collage.ts`). Keep the Live/Concept tag on every tile.
-Revision 7 (2026-10-01) replaced every fictional-brand tile in the hero collage with real work
-only (`src/assets/projects/`, frames cropped from Gurman's screen recordings, browser chrome
-removed): The Calculator App and Essence (Live, green dot) plus two Concepts with a visible tag.
-Eldeva is a mock-up, not live (no mention of family on the site): tag "Concept", never "Live".
-The Tesla fan site is Gurman's unofficial redesign of a real brand (his decision to show it): tag
-"Unofficial concept" and keep "not affiliated with Tesla, Inc." in the key line. Never use Eldeva
-frames showing its mock reviews or star ratings. Filters are by project, not service type.
-Four tiles also play muted walkthrough clips cut from those recordings (`public/video/*.mp4`,
-~0.6-1.5 MB each, made with `scripts/make-clip.swift`). The still stays as the poster; a clip
-loads only after the page is idle, plays only while its tile is on screen, and never under
-reduced motion or Data Saver. `scripts/serve.mjs` now answers byte-range requests: Safari will
-not play video without them, so test video in WebKit through it, not by opening files.
-Lighthouse 95/100/100/100, axe 0 violations on all three pages.
-Revision 8 (2026-10-05) added Gurman's unofficial Spider-Man: Miles Morales fan site (8 stills +
-3 clips, `spiderman-*`), handled like Tesla: tag "Unofficial concept", key line says not affiliated
-with Marvel, Insomniac Games or Sony. It uses game imagery from PlayStation.com, not his own.
+   Revision 3 recoloured to neon on near-black from Gurman's references (`reference/colour/`, colours
+   sampled from the pixels). Neon text only on dark; on `.light` bands `.hl` becomes a highlighter swipe.
+   Lighthouse's mobile run treats ~17px bold as normal text, so greys in marquees need 4.5:1.
+   Revision 4 (2026-09-27) rebuilt the hero ("The software agency of the future." + a moving 3D wall of
+   Live and Concept tiles) and added a Real work section for The Calculator App and Essence. Wall and
+   case-study images live in `src/assets/` and go through `astro:assets` `<Image format="webp">`: as
+   plain JPEGs in `public/` they cost 1.4 MB and dropped Lighthouse performance to 77 (the wall image
+   became the LCP). Do not add outcome claims ("more sales") to case studies without evidence.
+   Revision 5 (2026-09-27) removed the About section at Gurman's request (no personal section on an
+   agency site). Credentials no longer appear on the site; the data stays in `content.ts`.
+   Revision 6 (2026-09-28) made the hero a Higgsfield-style collage wall with filter chips
+   (`src/scripts/hero-collage.ts`). Keep the Live/Concept tag on every tile.
+   Revision 7 (2026-10-01) replaced every fictional-brand tile in the hero collage with real work
+   only (`src/assets/projects/`, frames cropped from Gurman's screen recordings, browser chrome
+   removed): The Calculator App and Essence (Live, green dot) plus two Concepts with a visible tag.
+   Eldeva is a mock-up, not live (no mention of family on the site): tag "Concept", never "Live".
+   The Tesla fan site is Gurman's unofficial redesign of a real brand (his decision to show it): tag
+   "Unofficial concept" and keep "not affiliated with Tesla, Inc." in the key line. Never use Eldeva
+   frames showing its mock reviews or star ratings. Filters are by project, not service type.
+   Four tiles also play muted walkthrough clips cut from those recordings (`public/video/*.mp4`,
+   ~0.6-1.5 MB each, made with `scripts/make-clip.swift`). The still stays as the poster; a clip
+   loads only after the page is idle, plays only while its tile is on screen, and never under
+   reduced motion or Data Saver. `scripts/serve.mjs` now answers byte-range requests: Safari will
+   not play video without them, so test video in WebKit through it, not by opening files.
+   Lighthouse 95/100/100/100, axe 0 violations on all three pages.
+   Revision 8 (2026-10-05) added Gurman's unofficial Spider-Man: Miles Morales fan site (8 stills +
+   3 clips, `spiderman-*`), handled like Tesla: tag "Unofficial concept", key line says not affiliated
+   with Marvel, Insomniac Games or Sony. It uses game imagery from PlayStation.com, not his own.
 
 ## Brand system rebuild (2026-10-13, branch `brand-system`)
+
 Site restyled to the Hu/man brand pack (copied to `docs/brand/`: identity, graphic language,
 applications, tokens). Logo is fixed artwork (`src/assets/brand/logo-*.svg`, inlined by `Logo.astro`),
 never retyped: the separator-cycle wordmark animation was removed for that reason. `Module.astro` is a
@@ -229,6 +242,7 @@ greyscale, ~58 kB) as a CSS luminance mask, so one file takes any colourway. Kee
 The favicon keeps the older line-drawn print, since the scan turns to mush at 16px. Hero is a module band (logo, Paper headline block,
 Ridge field and print, hex, Volt spark). Motion snaps: `[data-cells]` grids cut on cell by cell
 (`motion.ts`), no floats, no scroll-scrubbed effects. Things worth knowing:
+
 1. **Hero LCP must not animate.** An opacity animation on the headline cell stops Chrome counting it as
    LCP and dropped performance to ~90. Only the pattern cells and status cell stagger.
 2. **Render fonts are deferred on purpose** (see Stack). Loading Jakarta/Newsreader up front put ~250 kB
@@ -238,14 +252,16 @@ Ridge field and print, hex, Volt spark). Motion snaps: `[data-cells]` grids cut 
    ones landed in the first-paint graph.
 4. Brand voice copy rewrite is approved in principle but not built: draft in `docs/brand/copy-draft.md`
    needs Gurman's sign-off before `docs/03` and the components change.
-Lighthouse 100/100/100/100, axe 0 violations on all three pages.
+   Lighthouse 100/100/100/100, axe 0 violations on all three pages.
 
 ## Agency redesign (2026-10-17, branch `agency-redesign`)
+
 Restructured from a one-person CV into an agency site (spec: `docs/superpowers/specs/2026-10-17-agency-redesign.md`).
 "We" voice from the approved `docs/brand/copy-draft.md`; nothing personal on the pages (no About, no
 credentials, no GitHub/LinkedIn). Order: hero mosaic, What we do (Night), Selected work, Concept lab
 (Paper), chat demo (Plum), How it works (Night), Pricing, FAQ (Paper), audit (Plum). Night `#0A1033` and
 Plum `#1B0A2E` are new section grounds (`.night`, `.plum` in `tokens.css`). Things worth knowing:
+
 1. **Every project label comes from `src/data/projects.ts`**: the home grid (`WorkGrid.astro`), `/work/`
    and the case pages `/work/<slug>/`. Add a project there, never in a component.
 2. **The hero mosaic has no project screenshots** (Gurman removed them, 2026-10-18): fingerprint, colour
@@ -261,14 +277,16 @@ Plum `#1B0A2E` are new section grounds (`.night`, `.plum` in `tokens.css`). Thin
    posters' sample wording (false offices, scores, offers).
 6. `npm run screenshots` now covers home, /work/ and two case pages, and forces reveals on first (the old
    full-page shots were mostly blank). `npm run lighthouse -- work/tesla/` tests one page.
-Lighthouse home 99/100/100/100, case pages 98-100 performance. axe 0 violations on all 9 pages.
+   Lighthouse home 99/100/100/100, case pages 98-100 performance. axe 0 violations on all 9 pages.
 
 ## Final designs build (2026-10-19, branch `agency-redesign`)
+
 The site now matches Gurman's three final designs (`reference/final-designs/`; spec
 `docs/superpowers/specs/2026-10-19-final-designs.md`). This replaces the 2026-10-17 neon/glitch look:
 light Paper page on a fine grid, Ink type, gradient arches, a portrait collage. Pages: `/`, `/services/`,
 `/pricing/`, `/privacy/`, 404. Leeds is the base; no personal name on the pages (privacy notice only).
 Prices are drafts in `site/src/data/pricing.ts` (mirrors docs/02 "Draft pricing"). Things worth knowing:
+
 1. **Grid unit `--u`** is 1/16 of the page (max 100px). Desktop layouts and headline sizes are in units,
    measured from the designs; check changes side by side against the design at its own width.
 2. **Design measurements include the 1u header**, so subtract one row when placing hero content.
@@ -276,22 +294,26 @@ Prices are drafts in `site/src/data/pricing.ts` (mirrors docs/02 "Draft pricing"
    Essence's "What our clients say" section.
 4. **Honesty swaps** from the design: "Most picked" is "Our pick"; the check form opens an email.
 5. **Full-page screenshots can show lazy images blank** before they decode; force `loading=eager` first.
-Lighthouse 98-100 / 100 / 100 / 100, axe 0 violations on all five pages.
+   Lighthouse 98-100 / 100 / 100 / 100, axe 0 violations on all five pages.
 
 ## Final designs v2 (2026-10-25, branch `agency-redesign`)
+
 Seven new designs (`reference/final-designs-v2/`, spec `docs/superpowers/specs/2026-10-25-final-designs-v2.md`).
 New pages `/about/`, `/how-we-build/`, `/work/`; home and services rebuilt; Essential £295 tier added.
+
 1. **Shared sections take a number** (`components/sections/`, e.g. `<AgentReady n="04" />`), since the
    same section is numbered differently on each page. Service areas live in `src/data/services.ts`.
 2. **Headlines on phones are capped by `vw`** in `base.css`: unit-based sizes let long words
    ("recommending") overflow at 360px.
 3. **A child component's root isn't reached by a scoped `> *` rule**: position it with `:global()`
    (the About shape group's `RingOrb` sat in the flow until fixed).
-Lighthouse 98-100 / 100 / 100 / 100 on all six content pages, axe 0 violations on all eight pages.
+   Lighthouse 98-100 / 100 / 100 / 100 on all six content pages, axe 0 violations on all eight pages.
 
 ## Launch readiness: SEO and GEO (2026-10-26, branch `agency-redesign`)
+
 Deploy-ready for humansoftwareagency.com (`src/config/domain.ts`, the one place the domain lives);
 the runbook for the account-side steps is `docs/10-launch.md`. Things worth knowing:
+
 1. **Every page's title, description, OG headline and schema type live in `src/data/pages.ts`**;
    pages pass only `page="key"` to BaseLayout. Content shared by pages, schema and llms.txt lives in
    `src/data/` (faq, process, projects, about, services, pricing): never copy it into a component.
@@ -314,11 +336,13 @@ the runbook for the account-side steps is `docs/10-launch.md`. Things worth know
    disallows anything, or a page lacks its Markdown copy.
 8. **Cloudflare blocks AI crawlers by default**: the runbook's "Let every crawler in" step must be
    done before launch, then verified with its curl loop.
-Lighthouse 98-100 / 100 / 100 / 100 on all six pages, axe 0 violations on all eight.
+   Lighthouse 98-100 / 100 / 100 / 100 on all six pages, axe 0 violations on all eight.
 
 ## Enquiry form and the two GEO pages (2026-10-26, branch `agency-redesign`)
+
 New pages `/agentic-ai-ready/` (the brand's term defined; DefinedTerm schema), `/free-ai-check/`,
 `/contact/` and `/thanks/` (noindex). Copy on all three is a draft awaiting Gurman's sign-off.
+
 1. **Hosting is now Cloudflare Workers, not Pages** (`site/wrangler.toml`): Pages can't send email.
    Static files come from dist/; `site/worker/` only handles `/api/enquiry`.
 2. **Every contact button leads to a form** that posts to `/api/enquiry`, which emails the inbox via
@@ -331,12 +355,14 @@ New pages `/agentic-ai-ready/` (the brand's term defined; DefinedTerm schema), `
 4. **The GitHub Pages preview has no server**, so it builds with `PUBLIC_FORM_MODE=mailto`.
 5. `npm test` runs the endpoint's tests (worker/enquiry.test.js, Node's test runner, fake mailbox).
    Noindex pages are flagged `noindex: true` in src/data/pages.ts.
-Lighthouse 98-100 / 100 / 100 / 100, axe 0 violations on all twelve pages.
+   Lighthouse 98-100 / 100 / 100 / 100, axe 0 violations on all twelve pages.
 
 ## Contact page and enquiry emails (2026-10-27)
+
 `/contact/` is in the header nav and now has "What happens next", a free AI check card and its own
 FAQ (`contactFaq` in `src/data/faq.ts`; draft copy). The phone number is off the footer (Gurman,
 2026-10-27) and stays on the contact page and in the schema; `seo-check` expects it on /contact/ only.
+
 1. **The enquiry email to the studio** adds the source page, a reply-by time (48 hours) and, when a
    website is given, an automatic look at it (`worker/site-look.js`: public hostnames only, 3.5 s
    timeout, 256 kB cap, never throws). The privacy notice says so.
@@ -346,6 +372,7 @@ FAQ (`contactFaq` in `src/data/faq.ts`; draft copy). The phone number is off the
 3. A contact video is wanted later (parked 2026-10-27).
 
 ## Legal pages (2026-10-27)
+
 Footer "Legal" column: `/terms/` (client work), `/user-agreement/` (using the site, forms, endpoint;
 crawlers welcome), `/privacy/`, `/cookies/` (the site sets no cookies; recheck before adding any
 script). All four use `LegalDoc.astro`, which names who runs the site. Gurman chose (2026-10-27) to
@@ -362,10 +389,12 @@ for fraud or unlawful use; later sections renumbered 12 to 15); privacy "If you 
 Those storage claims must be true before the first client: client repos private, laptops encrypted.
 
 ## Motion (2026-10-27, "B · Alive", branch `motion`)
+
 Spec `docs/superpowers/specs/2026-10-27-motion-design.md` (see its "As built"), plan
 `docs/superpowers/plans/2026-10-27-motion.md`. `src/scripts/motion/` starts reveals at once, loads GSAP
 (SplitText line headings) on idle, Lenis on idle with a fine pointer only, and Paper Shaders on the first
 interaction; none load under reduced motion. Things worth knowing:
+
 1. **Reveal variants** via `data-reveal="lines|slide|grow|scan"`; plain `data-reveal` fades up. Animate
    the individual `translate`/`scale`/`rotate` properties, never `transform`, so existing centring
    transforms survive. Section `h2`s use `lines`; page `h1`s never animate (LCP).
@@ -384,9 +413,10 @@ interaction; none load under reduced motion. Things worth knowing:
 5. `npm run motion-check` (Playwright; `BROWSER=webkit|firefox` for other engines) checks the logo,
    ticker pause, shader count, reduced motion and console errors against `dist/`. In WebKit it strips
    `upgrade-insecure-requests`, which breaks the plain-http test server only.
-Lighthouse 97-100 / 100 / 100 / 100 on ten pages, axe 0 violations on 15. Motion JS 44 kB gz (1.6 kB eager).
+   Lighthouse 97-100 / 100 / 100 / 100 on ten pages, axe 0 violations on 15. Motion JS 44 kB gz (1.6 kB eager).
 
 ## Work cards, external links, copyright (2026-10-28)
+
 - Home work cards show each project's `blurb` (Gurman's wording, in `src/data/projects.ts`); Essence
   ends with a "Live site" link. Eldeva's line (2026-10-28) calls it a "pre-production" rebuild from
   Shopify: still not live, never say "live". The Calculator line says its iOS and Android apps are in development.
@@ -400,13 +430,16 @@ Lighthouse 97-100 / 100 / 100 / 100 on ten pages, axe 0 violations on 15. Motion
   answering" is a client service and stays.
 
 ## Concept portfolios (2026-11-02, branch `portfolio-concepts`)
+
 Three standalone concept sites (Noor Haddad, Theo Lindqvist, Maya Okonkwo) live in `site/public/concepts/<slug>/index.html` and are shown as cards on `/portfolio` (data in `src/data/portfolioConcepts.ts`, screenshots in `src/assets/portfolio-concepts/`). They are plain HTML copied as is, not Astro pages: fonts are self-hosted woff2 in `public/concepts/fonts/` (from `@fontsource`, not added to package.json) and GSAP 3.15.0 (gsap, ScrollTrigger, Draggable) is copied from `node_modules` into `public/concepts/vendor/`, all via relative paths so the `/Hu-Man` preview base works. Gotchas: Astro's meta CSP does not cover public files, so `public/_headers` has a `/concepts/*` rule that detaches the global CSP (`! Content-Security-Policy`) and sets one that allows their inline scripts and styles; the pages are `noindex,nofollow`, not in the sitemap and not in `llms-full.txt`, and `seo-check.mjs` checks them separately (noindex, no outside hosts, assets exist, back link); ESLint and Prettier skip `public/concepts`. Each page has a fixed badge with a back link to `../../portfolio/` (static at the foot on phones). Maya's contrast failures were fixed 2026-11-20 (nav pills on cream, deeper ink on the pink cards). The home Portfolio section (`WorkCards.astro`) shows the real projects from `projects.ts`, not these concepts (Gurman, 2026-11-02: the concept version was reverted).
 
 ## Live concept wall (2026-11-07, branch `portfolio-gallery`)
+
 /portfolio now opens with the concept portfolios (sixteen since 9 Nov) on a dark live wall (`ConceptWall.astro`,
 `src/scripts/concept-wall.ts`; spec `docs/superpowers/specs/2026-11-07-portfolio-gallery.md`). Eight new
 concepts for ordinary jobs (priya, dan, grace, sofia, ryan, hannah, kai, amira) borrow interaction
 mechanics from Gurman's Awwwards references but never their layouts, art or words. Things worth knowing:
+
 1. **Every concept loads `../preview.js`** (seo-check fails without it). With `?preview` it hides the
    badge, scrolls the page in a loop and sends synthetic pointer events; the wall forwards the real cursor
    by `postMessage` (`hm-pointer`, `hm-pause`). CSS `:hover` can't fire from synthetic events, so concept
@@ -433,6 +466,7 @@ mechanics from Gurman's Awwwards references but never their layouts, art or word
    slideshow driven by scroll so the preview plays every slide).
 
 ## GitHub and preview deploy
+
 Repo: github.com/GurmanSinghDuklu/Hu-Man (public; default branch `hu-man-rebrand`). Every push to
 `hu-man-rebrand` deploys a preview to https://gurmansinghduklu.github.io/Hu-Man/ via
 `.github/workflows/pages.yml`. It builds with `SITE_URL`, `SITE_BASE=/Hu-Man` and `PUBLIC_NOINDEX`
@@ -442,21 +476,25 @@ Any hardcoded root path (`/privacy`, `/video/...`, `/favicon-96.png`) must go th
 Pages. A plain `npm run build` is unchanged (base `/`, example.com).
 
 ## Working agreements
+
 - Plan first with `/plan-site`, get approval, then build one phase at a time with `/build-phase N`.
 - After each phase: build, typecheck, Lighthouse (aim for 95+ on all four scores), an axe accessibility check, a keyboard test, a reduced-motion test, and screenshots at 360, 768 and 1280px. Critique the screenshots and fix problems before reporting.
 - Make small commits with clear messages. Never commit secrets.
 - If a doc and this file disagree, ask. Update the docs when a decision changes.
 
 ## Read on demand
+
 `docs/04-seo-plan.md`, `docs/06-go-to-market.md`, `docs/07-vertical-research.md`, `docs/09-open-questions.md`, `reference/`
 
 ## Imported context
+
 @docs/01-business-context.md
 @docs/02-offer-and-pricing.md
 @docs/03-site-spec.md
 @docs/05-compliance-and-claims.md
 
 ## Heroes fit one window, indigo buttons (2026-11-01)
+
 - **Every hero fits the browser window** (Gurman). Desktop: `.hero`/`.ihero` set their own `--u`
   (with `--pad`, `--sheet`) from the window height, so the whole layout shrinks, centred, never below
   70% of the page unit; their grid lines are centred on the sheet so collage cells stay on them.
@@ -469,6 +507,7 @@ Pages. A plain `npm run build` is unchanged (base `/`, example.com).
   `vw` cap up to tablet width). Check every width from 360 to 1280px, reveals done and not.
 
 ## Cookie button (2026-11-02)
+
 `CookieButton.astro` (in BaseLayout, after the footer): a fixed fingerprint button, bottom right, that
 opens a native `popover` cookie panel (no script; a tiny fallback sends old browsers to /cookies/).
 The site sets no cookies, so the panel says so: no toggles or "Accept" button, which would imply
@@ -478,6 +517,7 @@ the real consent UI (with storage for the choice) and the policy changes first. 
 keeps 60px clear of it.
 
 ## Nav dropdowns: Services and Work (2026-11-02)
+
 The header's "Services" and "Work" links now open a menu on hover (desktop) or an arrow button
 (keyboard/touch): Services lists every service area and its items (`src/data/services.ts`, each
 area got an `id` used as its anchor on `/services/#id`); Work lists every project with its status
@@ -485,6 +525,7 @@ and first sentence (`src/data/projects.ts`, linking to `/work/#id`). The mobile 
 the same lists as a plain sub-list under each link, no JS needed. Esc, a click outside, or
 following a link closes an open menu; focus returns to the toggle on Esc. `scroll-padding-top` on
 `html` keeps anchored targets clear of the sticky header.
+
 1. **A descendant selector leaks into nested menus.** `.site-header__nav ul` (meant only for the
    top-level link row) matched every `<ul>` inside the header, including the dropdown's own grid
    lists, and silently forced them to `display: flex` — collapsing the 6-column services grid into
@@ -493,6 +534,7 @@ following a link closes an open menu; focus returns to the toggle on Esc. `scrol
    only). Check this again before adding another nested list inside the header.
 
 ## Landing page and site-wide interactivity (2026-11-10, uncommitted)
+
 - **`/start/`** (landing page for ads and links; indexed since 2026-11-11 at Gurman's request, so it has a
   canonical, sitemap entry, `public/og/start.png` and the business email under the form; rebuilt on Shopify's start-page
   layout): a playlist of four videos in `public/landing/` (all H.264 + AAC, play everywhere), in this
@@ -554,6 +596,7 @@ following a link closes an open menu; focus returns to the toggle on Esc. `scrol
   swap the PNG. `npm run motion-check` now works on Windows (it used URL.pathname, so every page 404'd).
 
 ## SEO audit fixes (2026-11-11)
+
 - `public/_redirects`: each page without its final slash 301s to the page (Cloudflare's own handling
   is a temporary 307). Exact-match rules, no loops. **Add a line when you add a page.** `/portfolio` used
   to go to /work/ (stale rule from before /portfolio/ existed, and the "Be seen" ad prints that address).
@@ -563,6 +606,7 @@ following a link closes an open menu; focus returns to the toggle on Esc. `scrol
   Vitals (real visitors) before reworking CSS for it.
 
 ## Contact page = landing page, falling-tiles intro (2026-11-12, branch `contact-landing`)
+
 Spec `docs/superpowers/specs/2026-11-12-contact-landing-design.md`. /contact/ is now the landing screen
 (`components/landing/Landing.astro`, shared with /start/; behaviour in `scripts/landing.ts`) with the full
 contact form, direct details, "What happens next", AI check card and FAQ below in the landing's look, then
@@ -570,6 +614,7 @@ the footer. No site header. Each visit by link (not a refresh or Back/Forward) o
 breaking into tiles that fall into black, 1.6 s of black, then the landing switching on like an old TV
 (dot, bright line, picture springing open under a fading flash; no static), with a Skip intro button
 (`ContactIntro.astro`, `scripts/contact-intro.ts`). Things worth knowing:
+
 1. **`is:inline` scripts are not hashed into the CSP by Astro.** The intro's gate script lives in
    `src/scripts/inline/` and `astro.config.mjs` hashes that file (`inlineHash`); inline it verbatim with
    `set:html`. BaseLayout's `.js` class script works the same way (`inline/js-class.js`, 2026-11-20).
@@ -585,10 +630,11 @@ breaking into tiles that fall into black, 1.6 s of black, then the landing switc
    match), so motion-check runs the intro checks in a normal Chromium, not its swiftshader one.
 7. Tests: `motion-check` has intro checks; `axe` waits for the cover to go. Reload the page to
    skip it (a refresh never plays it).
-Lighthouse /contact/ 95 (intro included), /start/ 99, home 96; axe 0 violations; motion-check clear in
-Chromium, WebKit and Firefox.
+   Lighthouse /contact/ 95 (intro included), /start/ 99, home 96; axe 0 violations; motion-check clear in
+   Chromium, WebKit and Firefox.
 
 ## Scroll story, 3D projects, hero videos (2026-11-12/13, branch `scroll-story`)
+
 - **Scroll story** (`scripts/motion/scroll-story.ts`): hanusek-style motion under the hybrid rule.
   `[data-handoff]` sections sink and dim as the next slides over (start is `clamp()`ed, so a hero
   shorter than the window isn't half-shaded at load), `[data-scrub="words"]` darkens text as you read,
@@ -611,6 +657,7 @@ Chromium, WebKit and Firefox.
   tightens so every link stays on one line.
 
 ## Card lists step one per swipe; method block moved to About (2026-11-14, branch `scroll-story`)
+
 - **Pinned lists (`data-pin-steps`) step one item per wheel or trackpad gesture and per press of
   an arrow, Page or Space key** (Gurman; he scrolls with the arrow keys and didn't want to hold one
   down): the first move into the runway lands on the first item, each next one glides to the next,
@@ -631,6 +678,7 @@ Chromium, WebKit and Firefox.
   (Gurman); /services/ keeps it. Home sections renumbered 01 to 07.
 
 ## About + FAQ, care plans live, About intro (2026-11-14, branch `about-faq`)
+
 - **Care plans are live on /pricing** (five plans, rules line and fix promise from docs/02; data in
   `carePlans`, `careRules`, `careFixPromise` in `src/data/pricing.ts`). They feed the page, llms output,
   an OfferCatalog (UnitPriceSpecification, monthly) in the pricing schema, and the "from £29/mo" mentions
@@ -650,6 +698,7 @@ Chromium, WebKit and Firefox.
      mostly Signal with one or two each of the other neons. Starts when the frame is 40% on screen.
 
 ## Portfolio hero + CV intro, header FAQ link gone (2026-11-14, branch `portfolio-hero`)
+
 - **The header has no FAQ link** (Gurman): "About" covers it; the FAQ stays at /about/#faq and in the footer.
 - **/portfolio's hero plays the "Be seen" video** (`video="portfolio-seen"`, h1 and lede unchanged) with its
   own opening, `intro="cv"` (`scripts/hero-intro-cv.ts`; About keeps `intro` / `'tiles'`). A plain Paper CV
@@ -664,15 +713,17 @@ Chromium, WebKit and Firefox.
      the cut, revealing identical strips beneath.
   3. **Phone hero**: the four-line headline pushed the hero past one window, so portfolio.astro sets
      `--hv-h: 46svh` up to tablet width (`.ihero.ihero--video` needed for specificity).
-Lighthouse /portfolio/ 99/100/100/100, axe 0 violations, motion-check clear.
+     Lighthouse /portfolio/ 99/100/100/100, axe 0 violations, motion-check clear.
 
 ## Pricing hero video + receipt intro (2026-11-15, branch `pricing-video`)
+
 - /pricing's hero plays `public/landing/pricing.mp4` (the pricing ad, 7.8 MB, faststart, loops whole; poster is the settled Essential £318 card at 6.5 s, `src/assets/hero-video/pricing.jpg`, `start: 6.5`). Phones and tablets set `--hv-h: 49svh` in pricing.astro so the hero fits one window.
 - **`intro="receipt"`** (`scripts/hero-intro-receipt.ts`, same shared gating as 'tiles' and 'cv'): a Paper receipt feeds down, prints a header bar and five rows (label bar plus a price that rolls like an odometer, then a Signal total bar), a Signal scan line passes, then it tears along a zigzag and the halves leave up and down over the poster; about 1.6 s.
   1. **Only real tier prices appear**: each row rolls through the prices before it (£318, £446, £932, £2,240, "Quote"); if tier prices change in `pricing.ts`, change `PRICES` in the script too.
   2. The halves are clones of the finished receipt (default CSS state is the final state; animations supply the printing), clipped with a zigzag `clip-path` and shown only from the tear on. Sizes are container units (`.hv-rc` is a size container).
 
 ## Audio pop-up and scroll cue on every hero video (2026-11-15, branch `hero-audio-cue`)
+
 - **"Click here for audio"** (`.hv__cue` in `HeroVideo.astro`, logic in `hero-video.ts`): a bordered pop-up beside the
   Sound button, shown once the muted video is really playing; gone after 14 s, on sound, or on pause, and not shown
   again this page view once dismissed. Clicking it presses Sound. The Sound button now comes before Pause so the
@@ -682,6 +733,7 @@ Lighthouse /portfolio/ 99/100/100/100, axe 0 violations, motion-check clear.
   Home sets it beside the buttons (`.hero__cue`). Video heroes end with an empty `#after-hero` anchor.
 
 ## About gets Our work, Business websites page, back to top, click-to-pick cards (2026-11-15, branch `about-work-nav`)
+
 - **/work/ is gone**: its content (Selected work walkthroughs and the project windows) is section 05 on /about/ (`#work`);
   `/work` and `/projects` redirect to `/about/#work` in `public/_redirects`; the header "Work" link and its dropdown are removed.
 - **"Business websites" (/business-websites/)** is in the header (page key `business-websites`): the right-fit message
@@ -695,10 +747,12 @@ Lighthouse /portfolio/ 99/100/100/100, axe 0 violations, motion-check clear.
   `main` has `tabindex="-1"` so the button can return focus to the top.
 
 ## Business websites laid out like /portfolio (2026-11-16, branch `business-wall`)
+
 /business-websites/ now follows /portfolio's order (Gurman): hero with "See all 6 concepts below",
 an Ink live concept wall, a guide in the ATS layout (intro and the three fit cards, then the three
 steps and "Our check: the phone test"), the five tiers (`HeadlineCards`), then care plans and Fast
 Track, then TalkBanner. Copy is a draft awaiting his sign-off.
+
 1. **Business concepts have their own wall list**: `businessSiteConcepts` and `businessConceptsIntro`
    in `src/data/portfolioConcepts.ts` (kept in that file so seo-check and concept-posters find every
    slug). `ConceptWall` takes `concepts` and `intro` props; /portfolio uses the defaults. Ellie is on
@@ -708,9 +762,11 @@ Track, then TalkBanner. Copy is a draft awaiting his sign-off.
    hidden until an entry has a `before`.
 
 ## Play: gsap.com-style shapes, no pinning (2026-11-16, branch `gsap-play`)
+
 Gurman asked for gsap.com's moving shapes and animations, made from Hu/man's own assets, on every page,
 without its pinned sideways strip. Pieces live in `src/components/play/` and `scripts/motion/play.ts`
 (loaded on idle after GSAP, never under reduced motion; each part imports its plugin only if the page has it):
+
 - `Shape` (sparkle, orb, arch, pill, ring, square in the brand gradients) sits inline in section headlines
   and loops by CSS (spin, bob, squash, wobble, pulse). It has no text, so a headline's words and SplitText
   label are unchanged. Line reveals open their masks when done (`reveals.ts`) so shapes can move past the line.
@@ -724,13 +780,15 @@ without its pinned sideways strip. Pieces live in `src/components/play/` and `sc
 - `MorphShape` (forms in `src/data/morphForms.ts`): changes form on arrival, every few seconds on screen and
   on card hover (MorphSVG). On service cards and home's What we do tiles.
 - Talk banner toys: throwable shapes (Draggable + Inertia), mouse and trackpad only.
+
 1. **Never let GSAP transform an element that has a CSS `scale`/`rotate` animation.** GSAP folds the CSS
    individual transforms into its own transform when it first touches the element, so a shape caught at
    its pop-in start froze at scale 0. Drag or animate a plain wrapper instead (see TalkBanner).
 2. The banner copy passes pointer presses through to the toys behind it (buttons and links stay clickable).
-Lighthouse 96-99 / 100 / 100 / 100 (home, services, about, pricing); axe 0 on 17 pages; motion-check clear.
+   Lighthouse 96-99 / 100 / 100 / 100 (home, services, about, pricing); axe 0 on 17 pages; motion-check clear.
 
 ## Six everyday-job CV concepts, business concepts removed (2026-11-16, branch `cv-concepts`)
+
 - **Six new CV concepts on /portfolio** (22 in all), first on the wall: imran (customer service team leader),
   lucia (sales account manager), ivy (payroll administrator), nadia (data analyst), aiko (facilities manager),
   clara (store manager). Each is a one-page CV built from a reference PDF/template layout (kept ~75%; colours and
@@ -747,6 +805,7 @@ Lighthouse 96-99 / 100 / 100 / 100 (home, services, about, pricing); axe 0 on 17
   section and scroll cue until it has an entry.
 
 ## No browser storage (2026-11-17, branch `security-hardening`)
+
 The site stores nothing in the browser: no cookies, no localStorage, no sessionStorage (UK PECR
 covers all of them, and /cookies/ promises none). The hero and /contact/ intros used session flags
 to play once per visit; they now play on every visit by link and skip on a refresh or Back/Forward,
@@ -757,6 +816,7 @@ Exception since 2026-11-23: the client area sets one strictly necessary login co
 (`__Host-hm_session`), only from `/api/auth/*`; public pages still set none (a worker test checks).
 
 ## CV concepts FAQ on /portfolio (2026-11-18)
+
 Eight questions about the CV concepts, under the ATS section (`#faq`, same open-card style as the About FAQ).
 Copy is a draft awaiting Gurman's sign-off: `portfolioFaq` in `src/data/faq.ts`, which feeds the page, a
 FAQPage `mainEntity` on the portfolio schema and llms-full.txt. Prices and timelines come from `pricing.ts`
@@ -764,6 +824,7 @@ FAQPage `mainEntity` on the portfolio schema and llms-full.txt. Prices and timel
 mean /about/#faq. Run tools as `./node_modules/.bin/astro` etc.: the `:` in "Hu:Man" breaks npm's PATH.
 
 ## Backend SEO: IndexNow on deploy, video schema, Markdown on request (2026-11-19)
+
 - **Deploy command is `npm run deploy`** (`scripts/deploy.mjs`; Workers Builds deploy command, set in the
   Cloudflare dashboard, docs/10-launch.md section 1). It reads the live sitemap, runs `npx wrangler deploy`,
   then sends IndexNow every page whose lastmod changed. Page dates include shared components and data, so
@@ -783,6 +844,7 @@ mean /about/#faq. Run tools as `./node_modules/.bin/astro` etc.: the `:` in "Hu:
   Crawl Control monthly.
 
 ## CI browser cache, Maya contrast (2026-11-20, branch `security-hardening`)
+
 - **CI keeps Playwright's Chromium between runs** (`actions/cache`, keyed by the Playwright version in the
   lock file) and tries each browser or system-package install twice, so one slow download doesn't fail the
   run. The `npm ci` failure before it was a lock file written by an older npm: refresh the lock with the npm
@@ -790,6 +852,7 @@ mean /about/#faq. Run tools as `./node_modules/.bin/astro` etc.: the `:` in "Hu:
 - `npm run axe` and a scan of every concept page are now clean; Maya's ink on pink is `#04262C` (4.9:1).
 
 ## Before and after under Agentic AI-ready (2026-11-20, branch `before-after`, awaiting sign-off)
+
 The wireframe line drawing (`DrawWireframe.astro`, deleted) is replaced on Home and Services by
 `BeforeAfter.astro`: the docs/03 sample electrician (Ashby Electrical, `.example`, tagged "Concept")
 as a dated site and a rebuilt one, plus a phone view and "What an AI agent reads". Six numbered
@@ -808,6 +871,7 @@ and Data Saver: nothing plays, a pick just shows the part. `pointer-events: none
 Copy is a draft awaiting Gurman's sign-off.
 
 ## Six business concepts and the city pages (2026-11-21, branch `business-concepts`, awaiting sign-off)
+
 - **/business-websites/ wall is back** with six drawn concepts (no photos, Gurman's choice), the docs/03
   sample businesses: spiceroute (Essential, phone), ashby (Start), northgate (Launch), movewell (Launch,
   Manchester), atelierrose (Growth, phone), brightsquare (Growth). Each `shows` line names its tier, so the
@@ -820,15 +884,17 @@ Copy is a draft awaiting Gurman's sign-off.
   Wakefield, Huddersfield, Halifax, Harrogate and York. Schema: a Service with areaServed cities, an
   AggregateOffer from the tiers, and FAQPage. Footer "Leeds · Manchester" link to them; `/leeds` and
   `/manchester` redirect. Copy is a draft awaiting his sign-off.
-Lighthouse 95/100/100/100 on both city pages and /business-websites/, axe 0 on 19 pages and the six concepts.
+  Lighthouse 95/100/100/100 on both city pages and /business-websites/, axe 0 on 19 pages and the six concepts.
 
 ## Client accounts: login and the brief (2026-11-23, branch `client-accounts`)
+
 Parts 1 and 2 of Gurman's "access before payment" plan (spec
 `docs/superpowers/specs/2026-11-23-client-accounts-design.md`, plan in `docs/superpowers/plans/`).
 Invite-only: an admin creates a client at `/admin/` and pastes the one-time setup link (7 days) into
 an email; the client sets a password, fills in the brief at `/account/brief/` (saves to the server as
 they go) with uploads, and sends it; the studio inbox gets a summary. Parts 3 (watermarked preview)
 and 4 (Stripe, then publish) are next and plug into `projects.status` and the "Your preview" box.
+
 1. **API in the Worker** (`site/worker/accounts/`, JSON, no new npm dependencies): D1 (`DB`,
    migrations in `site/migrations/`), R2 (`FILES`, private). Changes need our own `Origin`; anything
    a user may not see is 404. Tests run on `node:sqlite` with the real migrations (`npm test`).
@@ -849,6 +915,7 @@ and 4 (Stripe, then publish) are next and plug into `projects.status` and the "Y
 7. Footer Legal column has "Client login"; the footer line says "No tracking" (was "No cookies").
 
 ## Enquiries list in /admin/ (2026-11-23, branch `client-accounts`)
+
 Every valid form send (contact, landing, free AI check, "Choose this concept", agents' JSON) is
 saved to D1 (`enquiries`, migration 0002) before its email goes out, and listed at the top of
 `/admin/` (`worker/accounts/enquiries.js`, `src/scripts/account/admin.ts`). The page checks every 30
@@ -866,6 +933,7 @@ deleted explicitly, not left to cascades). Admin accounts can't be deleted there
 confirm first. Use it for deletion requests under the privacy notice.
 
 ## /admin/ is hidden (2026-11-23)
+
 `/admin` and `/admin/*` are in `run_worker_first`; `gateAdminPages` (worker/accounts/index.js) serves
 them only to a logged-in admin and gives everyone else (strangers and clients) the site's own 404,
 `Cache-Control: private, no-store`. The admin API answers 404, not 401, to anyone but an admin.
@@ -873,9 +941,11 @@ Admins log in at `/login/`, which sends them to `/admin/`. seo-check fails if th
 run_worker_first. If an admin's session expires they see the 404 too: log in again at /login/.
 
 ## Client previews and final payment (2026-11-23, branch `client-accounts`)
+
 Parts 3 and 4 (spec `docs/superpowers/specs/2026-11-23-preview-and-payment-design.md`). Migration
 0003 adds money, preview and live fields to `projects`; the stage (brief → building → preview → paid
 → live) is worked out from them (`moneyOf` in worker/accounts/account.js).
+
 1. **Previews** (`worker/accounts/preview.js`, `"/preview/*"` in run_worker_first): R2
    `preview/<project>/<version>/…`, only for the project's client and admins, 404 page for anyone
    else. HTML gets noindex, loses any meta CSP and gains a bottom bar "Preview for <name> · not live
@@ -892,8 +962,10 @@ Parts 3 and 4 (spec `docs/superpowers/specs/2026-11-23-preview-and-payment-desig
 5. Terms (sections 3 and 7), privacy and cookies mention previews and Stripe (drafts).
 
 ## Self-serve CV portfolios (2026-11-23, branch `client-accounts`, not deployed)
+
 Mandeep's direction (replaces "invite only" for portfolio clients). Spec
 `docs/superpowers/specs/2026-11-23-self-serve-portfolios-design.md`; setup steps docs/10-launch.md.
+
 1. **/contact/** opens with the portfolio request form (left, `RequestForm.astro`, fields in
    `src/data/portfolioRequest.ts`) beside the portfolio-ad video (right, sticky; `.lp` keeps the
    intro's TV switch-on). The general enquiry form stays below, no account needed.
@@ -914,6 +986,7 @@ Mandeep's direction (replaces "invite only" for portfolio clients). Spec
    (unless paid or live). Delete my account on /account/.
 
 ## Request form moved to /portfolio; contact page restored (2026-11-23)
+
 Mandeep liked the original /contact/ (landing + short form), so it is back exactly as before. The
 portfolio request form and its video now sit on /portfolio straight after the hero
 (`components/account/RequestBand.astro`, `#request`). "Choose this concept" fills in the design,
@@ -924,6 +997,7 @@ wires every `[data-hv]`. A short UK GDPR privacy notice (`PrivacyShort.astro`) s
 line in the form and the sign-in panel; keep it consistent with /privacy/ (drafts, solicitor review).
 
 ## Instant portfolios are the real concept pages (2026-11-23, branch `client-accounts`)
+
 An instant build is now the concept's own page (`public/concepts/<slug>/index.html`) with the customer's
 content swapped in, so the design's CSS, structure and motion come with it (Gurman/Mandeep: "they want the
 animations, structures and designs"). Renderers live in `site/worker/accounts/concepts/<slug>.js`
@@ -931,6 +1005,7 @@ animations, structures and designs"). Renderers live in `site/worker/accounts/co
 `swap()`s each sample section (it throws if the concept's markup changes, so tests catch drift) and
 `finish()` removes the badge, preview.js and noindex, adds Person schema and copies `../vendor/` and
 `../fonts/` files into the site itself (published CSP is all 'self').
+
 1. **No sample content survives.** A section with nothing from the customer is left out (and the page's
    script is guarded so it still runs); `concepts.test.js` checks each design's sample words, built with
    full and with minimal answers. Never let ® or ™ follow a customer's name (Leah's marks become °).
@@ -945,8 +1020,10 @@ animations, structures and designs"). Renderers live in `site/worker/accounts/co
    screenshots it at 1280 and 390px; render every new design this way before showing it.
 
 ## CV request page, Google/Microsoft sign-in, no auto-build (2026-11-24, branch `client-accounts`)
+
 Mandeep's direction. The request form left /portfolio for its own page, **/portfolio/start/** (noindex,
 `RequestBand` + `SecureNote`); "Choose this design" links there with `?concept=`.
+
 1. **Two choices**: "Fill in details now" (full form + CV, needs an account, route `details`) and "Chat
    with us instead" (short message to /api/enquiry with via "Portfolio: chat", no account, plus a
    WhatsApp link naming the design). Clients can no longer ask for an automatic build: the server saves
@@ -973,6 +1050,7 @@ Mandeep's direction. The request form left /portfolio for its own page, **/portf
    user null so motion-check, axe and Lighthouse see what a signed-out visitor sees.
 
 ## Before and after: "Live wire" look (2026-11-25)
+
 The after window's sample electrician was restyled from navy/yellow-sun shapes (read as generic, AI-made)
 to "Live wire" (Gurman's pick of three directions): cable black `--lw-black`, hi-vis `--lw-hivis`
 #E4FF1A and copper, mono spec labels, uppercase headlines. Same copy, prices and markers. Hero is a
@@ -982,6 +1060,7 @@ bulb that lights, current pulses along it, "24 hours." flickers like a tube ligh
 travelling pulse for the steps; the quote form as a punched job ticket with a typing caret; a
 hazard-stripe footer. The phone and data panel match. Loops run only while `[data-am-play]` and never
 under reduced motion; the default CSS state is the finished page.
+
 1. **No `vector-effect: non-scaling-stroke` with `pathLength`**: browsers measured the dashes in
    mismatched units and lines only half-drew. Drawings scale evenly instead (the wire's viewBox matches
    its box: `0 0 100 32`).
@@ -989,6 +1068,7 @@ under reduced motion; the default CSS state is the finished page.
    Windows build shipped the Worker with no security headers; it splits on `\r?\n` now. The contact
    intro's CSP hash (`inlineHash`, astro.config.mjs) has the same problem on Windows (motion-check
    reports it); CI and Cloudflare build on Linux, where it's fine.
+
 - The standalone **Ashby Electrical business concept** (`public/concepts/ashby/`) matches the same Live
   wire look (2026-11-25): live ticker (its strip is `.tape`, since `.track` is the How-it-works list), a
   six-way fuse board wired to a bulb in the quote card (the loop flips switches, then the wire draws),
@@ -996,7 +1076,9 @@ under reduced motion; the default CSS state is the finished page.
   this lives on `client-accounts` (what the live site runs), not `hu-man-rebrand`.
 
 ## Brand Studio (2026-11-24, branch `brand-studio`)
+
 `/brand/` (page key `brand`; spec `docs/superpowers/specs/2026-11-24-brand-studio.md`): hero with a sliding poster wall (`InnerHero` has a new `media` slot), the 44-direction gallery (Ink band), two Concept case studies (Pura, Latte) behind a tab switcher, the Brand Board, "What you get" (14 deliverables), how it works, FAQ (`brandFaq`), TalkBanner. Brand identity has no prices yet: none appear. Copy is a draft awaiting Gurman's sign-off. Things worth knowing:
+
 1. **Data**: `src/data/brandStudio.ts` (fonts, 44 gallery items, 159 palettes, mockup bases, and `caseStudies`), `src/data/brandPage.ts` (deliverables, steps, mood words, logo types, font groups), `src/config/brandStudio.ts` (Access endpoints, limits). **One `CaseStudy.astro` renders both studies**: add a third by adding a `caseStudies` entry and a folder `src/assets/brand-studio/<id>/` (`<id>-logo.svg`, `<id>-<photo>.jpg`); contrast figures are computed at build time. Pura and Latte are tagged "Concept" once each; the 44 directions are original Concept work, never real brands.
 2. **The board is in memory only** (`src/scripts/brand-studio/store.ts`): no localStorage, sessionStorage or cookies (motion-check fails on any). A refresh empties it, and the page says so. Upload thumbnails use object URLs, so the CSP now allows `blob:` in `img-src` and `media-src` (`astro.config.mjs`).
 3. **JS is split**: `index.ts` loads the gallery and case-study switcher at once; `board.ts` (colour generator, library, uploads, mockups, sending) is a dynamic import that starts when `#board` nears the screen, is linked, or a "start" link is pressed. Fonts (25 display + Figtree and DM Sans in `public/brand-studio/fonts`, OFL) are never in a stylesheet: `fonts.ts` loads each with the FontFace API as `bs-<id>`, and case-study panels load theirs when near the screen. JS-built markup is styled from the global `src/styles/brand-studio.css` (scoped Astro styles don't reach it).
@@ -1006,9 +1088,10 @@ under reduced motion; the default CSS state is the finished page.
 7. **Draft lines added**: the `CF_Authorization` strictly necessary cookie (set only when someone signs in to send) is on `/cookies/` and `/privacy/`, flagged "Draft, awaiting review". The site still sets no cookies when you browse.
 8. **seo-check** now accepts a bare `alt` (minified empty alt). Decorative images on this page have empty alt on purpose.
 9. **Contrast**: a palette that fails AA for small text (Pura's Terracotta) puts its small text in a solid chip instead of on the swatch; Lighthouse's phone run counts 17px bold as normal text. The live preview name falls back to Dark when Primary on Light is under 4.5:1.
-Lighthouse /brand/ 94-96 / 100 / 100 / 100, axe 0 violations (also across all seven board steps, the Latte tab and the viewer at 1440 and 390), motion-check clear.
+   Lighthouse /brand/ 94-96 / 100 / 100 / 100, axe 0 violations (also across all seven board steps, the Latte tab and the viewer at 1440 and 390), motion-check clear.
 
 ## Deploy from one branch only (2026-11-28)
+
 On 2026-11-26 the main branch (`hu-man-rebrand`, with the Brand studio) was deployed live while the
 client accounts work lived only on `client-accounts`: sign-in, /account/, /admin/, /portfolio/start/
 and every form send (`/api/*` was missing from run_worker_first) went offline for two days.
@@ -1018,11 +1101,13 @@ and every form send (`/api/*` was missing from run_worker_first) went offline fo
 `curl -s https://humansoftwareagency.com/api/auth/session` must answer `{"ok":true,...}`.
 
 ## Sales flow: select, checkout, account, details (2026-11-30, branch `sales-flow`, not deployed)
+
 Order now, pay later: nothing is charged at checkout. Select (wall tile, concept page or the Sofia walkthrough)
 → `/get-started/` (tier, add-ons, total "to pay later") → account (email code, Google, Microsoft; skipped if
 signed in) → details (the request form or, for brand, the brand brief) → confirmation with an order reference
 (HM-XXXXXX). The order is a `projects` row (migration `0006_orders.sql`) and the studio gets "[New order]" or
 "[New brand request]". Stripe pay-after-preview is untouched and is the later pay step.
+
 - Shared pricing and validation: `site/src/data/order.ts` (page and Worker both import it). Prices only come
   from `pricing.ts`. CV rewrite add-on is £30. Brand has no price: "agreed after your free consultation".
 - Worker: `worker/accounts/orders.js` (`POST /api/account/order`). The old `/api/order` is unwired but kept.
@@ -1039,6 +1124,7 @@ signed in) → details (the request form or, for brand, the brand brief) → con
   emails the studio "[Portfolio request deleted]". The account stays open.
 
 ## Legal and security pass (2026-12-02, branch `sales-flow`, drafts awaiting a solicitor)
+
 - Terms: ordering online is a request (contract only when we accept in writing), 18+ to order, how to
   cancel with the model cancellation form (Consumer Contracts Regulations 2013) and 14-day refunds
   (`#cancelling`), complaints and ADR (ADR Regulations 2015). The checkout links them above Continue.
@@ -1048,6 +1134,9 @@ signed in) → details (the request form or, for brand, the brand brief) → con
 - API JSON replies carry `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`.
 - **No ® on anything that isn't a real registered mark** (Trade Marks Act 1994 s.95): Leah's decorative
   ® and Nadia's name ® became °; PRINCE2® stays. ™ is allowed.
+- Phone (+44 7988 450280) added to the legal pages' who line and the cancellation form (2026-12-03);
+  seo-check requires it there. Still not in the footer.
 - Still open (need Gurman): a business geographic address (E-Commerce Regs 2002, CCR 2013, Business
-  Names Act 1985), sole-trader registration (privacy says not yet, but the site takes orders), ICO data
-  protection fee, phone number on the legal pages, Sofia's walkthrough showing real stores.
+  Names Act 1985; never a home address: the one offered on 2026-12-03 was one, so use a
+  registered-address service), sole-trader registration (privacy says not yet, but the site takes orders), ICO data
+  protection fee, Sofia's walkthrough showing real stores.
