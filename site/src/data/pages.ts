@@ -22,6 +22,14 @@ export type PageKey =
   | 'free-ai-check'
   | 'web-design-leeds'
   | 'web-design-manchester'
+  | 'guides'
+  | 'guide-website-cost-leeds'
+  | 'guide-squarespace-or-custom'
+  | 'guide-google-and-chatgpt'
+  | 'guide-moving-website'
+  | 'guide-ai-enquiry-assistant'
+  | 'work-essence'
+  | 'work-calculator'
   | 'contact'
   | 'thanks'
   | 'start'
@@ -53,6 +61,8 @@ export interface PageInfo {
   schemaType: 'WebPage' | 'AboutPage' | 'CollectionPage' | 'FAQPage' | 'ContactPage';
   /** Kept out of search results, the sitemap and llms.txt (404, the form's thank-you page). */
   noindex?: boolean;
+  /** A middle step in the breadcrumb (guides sit under Guides, case studies under Our work). */
+  parent?: { label: string; path: string };
 }
 
 const words = [
@@ -197,6 +207,94 @@ export const pages: Record<PageKey, PageInfo> = {
     label: 'Web design in Manchester',
     ogHeadline: 'Manchester businesses, met in person.',
     schemaType: 'WebPage',
+  },
+  // Guides (docs/04 "Content plan"; words in src/data/guides.ts, draft awaiting sign-off).
+  guides: {
+    key: 'guides',
+    path: '/guides/',
+    title: 'Guides for small business websites | Hu/man',
+    description:
+      'Straight answers on website costs, Squarespace or custom, moving without losing rankings, getting found by Google and ChatGPT, and what AI assistants can do.',
+    label: 'Guides',
+    ogHeadline: 'Straight answers for small business websites.',
+    schemaType: 'CollectionPage',
+  },
+  'guide-website-cost-leeds': {
+    key: 'guide-website-cost-leeds',
+    path: '/guides/website-cost-leeds/',
+    title: 'How much does a website cost in Leeds? | Hu/man',
+    description: `What a small business website costs in Leeds, what moves the price, the running costs after launch and what to ask before you pay. Ours start at ${fromPrice}.`,
+    label: 'How much does a website cost in Leeds?',
+    ogHeadline: 'How much does a website cost in Leeds?',
+    schemaType: 'WebPage',
+    parent: { label: 'Guides', path: '/guides/' },
+  },
+  'guide-squarespace-or-custom': {
+    key: 'guide-squarespace-or-custom',
+    path: '/guides/squarespace-or-custom-website/',
+    title: 'Squarespace or a custom website? | Hu/man',
+    description:
+      'When Squarespace or Wix is the right choice, where builders hold a small business back, what a custom site changes, and how to move off one safely.',
+    label: 'Squarespace or a custom website?',
+    ogHeadline: 'Squarespace or a custom website?',
+    schemaType: 'WebPage',
+    parent: { label: 'Guides', path: '/guides/' },
+  },
+  'guide-google-and-chatgpt': {
+    key: 'guide-google-and-chatgpt',
+    path: '/guides/get-recommended-by-google-and-chatgpt/',
+    title: 'Getting recommended by Google and ChatGPT | Hu/man',
+    description:
+      'What actually helps a small business appear in Google’s AI Overviews and ChatGPT, what Google itself says, and why nobody can promise a place.',
+    label: 'How to get recommended by Google and ChatGPT',
+    ogHeadline: 'Getting recommended by Google and ChatGPT.',
+    schemaType: 'WebPage',
+    parent: { label: 'Guides', path: '/guides/' },
+  },
+  'guide-moving-website': {
+    key: 'guide-moving-website',
+    path: '/guides/move-website-without-losing-rankings/',
+    title: 'Move your website without losing rankings | Hu/man',
+    description:
+      'A checklist for moving a small business website: keep addresses, map 301 redirects, check indexing, and what to watch in Search Console after the move.',
+    label: 'How to move your website without losing rankings',
+    ogHeadline: 'Move your website without losing rankings.',
+    schemaType: 'WebPage',
+    parent: { label: 'Guides', path: '/guides/' },
+  },
+  'guide-ai-enquiry-assistant': {
+    key: 'guide-ai-enquiry-assistant',
+    path: '/guides/ai-enquiry-assistant-small-business/',
+    title: 'What an AI enquiry assistant can do | Hu/man',
+    description:
+      'What an AI enquiry assistant can and can’t do for a barber, salon or electrician, with examples, and how to run one honestly and safely.',
+    label: 'What an AI enquiry assistant can and can’t do',
+    ogHeadline: 'What an AI enquiry assistant can and can’t do.',
+    schemaType: 'WebPage',
+    parent: { label: 'Guides', path: '/guides/' },
+  },
+  // Case studies of the real projects (src/data/caseStudies.ts, draft awaiting sign-off).
+  'work-essence': {
+    key: 'work-essence',
+    path: '/work/essence/',
+    title: 'Essence Hair: salon website case study | Hu/man',
+    description:
+      'How we built a live, photo-led website for Essence Hair & Academy, a hair studio: clear services, a gallery and academy page, and booking one tap away.',
+    label: 'Essence Hair',
+    ogHeadline: 'Essence Hair: a photo-led salon website.',
+    schemaType: 'WebPage',
+    parent: { label: 'Our work', path: '/about/#work' },
+  },
+  'work-calculator': {
+    key: 'work-calculator',
+    path: '/work/the-calculator-app/',
+    title: 'The Calculator App: redesign case study | Hu/man',
+    description:
+      'How we redesigned The Calculator App: 130+ free UK and US calculators with instant search, featured tools, category hubs and answers people search for.',
+    label: 'The Calculator App',
+    ogHeadline: 'The Calculator App: 130+ calculators, redesigned.',
+    schemaType: 'WebPage',
+    parent: { label: 'Our work', path: '/about/#work' },
   },
   contact: {
     key: 'contact',

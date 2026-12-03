@@ -1,18 +1,33 @@
 ---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { withBase } from '../../config/paths';
-import head from '../../assets/brand/fingerprint-head.png';
+import headPng from '../../assets/brand/fingerprint-head.png';
+// Sized for how they show (load speed): the hero's print is a decoration at about 230px wide, the
+// brand card's tiles about 210px. The PNG and the 1120px gallery files competed with the headline's
+// font on slow phones.
+const head = await getImage({ src: headPng, format: 'webp', width: 560, quality: 82 });
 const gal = import.meta.glob('../../assets/brand-studio/gallery/*.webp', {
   eager: true,
   import: 'default',
-}) as Record<string, { src: string }>;
-const pick = (n: string) => gal[`../../assets/brand-studio/gallery/${n}.webp`].src;
+}) as Record<string, ImageMetadata>;
+const tile = async (n: string) =>
+  (
+    await getImage({
+      src: gal[`../../assets/brand-studio/gallery/${n}.webp`],
+      format: 'webp',
+      width: 480,
+      quality: 80,
+    })
+  ).src;
 /* Four sets of four designs; the brand card swaps to the next set every 35 seconds. */
-const sets = [
+const setNames = [
   ['salvatore', 'latte', 'orbit-labs', 'cake-corp'],
   ['ink-iron', 'bitwave', 'fold-studio', 'mango'],
   ['kinetic', 'luna', 'dot-matrix', 'level-up'],
   ['aerovane', 'hartley', 'maison-nord', 'grid-studio'],
-].map((set) => set.map(pick));
+];
+const sets = await Promise.all(setNames.map((set) => Promise.all(set.map(tile))));
 const play =
   '<svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l10 6-10 6z" fill="currentColor"></path></svg>';
 ---
@@ -45,7 +60,14 @@ const play =
       </div>
       <div class="v2-pix" aria-hidden="true">
         <div class="v2-lens amb-float">
-          <img src={head.src} width={head.width} height={head.height} alt="" />
+          <img
+            src={head.src}
+            width={head.attributes.width}
+            height={head.attributes.height}
+            alt=""
+            fetchpriority="low"
+            decoding="async"
+          />
         </div>
       </div>
     </section>
@@ -62,6 +84,8 @@ const play =
           <div class="v2-door__img">
             <img
               src={withBase('/v2/chloe.jpg')}
+              loading="lazy"
+              decoding="async"
               width="860"
               height="1520"
               alt="A CV portfolio design"
@@ -92,6 +116,8 @@ const play =
           <div class="v2-door__img" style="background:var(--ink)">
             <img
               src={withBase('/v2/essence.jpg')}
+              loading="lazy"
+              decoding="async"
               width="1920"
               height="1200"
               alt="Essence Hair, a live business website"
@@ -116,7 +142,7 @@ const play =
         <article class="v2-door v2-door--brand">
           <div class="v2-door__img v2-quad" data-sets={JSON.stringify(sets)}>
             {sets[0].map((u) => (
-              <img src={u} width="1120" height="1400" alt="" />
+              <img src={u} width="1120" height="1400" alt="" loading="lazy" decoding="async" />
             ))}
           </div>
           <div class="v2-door__body">

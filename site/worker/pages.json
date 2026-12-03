@@ -57,6 +57,42 @@
         "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
       ]
     },
+    "/guides/": {
+      "preload": [
+        "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
+        "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
+      ]
+    },
+    "/guides/ai-enquiry-assistant-small-business/": {
+      "preload": [
+        "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
+        "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
+      ]
+    },
+    "/guides/get-recommended-by-google-and-chatgpt/": {
+      "preload": [
+        "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
+        "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
+      ]
+    },
+    "/guides/move-website-without-losing-rankings/": {
+      "preload": [
+        "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
+        "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
+      ]
+    },
+    "/guides/squarespace-or-custom-website/": {
+      "preload": [
+        "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
+        "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
+      ]
+    },
+    "/guides/website-cost-leeds/": {
+      "preload": [
+        "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
+        "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
+      ]
+    },
     "/how-we-build/": {
       "preload": [
         "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
@@ -112,6 +148,18 @@
       ]
     },
     "/web-design-manchester/": {
+      "preload": [
+        "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
+        "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
+      ]
+    },
+    "/work/essence/": {
+      "preload": [
+        "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
+        "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"
+      ]
+    },
+    "/work/the-calculator-app/": {
       "preload": [
         "</_astro/montserrat-latin-800-normal.DIlMgMlR.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin",
         "</_astro/archivo-latin-400-normal.Bq1okebX.woff2>; rel=preload; as=font; type=\"font/woff2\"; crossorigin"

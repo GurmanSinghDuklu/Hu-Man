@@ -43,6 +43,8 @@ Location pages built 2026-11-21: /web-design-leeds/ and /web-design-manchester/ 
 5. What an AI enquiry assistant can and cannot do for a barber, salon or electrician.
 6. Case study pages, starting with Essence Hair Treatment and then real clients.
 
+Status (2026-12-03): items 1 to 5 are drafts at /guides/ (`site/src/data/guides.ts`) and item 6 at /work/essence/ and /work/the-calculator-app/ (`site/src/data/caseStudies.ts`), awaiting Gurman's sign-off. Still to do outside the site: company LinkedIn, GitHub and Facebook pages (then add them to `sameAs`), Search Console and Bing submission, Google Business Profile, listings.
+
 ## Measurement
 - Search Console (impressions, clicks, queries), Google Business Profile insights, and Lighthouse.
 - A monthly AI-visibility check: a fixed list of 20 local queries run in Google (AI Overviews and AI Mode), ChatGPT and Perplexity, recording whether the business appears and which sources are cited. Keep the same list to compare month by month. BrightLocal offers a tracker; manual works to start.

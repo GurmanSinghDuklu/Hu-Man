@@ -1156,3 +1156,18 @@ Long jumps (over 1.4 windows) cut through black (`.wt-veil.cut`) instead of fast
 on Sofia at 20 Mbit/s with the GPU: picture more than 3 frames off 7-13 times per full scroll (was
 470-509), ready 2.6 s (was 4.2). Headless Chromium draws in software unless launched with
 `--use-angle=metal --enable-gpu --ignore-gpu-blocklist`; measure with that or frame times look ~2x worse.
+
+## Guides, case studies, home image weight (2026-12-03, branch `sales-flow`, drafts awaiting sign-off)
+- **/guides/** (CollectionPage) and five guides (`src/data/guides.ts`, `GuidePage.astro`, `pages/guides/[slug].astro`):
+  website cost in Leeds, Squarespace or custom, getting recommended by Google and ChatGPT, moving without
+  losing rankings, what an AI enquiry assistant can and can't do. Each has an Article + its own FAQPage; prices
+  only through pricing.ts; no market statistics; outside sources listed at the foot. Footer "Guides" link.
+- **/work/essence/** and **/work/the-calculator-app/** (`src/data/caseStudies.ts`, `pages/work/[slug].astro`):
+  what was built, no outcomes. Essence's full-page capture is cropped above "What our clients say"
+  (`src/assets/work/essence-scroll-top.jpg`): never use `essence-scroll.jpg`. About's work cards link to them.
+  `/work/` itself still redirects to /about/#work.
+- `PageInfo.parent` adds a middle breadcrumb step (schema); og cards use the parent's label in the lens tag.
+- Adding a guide or case study: data entry, `pages.ts` key, `llms.ts` pageKeys, `run_worker_first`, a
+  slashless line in `_redirects`, `scripts/axe.mjs` PAGES, and `npm run og-images` (commit only the new card).
+- Home: the hero print is a 560px WebP at low priority and the "Start here" pictures lazy-load (Lighthouse 96 -> 99).
+  Other pages' simulated LCP (2.6-2.9 s) is Lighthouse's pessimistic estimate; observed LCP is 0.1 s (the h1).

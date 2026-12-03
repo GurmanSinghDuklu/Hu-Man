@@ -1,0 +1,107 @@
+---
+/** The guides index (/guides/): every guide in src/data/guides.ts (draft copy, 3 Dec 2026). */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import InnerHero from '../../components/InnerHero.astro';
+import TalkBanner from '../../components/TalkBanner.astro';
+import { guides, guidesIntro } from '../../data/guides';
+import { pages } from '../../data/pages';
+import { withBase } from '../../config/paths';
+---
+
+<BaseLayout page="guides">
+  <SiteHeader slot="header" />
+
+  <InnerHero label={guidesIntro.label} lens="Lens 10 / Guides">
+    <Fragment slot="title">{guidesIntro.title}</Fragment>
+    <Fragment slot="lede">{guidesIntro.lede}</Fragment>
+  </InnerHero>
+
+  <section class="band grid section guides" aria-labelledby="guides-title">
+    <div class="sheet">
+      <p class="label" data-reveal>
+        All guides
+      </p>
+      <h2 id="guides-title" class="display display--m" data-reveal="lines">
+        Read before you spend.
+      </h2>
+      <ol class="guides__list">
+        {guides.map((g, i) => (
+          <li class="guides__item" data-reveal style={`--reveal-delay:${(i % 3) * 0.06}s`}>
+            <a href={withBase(pages[g.key].path)}>
+              <span class="guides__n" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="guides__title">{g.title}</span>
+              <span class="guides__desc">{pages[g.key].description}</span>
+              <span class="guides__meta">{g.minutes} min read</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <TalkBanner />
+
+  <SiteFooter slot="footer" />
+</BaseLayout>
+
+<style>
+  .guides__list {
+    display: grid;
+    gap: 1rem max(16px, calc(var(--u) * 0.33));
+    margin: clamp(2rem, calc(var(--u) * 0.6), 3.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guides__item a {
+    display: grid;
+    gap: 0.6rem;
+    height: 100%;
+    padding: clamp(1.25rem, calc(var(--u) * 0.33), 2rem);
+    border: 1px solid var(--ink);
+    border-top-right-radius: calc(var(--u) * 0.72);
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .guides__item a:hover,
+  .guides__item a:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .guides__n,
+  .guides__meta {
+    font: 500 0.78rem / 1 var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+
+  .guides__title {
+    font: 800 clamp(1.15rem, calc(var(--u) * 0.26), 1.55rem) / 1.08 var(--font-display);
+    text-transform: uppercase;
+  }
+
+  .guides__desc {
+    line-height: 1.5;
+  }
+
+  @media (min-width: 48rem) {
+    .guides__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .guides__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
