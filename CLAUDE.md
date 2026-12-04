@@ -1174,3 +1174,16 @@ on Sofia at 20 Mbit/s with the GPU: picture more than 3 frames off 7-13 times pe
   slashless line in `_redirects`, `scripts/axe.mjs` PAGES, and `npm run og-images` (commit only the new card).
 - Home: the hero print is a 560px WebP at low priority and the "Start here" pictures lazy-load (Lighthouse 96 -> 99).
   Other pages' simulated LCP (2.6-2.9 s) is Lighthouse's pessimistic estimate; observed LCP is 0.1 s (the h1).
+
+## Home hero globe (2026-12-04, branch `sales-flow`)
+The round lens behind the fingerprint head is a turning Earth (`src/scripts/home-globe.ts`, Canvas 2D, no
+library): continents as white dots over the lens's own flowing gradient (the sea), a CSS light/rim layer
+(`.v2-lens::after`) for depth, the head still in front, a Signal-green dot on Leeds. Land is a 1-bit mask
+over a 9,000-point Fibonacci sphere from Natural Earth 1:110m land (public domain), 1.5 kB of base64.
+Starts with the UK facing, turns once per 40 s with the Earth's tilt, west to east.
+1. **One still frame on idle; turning starts on the first interaction** (pointer, scroll, wheel, key,
+   touch). Turning from page load put a 0.7 s task at first paint on Lighthouse's phone (99 -> 79).
+2. Runs only while on screen and the tab is visible; reduced motion draws the still frame only.
+3. Screenshot it with a page `clip`, not an element screenshot: `amb-float` keeps it moving.
+- The home hero stacks below 56rem (text full width, globe centred, 280px max): it had no phone layout,
+  so the headline was squeezed and the circle ran off the screen.
