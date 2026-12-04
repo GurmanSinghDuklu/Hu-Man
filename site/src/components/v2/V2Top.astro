@@ -444,7 +444,7 @@ const play =
     z-index: 1;
   }
   .v2-pix {
-    flex: 0 0 300px;
+    flex: 0 0 min(400px, 34vw);
   }
   /* Phones and small tablets: text first at full width, then the globe, centred and smaller
      (the side-by-side row squeezed the headline and pushed the circle off the screen). */
@@ -456,7 +456,7 @@ const play =
     }
     .v2-pix {
       flex: none;
-      width: min(68vw, 280px);
+      width: min(80vw, 340px);
       align-self: center;
     }
   }
