@@ -29,6 +29,14 @@ export default defineConfig({
   // Every page is a folder (/about/), so links, canonicals and the sitemap all end in a slash.
   trailingSlash: 'always',
   output: 'static',
+  // Dev server only (builds are unaffected; the user approved this on 2026-12-04): Vite 8.3 refuses
+  // to serve any file whose path contains ':' (a Windows safeguard), and this project lives in
+  // "Hu:Man", so under npm run dev every font, image, style and script failed. No allow list gets
+  // past that check, so it is off for the dev server, which still listens on this machine only and
+  // keeps Vite's CORS limits. If the folder is renamed without the ':', delete this block.
+  vite: {
+    server: { fs: { strict: false } },
+  },
   compressHTML: true,
   // No code blocks on the site; Shiki's inline styles would also clash with the CSP.
   markdown: { syntaxHighlight: false },

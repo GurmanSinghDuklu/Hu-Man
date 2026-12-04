@@ -1185,5 +1185,8 @@ Starts with the UK facing, turns once per 40 s with the Earth's tilt, west to ea
    touch). Turning from page load put a 0.7 s task at first paint on Lighthouse's phone (99 -> 79).
 2. Runs only while on screen and the tab is visible; reduced motion draws the still frame only.
 3. Screenshot it with a page `clip`, not an element screenshot: `amb-float` keeps it moving.
+- **Dev server needs `vite.server.fs.strict: false`** (astro.config.mjs, approved 2026-12-04): Vite 8.3 refuses
+  any path containing `:`, and the project folder is `Hu:Man`, so `npm run dev` served no fonts, images, styles
+  or scripts. Dev only; builds are unaffected. Remove it if the folder is ever renamed without the colon.
 - The home hero stacks below 56rem (text full width, globe centred, 280px max): it had no phone layout,
   so the headline was squeezed and the circle ran off the screen.
