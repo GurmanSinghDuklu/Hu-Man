@@ -119,8 +119,8 @@ const play =
               src={withBase('/v2/essence.jpg')}
               loading="lazy"
               decoding="async"
-              width="1920"
-              height="1200"
+              width="812"
+              height="609"
               alt="Essence Hair, a live business website"
             />
           </div>
@@ -571,6 +571,25 @@ const play =
     transform: translateY(-14px) scale(1.05);
     z-index: 3;
     box-shadow: 0 32px 60px rgba(11, 13, 10, 0.35);
+  }
+  /* Phones and small tablets: one card per row. Three flex columns squeezed each card to ~90px at
+     390px wide. The hover grow-and-lift is off here too (a tap leaves :hover stuck on touch). */
+  @media (max-width: 56rem) {
+    .v2-doors-head {
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    .v2-doors {
+      flex-direction: column;
+      gap: 16px;
+    }
+    .v2-doors .v2-door,
+    .v2-doors:hover .v2-door,
+    .v2-doors .v2-door:hover {
+      flex: none;
+      transform: none;
+      box-shadow: none;
+    }
   }
   .v2-door__img {
     aspect-ratio: 4/3;
