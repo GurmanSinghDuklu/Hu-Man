@@ -44,7 +44,7 @@ const headlineSize = longest > 10 ? 66 : 78;
         <span class="label">{domain}</span>
       </div>
       <div class="card__collage">
-        <Collage variant="inner" lens={`Lens / ${page.label}`} />
+        <Collage variant="inner" lens={`Lens / ${page.parent?.label ?? page.label}`} />
       </div>
     </div>
   </body>

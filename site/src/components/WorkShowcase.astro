@@ -6,6 +6,9 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { projects as projectFacts, type Project as ProjectFacts } from '../data/projects';
+import { caseStudies } from '../data/caseStudies';
+import { pages } from '../data/pages';
+import { withBase } from '../config/paths';
 
 const images = import.meta.glob<{ default: ImageMetadata }>('../assets/our-work/*.jpg', {
   eager: true,
@@ -120,15 +123,26 @@ const pic = (w: Win, width: number) => ({
         </div>
         <div class="sheet project__about">
           <p>{facts.summary}</p>
-          {facts.url ? (
-            <a class="more-link" href={facts.url} target="_blank" rel="noopener noreferrer">
-              Visit the live site
-              <span class="visually-hidden">: {p.name} (opens in a new tab)</span>{' '}
-              <span aria-hidden="true">↗</span>
-            </a>
-          ) : (
-            <p class="label">Concept · Not live</p>
-          )}
+          <span class="project__links">
+            {(() => {
+              const study = caseStudies.find((c) => c.project.id === p.id);
+              return study ? (
+                <a class="more-link" href={withBase(pages[study.key].path)}>
+                  Read the case study<span class="visually-hidden">: {p.name}</span>{' '}
+                  <span aria-hidden="true">→</span>
+                </a>
+              ) : null;
+            })()}
+            {facts.url ? (
+              <a class="more-link" href={facts.url} target="_blank" rel="noopener noreferrer">
+                Visit the live site
+                <span class="visually-hidden">: {p.name} (opens in a new tab)</span>{' '}
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              <p class="label">Concept · Not live</p>
+            )}
+          </span>
         </div>
         <div class="sheet project__windows">
           <figure class="win win--tall" data-reveal="unmask">
@@ -204,6 +218,12 @@ const pic = (w: Win, width: number) => ({
     align-items: baseline;
     gap: 0.75rem 2rem;
     padding-top: clamp(1.5rem, calc(var(--u) * 0.45), 2.5rem);
+  }
+
+  .project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
   }
 
   .project__about p:first-child {

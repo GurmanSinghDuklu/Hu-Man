@@ -242,9 +242,11 @@ for (const file of htmlFiles) {
     fail(where, `Markdown copy ${md} is missing`);
   }
   // Contact details in the raw HTML: the email on every page (footer), the phone on the contact
-  // page only (Gurman took it out of the footer, 2026-10-27).
+  // page and the four legal pages (Gurman took it out of the footer, 2026-10-27; the legal pages
+  // name it for consumer law, 2026-12-03).
   const facts = ['humansoftwareagency@gmail.com'];
-  if (file === 'contact/index.html') facts.push('+44 7988 450280');
+  const phonePages = ['contact', 'terms', 'privacy', 'cookies', 'user-agreement'];
+  if (phonePages.some((p) => file === `${p}/index.html`)) facts.push('+44 7988 450280');
   for (const fact of facts) {
     if (!rawText(doc).includes(fact)) fail(where, `"${fact}" is not in the raw HTML`);
   }
@@ -274,6 +276,26 @@ for (const file of htmlFiles.filter((f) => !NOINDEX_FILES.has(f))) {
 
 // Nothing may shut out a crawler: robots.txt rules, and the host's header file.
 const headersFile = await readFile(`${dist}_headers`, 'utf8').catch(() => '');
+// Markdown copies name their page as canonical (Search Console "Duplicate without user-selected
+// canonical"): one rule per path depth, on the production domain.
+if (headersFile) {
+  for (const [path, target] of [
+    ['/index.html.md', '/'],
+    ['/:page/index.html.md', '/:page/'],
+    ['/:section/:page/index.html.md', '/:section/:page/'],
+  ]) {
+    const rule = new RegExp(
+      `^${path.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}\\s*\\n\\s+Link: <${productionUrl.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}${target.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}>; rel="canonical"`,
+      'm',
+    );
+    if (!rule.test(headersFile)) fail('_headers', `no canonical Link header for ${path}`);
+  }
+  const deepest = Math.max(
+    ...[...(html ? Object.keys(html) : [])].map((f) => f.split('/').length - 1),
+  );
+  if (deepest > 2)
+    fail('_headers', `a page is ${deepest} folders deep: add a canonical rule for it`);
+}
 if (/X-Robots-Tag/i.test(headersFile) && !noindexBuild)
   fail('_headers', 'sets X-Robots-Tag on the live site');
 

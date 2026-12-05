@@ -14,6 +14,8 @@ import { tiers, portfolioTiers, carePlans } from './pricing';
 import { faq, agenticFaq, checkFaq, portfolioFaq, brandFaq } from './faq';
 import { term, definition } from './agentic';
 import { cities, type CityKey } from './cities';
+import { guides, guideByKey } from './guides';
+import { caseByKey } from './caseStudies';
 import { method, methodName } from './process';
 import { lastModified, pageFile, firstAdded } from '../lib/lastModified';
 import { heroVideos, isoDuration, type HeroVideoKey } from './heroVideos';
@@ -193,7 +195,17 @@ export function buildSchema(key: PageKey, abs: AbsUrl, videos: PageVideo[] = [])
       '@id': ids.breadcrumb,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: pages.index.label, item: abs('/') },
-        { '@type': 'ListItem', position: 2, name: page.label, item: url },
+        ...(page.parent
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: page.parent.label,
+                item: abs(page.parent.path),
+              },
+            ]
+          : []),
+        { '@type': 'ListItem', position: page.parent ? 3 : 2, name: page.label, item: url },
       ],
     });
   }
@@ -404,6 +416,58 @@ export function buildSchema(key: PageKey, abs: AbsUrl, videos: PageVideo[] = [])
     webPage['@type'] = ['WebPage', 'FAQPage'];
     webPage.about = [{ '@id': `${url}#service` }, { '@id': ids.org }];
     webPage.mainEntity = questions(city.faq);
+  }
+
+  // The guides index: a list of every guide (2026-12-03).
+  if (key === 'guides') {
+    webPage.mainEntity = {
+      '@type': 'ItemList',
+      itemListElement: guides.map((g, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: abs(pages[g.key].path),
+        name: g.title,
+      })),
+    };
+  }
+
+  // Each guide: an Article by the studio, and its own FAQ (2026-12-03).
+  const guide = guideByKey(key);
+  if (guide) {
+    graph.push({
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: guide.title,
+      description: page.description,
+      datePublished: guide.published,
+      dateModified: guide.updated,
+      inLanguage: 'en-GB',
+      author: { '@id': ids.org },
+      publisher: { '@id': ids.org },
+      mainEntityOfPage: { '@id': ids.page },
+      image,
+      ...(guide.sources && { citation: guide.sources.map((src) => src.url) }),
+    });
+    webPage['@type'] = ['WebPage', 'FAQPage'];
+    webPage.about = [{ '@id': `${url}#article` }, { '@id': ids.org }];
+    webPage.mainEntity = questions(guide.faq);
+  }
+
+  // Each case study: the live site we made, as a creative work by the studio (2026-12-03).
+  const study = caseByKey(key);
+  if (study) {
+    graph.push({
+      '@type': 'CreativeWork',
+      '@id': `${url}#work`,
+      name: study.project.name,
+      description: study.project.summary,
+      genre: study.type,
+      keywords: study.scope.join(', '),
+      dateCreated: String(study.year),
+      creator: { '@id': ids.org },
+      ...(study.project.url && { url: study.project.url, sameAs: study.project.url }),
+    });
+    webPage.about = [{ '@id': `${url}#work` }, { '@id': ids.org }];
   }
 
   return { '@context': 'https://schema.org', '@graph': graph };

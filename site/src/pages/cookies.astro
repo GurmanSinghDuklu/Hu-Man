@@ -11,19 +11,20 @@ import { withBase } from '../config/paths';
 // sessionStorage or document.cookie anywhere in src/ (motion-check fails if a page stores any).
 // 2026-11-23: the client area (worker/accounts/) sets one login cookie, __Host-hm_session, only
 // from /api/auth/* (setup and login); worker tests check no other route sets a cookie.
+// 2026-12-02: __Host-hm_oauth (oauth.js, 10 minutes, Google/Microsoft sign-in only) added here.
 ---
 
 <BaseLayout page="cookies">
   <SiteHeader slot="header" />
 
-  <LegalDoc title="Cookie policy" updated="23 November 2026">
+  <LegalDoc title="Cookie policy" updated="3 December 2026">
     <h2>The short version</h2>
     <p>
       The public pages of this website set no cookies. It runs no analytics, advertising or
       tracking, and stores nothing in your browser. That is why there is no cookie banner asking you
-      to accept anything. The one cookie we ever set is for people who log in to their account: it
-      keeps them logged in. The fingerprint button at the bottom right of every page shows this
-      summary at any time.
+      to accept anything. The only cookies we ever set are for people who log in to their account:
+      one keeps them logged in, and a short-lived one protects signing in with Google or Microsoft.
+      The fingerprint button at the bottom right of every page shows this summary at any time.
     </p>
 
     <h2>What cookies are</h2>
@@ -52,6 +53,13 @@ import { withBase } from '../config/paths';
       you never log in, it is never set.
     </p>
     <p>
+      If you choose "Continue with Google" or "Continue with Microsoft", we set one more cookie,
+      <code>__Host-hm_oauth</code>, while you sign in with them. It holds random codes that check
+      the reply really comes from the sign-in you started (this stops someone else's sign-in being
+      slipped into yours). It lasts at most 10 minutes and is deleted as soon as you're signed in.
+      It is strictly necessary for the sign-in you asked for, so it doesn't need consent either.
+    </p>
+    <p>
       If you pay by card from your account, you go to Stripe's own payment page (on stripe.com).
       Stripe sets its own cookies there, under its own cookie policy; none are set on our site.
     </p>
@@ -66,13 +74,11 @@ import { withBase } from '../config/paths';
       that are strictly necessary to protect a service don't need consent.
     </p>
 
-    <h2>Signing in to send a brand board</h2>
+    <h2>Sending a brand board</h2>
     <p>
-      <strong>Draft, awaiting review.</strong> Only if you choose to send a brand board from the
-      Brand identity page, you sign in through Cloudflare Access with a one-time code sent to your
-      email. Signing in sets one strictly necessary cookie, <code>CF_Authorization</code>, which
-      keeps you signed in so your board and uploads reach us. It is set only when you sign in, never
-      by visiting the site, and it isn't used for tracking or advertising.
+      Coming soon. Building a brand board on the Brand identity page sets no cookies: for now you
+      download your board and email it to us. When sending it straight from the page is switched on,
+      this policy will say first which sign-in cookie it uses and why.
     </p>
 
     <h2>When you leave this site</h2>

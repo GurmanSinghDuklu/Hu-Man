@@ -1,0 +1,20 @@
+---
+/** One guide: the words are in src/data/guides.ts (draft copy, 3 Dec 2026, awaiting sign-off). */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import GuidePage from '../../components/GuidePage.astro';
+import { guides, type Guide } from '../../data/guides';
+
+export function getStaticPaths() {
+  return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+
+const { guide } = Astro.props as { guide: Guide };
+---
+
+<BaseLayout page={guide.key}>
+  <SiteHeader slot="header" />
+  <GuidePage guide={guide.key} />
+  <SiteFooter slot="footer" />
+</BaseLayout>

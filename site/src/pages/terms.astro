@@ -12,6 +12,9 @@ import { withBase } from '../config/paths';
 // page. Keep them in step with docs/02-offer-and-pricing.md.
 // Added 2026-11-17 (draft, for the same review): your content (4), example designs (7) and
 // hosting (11; later sections renumbered). The 30-days-late hosting rule mirrors section 12's.
+// Added 2026-12-02 (draft, same review): ordering online and age (2), how to cancel with the
+// model cancellation form and refund timing (Consumer Contracts Regulations 2013, 12), and the
+// complaints and ADR route (ADR Regulations 2015, 14).
 ---
 
 <BaseLayout page="terms">
@@ -19,8 +22,8 @@ import { withBase } from '../config/paths';
 
   <LegalDoc
     title="Terms and conditions"
-    updated="23 November 2026"
-    note="These terms are new and are awaiting review. Sections 4, 7 and 11 had additions on 17 November 2026. If anything here differs from the written quote you accept, your quote applies."
+    updated="2 December 2026"
+    note="These terms are new and are awaiting review. Sections 2, 12 and 14 had additions on 2 December 2026. If anything here differs from the written quote you accept, your quote applies."
   >
     <h2>1. About these terms</h2>
     <p>
@@ -50,6 +53,16 @@ import { withBase } from '../config/paths';
         about them before you commit.
       </li>
       <li>We are not registered for VAT, so no VAT is added to our prices.</li>
+      <li>
+        Ordering on this site, for example from the Get started page, is a request, not a purchase.
+        Nothing is charged when you order. A contract only starts when we accept your order in
+        writing, by email or in your account, with what is included and the price. We may decline an
+        order, for example if we can't build what's asked for; if we do, you owe nothing.
+      </li>
+      <li>
+        To order, you must be 18 or over. If you are buying for a business, you confirm you are
+        allowed to agree to these terms for it.
+      </li>
     </ul>
 
     <h2>3. Paying</h2>
@@ -187,12 +200,21 @@ import { withBase } from '../config/paths';
       </li>
     </ul>
 
-    <h2>12. Cancelling</h2>
+    <h2 id="cancelling">12. Cancelling</h2>
     <ul>
       <li>
-        If you are buying as an individual rather than for a business, you have 14 days from
-        accepting your quote to cancel without giving a reason. If you ask us to start work within
-        those 14 days and then cancel, you pay for the work done up to the point you cancel.
+        If you are buying as an individual rather than for a business, you have 14 days from the day
+        the contract starts (when you accept your quote, or we accept your order) to cancel without
+        giving a reason. If you ask us to start work within those 14 days and then cancel, you pay
+        for the work done up to the point you cancel. If the work is finished and, as you asked,
+        delivered within those 14 days, you can no longer cancel it; we ask you to confirm this
+        before we start. Section 3 explains the same for instant portfolios.
+      </li>
+      <li>
+        To cancel, tell us clearly: email{' '}
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a> or write to us. You can
+        use the form below, but you don't have to. We refund any payment you are owed within 14 days
+        of hearing from you, by the same method you paid with, and there is no fee for cancelling.
       </li>
       <li>
         At any other time, you can stop a project by telling us in writing. You pay for the work
@@ -208,6 +230,24 @@ import { withBase } from '../config/paths';
         something unlawful. We tell you in writing first.
       </li>
     </ul>
+
+    <h3>Cancellation form</h3>
+    <p>
+      Only fill in and send this if you want to cancel. Copy it into an email to{' '}
+      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.
+    </p>
+    <blockquote class="legal-form">
+      <p>
+        To: {site.founder}, trading as {site.fullName}, {site.contact.email}, phone{' '}
+        {site.contact.phone}
+      </p>
+      <p>I hereby give notice that I cancel my contract for the supply of the following service:</p>
+      <p>Ordered on / accepted on:</p>
+      <p>Order reference (if you have one):</p>
+      <p>Your name:</p>
+      <p>Your email address:</p>
+      <p>Date:</p>
+    </blockquote>
 
     <h2>13. Our responsibility to you</h2>
     <ul>
@@ -245,6 +285,12 @@ import { withBase } from '../config/paths';
         AI models), and new features or changes you ask for. On a care plan, we fix these within
         your plan's included time. Beyond that, or without a plan, we tell you the cost first and
         only go ahead once you agree.
+      </li>
+      <li>
+        If we can't settle a complaint between us, we will tell you in writing the name and website
+        of an alternative dispute resolution (ADR) provider that could help, and whether we agree to
+        use it. For free advice on your rights as a consumer, contact Citizens Advice
+        (citizensadvice.org.uk). You can always go to court instead.
       </li>
     </ul>
 

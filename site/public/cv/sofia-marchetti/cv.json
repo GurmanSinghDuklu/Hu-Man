@@ -14,7 +14,7 @@
     "hubTitle": "Choose a door",
     "hubHint": "Pick a shop to step inside, or keep scrolling to walk on.",
     "backToMall": "Go back to the mall",
-    "footerNote": "Sample portfolio. Sofia Marchetti is a sample, not a real person; brand names are used for illustration only.",
+    "footerNote": "Sample portfolio: Sofia Marchetti is not a real person. Every scene is an AI-generated image; shop names are used for illustration only and those brands are not connected with HU/MAN.",
     "mallButton": "Go back to the mall",
     "hub2Title": "Beyond the shop floor",
     "hub2Hint": "The rest of the story: highlights, life off duty, and what comes next."
@@ -520,12 +520,7 @@
   ],
   "contact": {
     "email": "hello@sofia-marchetti.example",
-    "links": [
-      {
-        "label": "LinkedIn",
-        "href": "https://www.linkedin.com/in/sofia-marchetti-sample"
-      }
-    ]
+    "links": []
   },
   "cta": {
     "heading": "Want a walkthrough CV like this?",

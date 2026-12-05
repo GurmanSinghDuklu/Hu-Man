@@ -1,0 +1,230 @@
+---
+/**
+ * The body of one guide (/guides/<slug>/). All the words come from src/data/guides.ts; this file
+ * only lays them out: hero, the sections as a readable column, the FAQ (the same copy feeds the
+ * page's FAQPage schema), what to read next, and any outside sources.
+ */
+import InnerHero from './InnerHero.astro';
+import TalkBanner from './TalkBanner.astro';
+import { guideByKey, type GuideKey } from '../data/guides';
+import { withBase } from '../config/paths';
+
+interface Props {
+  guide: GuideKey;
+}
+
+const g = guideByKey(Astro.props.guide)!;
+const date = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(new Date(`${g.updated}T12:00:00Z`));
+---
+
+<InnerHero label="Guide" lens="Lens 10 / Guides" longWords>
+  <Fragment slot="title">{g.title}</Fragment>
+  <Fragment slot="lede">{g.lede}</Fragment>
+  <p slot="after" class="guide__meta">
+    Updated <time datetime={g.updated}>{date}</time> · {g.minutes} min read ·
+    <a href={withBase('/guides/')}>All guides</a>
+  </p>
+</InnerHero>
+
+<article class="band grid section guide" aria-labelledby="ihero-title">
+  <div class="sheet guide__sheet">
+    {g.sections.map((s, i) => (
+      <section class="guide__part" aria-labelledby={`part-${i + 1}`}>
+        <h2 id={`part-${i + 1}`} class="guide__h">
+          {s.title}
+        </h2>
+        {s.paragraphs?.map((p) => (
+          <p>{p}</p>
+        ))}
+        {s.list && (
+          <ul>
+            {s.list.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        )}
+        {s.after?.map((p) => (
+          <p>{p}</p>
+        ))}
+      </section>
+    ))}
+
+    {g.sources && (
+      <aside class="guide__sources" aria-label="Sources">
+        <p class="label">Sources</p>
+        <ul>
+          {g.sources.map((src) => (
+            <li>
+              <a href={src.url} target="_blank" rel="noopener noreferrer">
+                {src.text}
+                <span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+</article>
+
+<section class="band band--paper-2 section guide-faq" aria-labelledby="faq-title">
+  <div class="sheet">
+    <p class="label">Questions</p>
+    <h2 id="faq-title" class="display display--s">
+      Quick answers
+    </h2>
+    <dl class="guide-faq__list">
+      {g.faq.map((item) => (
+        <div class="guide-faq__item">
+          <dt>{item.q}</dt>
+          <dd>{item.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<nav class="band grid section guide-next" aria-labelledby="next-title">
+  <div class="sheet">
+    <p class="label">Read next</p>
+    <h2 id="next-title" class="display display--s">
+      Keep going
+    </h2>
+    <ul class="guide-next__list">
+      {g.next.map((link) => (
+        <li>
+          <a href={withBase(link.path)}>
+            {link.text} <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<TalkBanner />
+
+<style>
+  .guide__meta {
+    margin-top: 1.25rem;
+    font: 500 0.8rem / 1.5 var(--font-mono);
+    letter-spacing: 0.04em;
+  }
+
+  .guide__meta a {
+    color: inherit;
+  }
+
+  .guide__sheet {
+    max-width: calc(68ch + 2 * var(--gutter, 1.25rem));
+  }
+
+  .guide__part + .guide__part {
+    margin-top: clamp(2.5rem, calc(var(--u) * 0.7), 4rem);
+  }
+
+  .guide__h {
+    margin: 0 0 1rem;
+    font: 800 clamp(1.5rem, calc(var(--u) * 0.36), 2.1rem) / 1.08 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+
+  .guide__part p,
+  .guide__part li {
+    font-size: clamp(1.02rem, calc(var(--u) * 0.18), 1.15rem);
+    line-height: 1.65;
+  }
+
+  .guide__part p {
+    margin: 0 0 1rem;
+  }
+
+  .guide__part ul {
+    margin: 0 0 1rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .guide__part li {
+    margin-bottom: 0.5rem;
+  }
+
+  .guide__sources {
+    margin-top: clamp(2.5rem, calc(var(--u) * 0.7), 4rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .guide__sources ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .guide-faq__list {
+    display: grid;
+    gap: 1rem max(16px, calc(var(--u) * 0.33));
+    margin: clamp(2rem, calc(var(--u) * 0.6), 3.5rem) 0 0;
+  }
+
+  .guide-faq__item {
+    padding: clamp(1.25rem, calc(var(--u) * 0.33), 2rem);
+    border: 1px solid var(--ink);
+    border-top-right-radius: calc(var(--u) * 0.72);
+    background: var(--paper);
+  }
+
+  .guide-faq__item dt {
+    font: 800 clamp(1.05rem, calc(var(--u) * 0.22), 1.35rem) / 1.05 var(--font-display);
+    text-transform: uppercase;
+  }
+
+  .guide-faq__item dd {
+    margin: 0.6rem 0 0;
+    line-height: 1.5;
+  }
+
+  .guide-next__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guide-next__list a {
+    display: block;
+    height: 100%;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: clamp(1rem, calc(var(--u) * 0.2), 1.2rem);
+    line-height: 1.3;
+    text-decoration: none;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .guide-next__list a:hover,
+  .guide-next__list a:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  @media (min-width: 48rem) {
+    .guide-faq__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guide-next__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

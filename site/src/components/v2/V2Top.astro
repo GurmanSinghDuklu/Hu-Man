@@ -1,18 +1,33 @@
 ---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { withBase } from '../../config/paths';
-import head from '../../assets/brand/fingerprint-head.png';
+import headPng from '../../assets/brand/fingerprint-head.png';
+// Sized for how they show (load speed): the hero's print is a decoration at about 230px wide, the
+// brand card's tiles about 210px. The PNG and the 1120px gallery files competed with the headline's
+// font on slow phones.
+const head = await getImage({ src: headPng, format: 'webp', width: 560, quality: 82 });
 const gal = import.meta.glob('../../assets/brand-studio/gallery/*.webp', {
   eager: true,
   import: 'default',
-}) as Record<string, { src: string }>;
-const pick = (n: string) => gal[`../../assets/brand-studio/gallery/${n}.webp`].src;
+}) as Record<string, ImageMetadata>;
+const tile = async (n: string) =>
+  (
+    await getImage({
+      src: gal[`../../assets/brand-studio/gallery/${n}.webp`],
+      format: 'webp',
+      width: 480,
+      quality: 80,
+    })
+  ).src;
 /* Four sets of four designs; the brand card swaps to the next set every 35 seconds. */
-const sets = [
+const setNames = [
   ['salvatore', 'latte', 'orbit-labs', 'cake-corp'],
   ['ink-iron', 'bitwave', 'fold-studio', 'mango'],
   ['kinetic', 'luna', 'dot-matrix', 'level-up'],
   ['aerovane', 'hartley', 'maison-nord', 'grid-studio'],
-].map((set) => set.map(pick));
+];
+const sets = await Promise.all(setNames.map((set) => Promise.all(set.map(tile))));
 const play =
   '<svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14"><path d="M1 1l10 6-10 6z" fill="currentColor"></path></svg>';
 ---
@@ -44,8 +59,16 @@ const play =
         </div>
       </div>
       <div class="v2-pix" aria-hidden="true">
-        <div class="v2-lens amb-float">
-          <img src={head.src} width={head.width} height={head.height} alt="" />
+        <div class="v2-lens amb-float" data-globe>
+          <canvas class="v2-globe"></canvas>
+          <img
+            src={head.src}
+            width={head.attributes.width}
+            height={head.attributes.height}
+            alt=""
+            fetchpriority="low"
+            decoding="async"
+          />
         </div>
       </div>
     </section>
@@ -62,6 +85,8 @@ const play =
           <div class="v2-door__img">
             <img
               src={withBase('/v2/chloe.jpg')}
+              loading="lazy"
+              decoding="async"
               width="860"
               height="1520"
               alt="A CV portfolio design"
@@ -92,8 +117,10 @@ const play =
           <div class="v2-door__img" style="background:var(--ink)">
             <img
               src={withBase('/v2/essence.jpg')}
-              width="1920"
-              height="1200"
+              loading="lazy"
+              decoding="async"
+              width="812"
+              height="609"
               alt="Essence Hair, a live business website"
             />
           </div>
@@ -116,7 +143,7 @@ const play =
         <article class="v2-door v2-door--brand">
           <div class="v2-door__img v2-quad" data-sets={JSON.stringify(sets)}>
             {sets[0].map((u) => (
-              <img src={u} width="1120" height="1400" alt="" />
+              <img src={u} width="1120" height="1400" alt="" loading="lazy" decoding="async" />
             ))}
           </div>
           <div class="v2-door__body">
@@ -200,6 +227,14 @@ const play =
   );
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* The globe behind the head (scripts/home-globe.ts): drawn once at once, turning from idle. */
+  const globe = document.querySelector<HTMLElement>('[data-globe]');
+  if (globe) {
+    const start = () => import('../../scripts/home-globe').then((m) => m.initGlobe(globe));
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1200 });
+    else setTimeout(start, 300);
+  }
 
   /* Hero background: the grid's own squares light up in soft palette colours, four or five at a
      time. One closes towards a corner, a different square opens somewhere else, and so on. */
@@ -409,7 +444,21 @@ const play =
     z-index: 1;
   }
   .v2-pix {
-    flex: 0 0 300px;
+    flex: 0 0 min(400px, 34vw);
+  }
+  /* Phones and small tablets: text first at full width, then the globe, centred and smaller
+     (the side-by-side row squeezed the headline and pushed the circle off the screen). */
+  @media (max-width: 56rem) {
+    .v2-hero {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 56px 20px 56px;
+    }
+    .v2-pix {
+      flex: none;
+      width: min(80vw, 340px);
+      align-self: center;
+    }
   }
   /* The round logo flows through the palette like the header logo (logo-led, base.css): same 14s loop, started on a different colour. */
   .v2-lens {
@@ -433,8 +482,33 @@ const play =
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  /* The globe: continents as dots (scripts/home-globe.ts) over the flowing sea, then light from the
+     top left and a darker rim so it reads as a sphere. The head stays in front, still. */
+  .v2-globe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  .v2-lens::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.28), transparent 42%),
+      radial-gradient(circle at 50% 50%, transparent 58%, rgb(12 8 40 / 0.38) 100%);
+    pointer-events: none;
   }
   .v2-lens img {
+    position: relative;
+    z-index: 2;
     width: 46%;
     height: auto;
     filter: brightness(0) invert(1);
@@ -497,6 +571,25 @@ const play =
     transform: translateY(-14px) scale(1.05);
     z-index: 3;
     box-shadow: 0 32px 60px rgba(11, 13, 10, 0.35);
+  }
+  /* Phones and small tablets: one card per row. Three flex columns squeezed each card to ~90px at
+     390px wide. The hover grow-and-lift is off here too (a tap leaves :hover stuck on touch). */
+  @media (max-width: 56rem) {
+    .v2-doors-head {
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+    .v2-doors {
+      flex-direction: column;
+      gap: 16px;
+    }
+    .v2-doors .v2-door,
+    .v2-doors:hover .v2-door,
+    .v2-doors .v2-door:hover {
+      flex: none;
+      transform: none;
+      box-shadow: none;
+    }
   }
   .v2-door__img {
     aspect-ratio: 4/3;

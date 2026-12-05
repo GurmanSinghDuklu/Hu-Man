@@ -59,6 +59,17 @@
 /favicon.*
   Cache-Control: public, max-age=604800
 
+# Markdown copies of each page (src/integrations/ai-readable.mjs) are for AI tools. They repeat the
+# page's text, so each one names its page as the canonical: search engines then credit the page and
+# don't report the copy as a duplicate (Search Console "Duplicate without user-selected canonical").
+# Keep the domain in step with src/config/domain.ts; seo-check tests it.
+/index.html.md
+  Link: <https://humansoftwareagency.com/>; rel="canonical"
+/:page/index.html.md
+  Link: <https://humansoftwareagency.com/:page/>; rel="canonical"
+/:section/:page/index.html.md
+  Link: <https://humansoftwareagency.com/:section/:page/>; rel="canonical"
+
 # Files for crawlers and AI tools: always fresh, readable from anywhere.
 /llms.txt
   Content-Type: text/plain; charset=utf-8

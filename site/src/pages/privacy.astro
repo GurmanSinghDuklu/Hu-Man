@@ -11,6 +11,8 @@ import { withBase } from '../config/paths';
 // periods (12 months after launch, 12 months for enquiries) are defaults to confirm with Gurman;
 // HMRC's record-keeping rule for sole traders sets the invoice one. The storage it describes
 // (private GitHub repositories, encrypted computers) must be true before the first client.
+// 2026-12-02 (draft, same review): the full list of rights, complaints (Data (Use and Access) Act
+// 2025), transfers outside the UK for account data, and age.
 ---
 
 <BaseLayout page="privacy">
@@ -18,8 +20,8 @@ import { withBase } from '../config/paths';
 
   <LegalDoc
     title="Privacy notice"
-    updated="23 November 2026"
-    note="Draft: this notice has not been reviewed by a solicitor yet. It describes the site as it works today. The section on clients was added on 17 November 2026."
+    updated="3 December 2026"
+    note="Draft: this notice has not been reviewed by a solicitor yet. It describes the site as it works today. Your rights, complaints and transfers outside the UK were added on 2 December 2026."
   >
     <h2>Who this covers</h2>
     <p>
@@ -115,7 +117,10 @@ import { withBase } from '../config/paths';
       Resend, which handles your email address and the message only to deliver it. When you send a
       request, a summary is emailed to our inbox (Gmail). If you pay by card, the payment is handled
       by Stripe, which processes your card details as its own controller under its own privacy
-      policy; we only see the amount, the date and whether it went through. Logging in sets one
+      policy; we only see the amount, the date and whether it went through. Resend and Stripe are
+      based in the United States, and Google, Microsoft and Cloudflare may also handle data there;
+      where data leaves the UK, it is protected by the UK's adequacy rules or the contract terms UK
+      law requires (the International Data Transfer Agreement or Addendum). Logging in sets one
       cookie that keeps you logged in: see the <a href={withBase('/cookies/')}>cookie policy</a>.
     </p>
     <p>
@@ -140,6 +145,10 @@ import { withBase } from '../config/paths';
       </li>
       <li>We ask for as little as we need: no street address, no date of birth.</li>
       <li>
+        Accounts and orders are for people aged 18 or over. If we learn that an account belongs to
+        someone younger, we delete it.
+      </li>
+      <li>
         We never sell your data, use it for advertising, or use it to train AI. No decisions with
         legal or similarly significant effects are made about you by automated means.
       </li>
@@ -154,27 +163,45 @@ import { withBase } from '../config/paths';
     </p>
 
     <h2>Your rights</h2>
+    <p>Under UK data protection law you can ask us, free of charge, to:</p>
+    <ul>
+      <li>tell you what information we hold about you and give you a copy (access);</li>
+      <li>correct anything that is wrong or incomplete (rectification);</li>
+      <li>delete it (erasure);</li>
+      <li>stop using it for a while, for example while we check it (restriction);</li>
+      <li>stop using it where we rely on our legitimate interests (objection);</li>
+      <li>
+        give you what you gave us in a common file format, or send it to someone else (portability),
+        where we use it to carry out a contract with you.
+      </li>
+    </ul>
     <p>
-      You can ask what information is held about you, ask for it to be corrected or deleted, or
-      raise a concern, by contacting{' '}
-      <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>. We reply within one month.
-      If you're not satisfied with the response, you can complain to the UK Information
-      Commissioner's Office (ico.org.uk).
+      Email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>. We reply within one
+      month; we may ask you to confirm who you are first. Some rights have limits: for example, we
+      have to keep invoices for as long as HMRC requires. Giving us your details is your choice, but
+      without them we can't reply to you or build your site.
+    </p>
+    <h3>Complaints</h3>
+    <p>
+      If you're unhappy with how we've handled your information, tell us first at the same address.
+      We acknowledge a complaint within 30 days and tell you what we're doing about it. If you're
+      still not satisfied, you can complain to the UK Information Commissioner's Office (ico.org.uk,
+      0303 123 1113).
     </p>
     <h2>Cookies</h2>
     <p>
       This site sets no cookies when you browse it. The only exceptions are strictly necessary
-      sign-in cookies: one while you're logged in to your account, and the one below if you send us
-      a brand board. The <a href={withBase('/cookies/')}>cookie policy</a> has the details.
+      sign-in cookies while you're logged in to your account. The{' '}
+      <a href={withBase('/cookies/')}>cookie policy</a> has the details.
     </p>
     <h2>If you send us a brand board</h2>
     <p>
-      <strong>Draft, awaiting review.</strong> The Brand Board on the Brand identity page lives only
-      in your browser until you send it. To send it you sign in with a one-time code to your email
-      (Cloudflare Access), which sets a strictly necessary <code>CF_Authorization</code> cookie. We
-      then receive your board: your name and email, your choices, and any files and links you added.
-      We use them only to reply to you and prepare for your call. Only upload things you are happy
-      to share, and nothing with ID or personal documents. Ask us to delete your board at any time.
+      The Brand Board on the Brand identity page lives only in your browser: nothing on it,
+      including any pictures you add, is sent to us, and it's gone when you close or refresh the
+      page. Sending a board straight from the page is coming soon. For now, you can download your
+      board as a file and email it to us, or book a call; anything you email us is handled like any
+      other enquiry (see "If you use a form"). Only send things you are happy to share, and nothing
+      with ID or personal documents. Ask us to delete your board at any time.
     </p>
   </LegalDoc>
 
